@@ -3,7 +3,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="1024" height="1024">
   <defs><clipPath id="below"><path d="M0 0H100V35C92 26 73 24 50 28C27 24 8 26 0 35ZM0 100L0 62L29 60C36 59 43 53 50 53C57 53 64 59 71 60L100 62L100 100Z"/></clipPath></defs>
   
-  <g transform="translate(54 54) scale(0.68) translate(-50 -50)">
+  <g transform="translate(54 54) scale(0.748) translate(-50 -50)">
     <circle cx="50" cy="50" r="41" fill="none" stroke="#000000" stroke-width="6"/>
     <g clip-path="url(#below)"><g transform="rotate(14 50 50)" fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round">
       <path d="M42 29V71" stroke-width="7"/>
