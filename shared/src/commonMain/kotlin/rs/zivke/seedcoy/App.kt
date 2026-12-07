@@ -104,7 +104,7 @@ private fun ColumnScope.HomeScreen(state: AppState) {
             Image(
                 MaskedCoin,
                 contentDescription = null, // the logo, beside the app's name: nothing to read out
-                modifier = Modifier.size(97.dp).align(Alignment.CenterHorizontally),
+                modifier = Modifier.size(88.dp).align(Alignment.CenterHorizontally),
             )
             Text(
                 "Turns your seed phrase into a different, valid seed phrase, using a password. " +
