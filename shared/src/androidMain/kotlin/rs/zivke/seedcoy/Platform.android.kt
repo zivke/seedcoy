@@ -3,6 +3,9 @@
 
 package rs.zivke.seedcoy
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.platform.LocalView
 import java.nio.CharBuffer
 import java.security.SecureRandom
 import java.text.Normalizer
@@ -13,3 +16,12 @@ internal actual fun nfkdUtf8(chars: CharArray, length: Int): ByteArray =
 private val random = SecureRandom()
 
 internal actual fun secureRandomBelow(bound: Int): Int = random.nextInt(bound)
+
+@Composable
+internal actual fun KeepScreenOn(on: Boolean) {
+    val view = LocalView.current
+    DisposableEffect(view, on) {
+        view.keepScreenOn = on
+        onDispose { view.keepScreenOn = false }
+    }
+}

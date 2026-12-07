@@ -25,16 +25,35 @@ import rs.zivke.seedcoy.core.wipe
 
 /**
  * What the platform entry points hold: Android's activity and iOS's ContentView create one, show [App]
- * with it, and call [wipe] when the app leaves the screen and [back] for the system's Back.
+ * with it, call [wipe] when the app leaves the screen and [back] for the system's Back, and keep [device] up to date.
  */
 class AppController {
     internal val state = AppState()
+
+    /** What the platform reports about the phone (overlays, accessibility, debugging, radios); the banners show it. */
+    val device: DeviceState get() = state.device
+
+    /**
+     * Android only: **✕** ends Seedcoy (wipe, take it out of Recents, end the process, so the copies a wipe can't
+     * reach go with it). Null on iOS, where an app doesn't quit itself.
+     */
+    var close: (() -> Unit)?
+        get() = state.close
+        set(value) { state.close = value }
+
+    /** Android only: opens a Settings screen from a banner. Leaving the app clears what was entered. */
+    var openSettings: ((SettingsPage) -> Unit)?
+        get() = state.openSettings
+        set(value) { state.openSettings = value }
 
     /** The system's Back: true if the app handled it, false if it's at the start page (leave the app). */
     fun back(): Boolean = state.back()
 
     /** Drops every phrase and password and returns to the start page. */
     fun wipe() = state.wipe()
+
+    /** Someone is there (a touch, or a screen reader's touch exploration): restarts the idle timeout. */
+    fun touched() = state.touched()
 }
 
 enum class Screen { Home, Mask, Unmask, About }
@@ -43,6 +62,11 @@ enum class Step { Phrase, Password, Working, Result, Check }
 
 /** All of the UI's state. Secrets live in char arrays and lists that [wipe] clears, never in saved state. */
 internal class AppState {
+    val device = DeviceState()
+    /** [AppController.close] and [AppController.openSettings]: set by the platform before the UI is shown. */
+    var close: (() -> Unit)? = null
+    var openSettings: ((SettingsPage) -> Unit)? = null
+    val closeAvailable: Boolean get() = close != null
     var screen by mutableStateOf(Screen.Home)
     var step by mutableStateOf(Step.Phrase)
     val phrase = PhraseInput()
@@ -60,14 +84,69 @@ internal class AppState {
     /** The password is weak and the user is being asked whether to use it anyway. */
     var askWeak by mutableStateOf(false)
 
+    /** Touches so far; [IdleWatch] restarts the idle timeout whenever it changes. */
+    var touches by mutableIntStateOf(0)
+        private set
+    /** Nothing was touched for [IDLE_WARN_MS] while secrets are in memory: *Still there?* covers the screen. */
+    var idleWarning by mutableStateOf(false)
+        private set
+    /** Said on the start page after the idle timeout cleared everything; gone with the next task. */
+    var idleCleared by mutableStateOf(false)
+        private set
+
+    /** The safety advice level; [adviceOff] is the slider's *No advice*. Not a secret: kept until Seedcoy closes, never stored. */
+    var safetyLevel by mutableStateOf(SafetyLevel.DEFAULT)
+    var adviceOff by mutableStateOf(false)
+    val adviceLevel: SafetyLevel? get() = if (adviceOff) null else safetyLevel
+
     private var job: Job? = null
     private var selfTested = false
 
     val masking: Boolean get() = screen == Screen.Mask
 
+    /** From Paranoid on, the user makes the password with coins or dice: BIP39 words are rated as random. */
+    val diceWords: Boolean get() = adviceLevel?.has(SafetyStep.OwnPassword) == true
+
+    private val inFlow: Boolean get() = screen == Screen.Mask || screen == Screen.Unmask
+
+    /**
+     * Words, a password or a result are in memory (or being worked out). While they are, the screen is kept on and
+     * the app's own idle timeout runs instead. Reads [PasswordInput.version], so Compose sees password edits.
+     */
+    val holdsSecrets: Boolean
+        get() {
+            @Suppress("UNUSED_VARIABLE")
+            val v = password.version
+            return phrase.holdsAny || check.holdsAny || result.isNotEmpty() || step == Step.Working ||
+                !password.main.isEmpty() || !password.confirm.isEmpty()
+        }
+
+    /** Words are typed or shown: the phrase, the result, or the copy being checked. */
+    val wordsOnScreen: Boolean get() = inFlow && step in setOf(Step.Phrase, Step.Result, Step.Check)
+
+    /** Words or a password are typed or shown here: where the offline and accessibility notices matter. */
+    val secretsOnScreen: Boolean get() = wordsOnScreen || (inFlow && step == Step.Password)
+
     fun open(target: Screen) {
         wipe()
+        idleCleared = false
         screen = target
+    }
+
+    fun touched() {
+        touches++
+        idleWarning = false
+    }
+
+    fun idleWarn() {
+        if (holdsSecrets) idleWarning = true
+    }
+
+    /** The idle timeout ran out: everything is cleared, and the start page says why. */
+    fun idleTimeout() {
+        if (!holdsSecrets) return
+        wipe()
+        idleCleared = true
     }
 
     fun back(): Boolean {
@@ -104,6 +183,7 @@ internal class AppState {
         progress = 0f
         error = null
         askWeak = false
+        idleWarning = false
         screen = Screen.Home
         step = Step.Phrase
     }
@@ -128,7 +208,7 @@ internal class AppState {
                 error = "The two passwords differ."
                 return
             }
-            if (!weakConfirmed && password.bits() < MIN_BITS) {
+            if (!weakConfirmed && password.bits(diceWords) < MIN_BITS) {
                 askWeak = true
                 return
             }
@@ -193,6 +273,12 @@ internal class AppState {
     companion object {
         /** Below this estimate, masking asks before going on (8 random words are 88). */
         const val MIN_BITS = 60
+
+        /** Untouched this long while secrets are in memory: *Still there?* */
+        const val IDLE_WARN_MS = 3 * 60_000L
+
+        /** Then this long more: everything is cleared. */
+        const val IDLE_GRACE_MS = 60_000L
     }
 }
 
@@ -248,7 +334,14 @@ internal class PhraseInput {
     /** The position being typed: words.size to add a word, lower to retype one. */
     var cursor by mutableIntStateOf(0)
         private set
-    var hidden by mutableStateOf(false)
+    /**
+     * The words, and the letters of the word being typed, show as dots. On by default: **Show words** shows them, to
+     * check them while nobody can see the screen.
+     */
+    var hidden by mutableStateOf(true)
+
+    /** Any word or letter is in. */
+    val holdsAny: Boolean get() = words.isNotEmpty() || typedLength > 0
 
     private var lastWordKey: List<String>? = null
     private var lastWordChoices: List<String> = emptyList()
@@ -337,7 +430,7 @@ internal class PhraseInput {
         words.clear()
         clearTyped()
         cursor = 0
-        hidden = false
+        hidden = true
         lastWordKey = null
         lastWordChoices = emptyList()
     }
@@ -405,7 +498,11 @@ internal class PasswordInput {
 
     fun matches(): Boolean = main.contentEquals(confirm)
 
-    fun bits(): Int = main.use { chars, length -> Passphrase.estimateBits(chars, length, generated) }
+    /** The strength estimate; [diceWords]: BIP39 words count as made with coins or dice (Paranoid and up). */
+    fun bits(diceWords: Boolean = false): Int = main.use { chars, length ->
+        if (diceWords && !generated) Passphrase.estimateBitsDiceWords(chars, length)
+        else Passphrase.estimateBits(chars, length, generated)
+    }
 
     fun clear() {
         main.clear()

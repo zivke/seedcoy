@@ -108,3 +108,119 @@ class AppStateTest {
         assertEquals(words, Engine.run(masked, pw.toCharArray(), masking = false, selfTest = false) { _, _ -> })
     }
 }
+
+/** The guards from SeedTag: hidden words, what counts as holding secrets, the idle timeout, the veil. */
+class GuardsTest {
+    private fun PhraseInput.typeWord(w: String) = w.forEach { type(it) }
+
+    @Test
+    fun wordsAreHiddenByDefaultAndAfterClearing() {
+        val s = AppState()
+        assertTrue(s.phrase.hidden)
+        assertTrue(s.check.hidden)
+        s.phrase.hidden = false
+        s.wipe()
+        assertTrue(s.phrase.hidden)
+    }
+
+    @Test
+    fun holdsSecretsWhileAnythingIsTyped() {
+        val s = AppState()
+        assertFalse(s.holdsSecrets)
+        s.open(Screen.Mask)
+        assertFalse(s.holdsSecrets)
+        s.phrase.type('a') // a single letter of a word is enough
+        assertTrue(s.holdsSecrets)
+        s.phrase.backspace()
+        assertFalse(s.holdsSecrets)
+        s.password.type('x')
+        assertTrue(s.holdsSecrets)
+        s.wipe()
+        assertFalse(s.holdsSecrets)
+    }
+
+    @Test
+    fun idleWarnsThenClears() {
+        val s = AppState()
+        s.idleWarn()
+        assertFalse(s.idleWarning) // nothing to protect: no warning
+        s.open(Screen.Mask)
+        s.phrase.chooseCount(12)
+        s.phrase.typeWord("aban")
+        s.idleWarn()
+        assertTrue(s.idleWarning)
+        assertEquals(Veil.StillThere, s.veil())
+        s.touched() // any touch: still there
+        assertFalse(s.idleWarning)
+        assertEquals(1, s.phrase.words.size)
+        s.idleWarn()
+        s.idleTimeout()
+        assertFalse(s.holdsSecrets)
+        assertEquals(Screen.Home, s.screen)
+        assertTrue(s.idleCleared)
+        assertEquals(null, s.veil())
+        s.open(Screen.Unmask) // the notice goes with the next task
+        assertFalse(s.idleCleared)
+    }
+
+    @Test
+    fun pausedVeilsOnlyWithSecrets() {
+        val s = AppState()
+        s.device.paused = true
+        assertEquals(null, s.veil())
+        s.open(Screen.Unmask)
+        s.password.type('x')
+        assertEquals(Veil.Paused, s.veil())
+    }
+
+    @Test
+    fun secretsOnScreenFollowTheStep() {
+        val s = AppState()
+        assertFalse(s.secretsOnScreen)
+        s.open(Screen.Mask)
+        assertTrue(s.wordsOnScreen)
+        s.step = Step.Password
+        assertFalse(s.wordsOnScreen)
+        assertTrue(s.secretsOnScreen)
+        s.step = Step.Working
+        assertFalse(s.secretsOnScreen)
+        s.open(Screen.About)
+        assertFalse(s.secretsOnScreen)
+    }
+
+    @Test
+    fun diceWordsCountFromParanoid() {
+        val s = AppState()
+        s.open(Screen.Mask)
+        val pw = "zoo wrong abandon ability able about above absent"
+        pw.forEach { s.password.type(it) }
+        // Basic: rated as chosen text, like any other password.
+        val chosen = rs.zivke.seedcoy.core.Passphrase.estimateBits(pw.toCharArray(), pw.length, generated = false)
+        assertEquals(chosen, s.password.bits(s.diceWords))
+        assertTrue(chosen != 88)
+        s.safetyLevel = SafetyLevel.Paranoid
+        assertEquals(88, s.password.bits(s.diceWords))
+        s.adviceOff = true
+        assertFalse(s.diceWords)
+    }
+
+    @Test
+    fun accessibilityNoticeComesBackAfterItWasOff() {
+        val d = DeviceState()
+        d.accessibilityChanged(true)
+        d.speakingHidden = true
+        d.accessibilityChanged(true)
+        assertTrue(d.speakingHidden)
+        d.accessibilityChanged(false)
+        assertFalse(d.speakingHidden)
+    }
+
+    @Test
+    fun radiosSayWhatsStillOn() {
+        assertTrue(Radios(airplane = true).offline)
+        assertFalse(Radios(airplane = true, wifi = true).offline)
+        assertEquals("Wi-Fi and Bluetooth are", Radios(airplane = true, wifi = true, bluetooth = true).stillOn)
+        assertEquals("Bluetooth is", Radios(airplane = true, bluetooth = true).stillOn)
+        assertEquals(null, Radios(airplane = true).stillOn)
+    }
+}

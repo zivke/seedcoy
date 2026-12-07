@@ -54,16 +54,25 @@ internal fun PhraseEditor(input: PhraseInput, countLocked: Boolean = false) {
             }
         }
     }
+    // While the words are hidden, so are the letters being typed: a dot each. The suggestions below still show the
+    // candidates for them, which is what makes four letters enough.
     WordGrid(
         count = input.count,
         word = { i ->
             when {
-                i == input.cursor -> input.typedText() + "▏"
-                i < input.words.size -> input.words[i]
+                i == input.cursor -> (if (input.hidden) "•".repeat(input.typedLength) else input.typedText()) + "▏"
+                i < input.words.size -> if (input.hidden) HIDDEN_WORD else input.words[i]
                 else -> ""
             }
         },
-        hidden = input.hidden,
+        spoken = { i ->
+            when {
+                i == input.cursor && input.hidden -> "word ${i + 1}, typing, " + letters(input.typedLength) + ", hidden"
+                i == input.cursor -> "word ${i + 1}, typing, " + input.typedText().ifEmpty { "empty" }
+                i < input.words.size -> if (input.hidden) "word ${i + 1}, hidden" else "word ${i + 1}, ${input.words[i]}"
+                else -> "word ${i + 1}, empty"
+            }
+        },
         highlighted = input.cursor,
         onTap = { input.select(it) },
     )
@@ -86,15 +95,31 @@ internal fun PhraseKeyboard(input: PhraseInput) {
     Keypad(onLetter = { input.type(it) }, onBackspace = { input.backspace() })
 }
 
+/** What a hidden word shows: always the same length, so the dots don't tell how long the word is. */
+internal const val HIDDEN_WORD = "•••••"
+
+/** "3 letters", for a screen reader: a hidden word being typed is read by its length only. */
+internal fun letters(n: Int): String = if (n == 1) "1 letter" else "$n letters"
+
+/** A finished list of words (the result) as [WordGrid] shows it: dots for all of them while [hidden]. */
+@Composable
+internal fun WordGrid(count: Int, word: (Int) -> String, hidden: Boolean) {
+    WordGrid(
+        count = count,
+        word = { if (hidden) HIDDEN_WORD else word(it) },
+        spoken = { if (hidden) "word ${it + 1}, hidden" else "word ${it + 1}, ${word(it)}" },
+    )
+}
+
 /**
- * Words in a numbered grid, three to a row. [hidden] shows dots instead (a screen reader hears only the
- * position). [onTap], if given, selects a position.
+ * Words in a numbered grid, three to a row, each cell exactly [word] and, for a screen reader, exactly [spoken] (a
+ * hidden word is never spelled out). [onTap], if given, selects a position.
  */
 @Composable
 internal fun WordGrid(
     count: Int,
     word: (Int) -> String,
-    hidden: Boolean = false,
+    spoken: (Int) -> String,
     highlighted: Int = -1,
     onTap: ((Int) -> Unit)? = null,
 ) {
@@ -116,7 +141,7 @@ internal fun WordGrid(
                             .background(if (active) c.primaryContainer else c.surfaceContainer)
                             .border(1.dp, if (active) c.primary else Color.Transparent, RoundedCornerShape(8.dp))
                             .then(if (onTap != null) Modifier.clickable(role = Role.Button) { onTap(i) } else Modifier)
-                            .then(if (hidden) Modifier.clearAndSetSemantics { contentDescription = "word ${i + 1}, hidden" } else Modifier)
+                            .clearAndSetSemantics { contentDescription = spoken(i) }
                             .padding(horizontal = 8.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -127,7 +152,7 @@ internal fun WordGrid(
                             modifier = Modifier.width(22.dp),
                         )
                         Text(
-                            if (hidden && w.isNotEmpty()) "•••••" else w,
+                            w,
                             fontFamily = FontFamily.Monospace,
                             fontWeight = FontWeight.Medium,
                             fontSize = 15.sp,
@@ -194,15 +219,21 @@ internal fun PasswordKeyboard(password: PasswordInput) {
 
 internal enum class NoticeKind { Info, Warning, Error, Success }
 
+/** Background and text colour of a notice of [kind]. */
 @Composable
-internal fun Notice(text: String, kind: NoticeKind = NoticeKind.Info) {
+internal fun noticeColors(kind: NoticeKind): Pair<Color, Color> {
     val c = MaterialTheme.colorScheme
-    val (bg, fg) = when (kind) {
+    return when (kind) {
         NoticeKind.Info -> c.surfaceContainerHigh to c.onSurface
         NoticeKind.Warning -> c.tertiaryContainer to c.onTertiaryContainer
         NoticeKind.Error -> c.errorContainer to c.onErrorContainer
         NoticeKind.Success -> c.primaryContainer to c.onPrimaryContainer
     }
+}
+
+@Composable
+internal fun Notice(text: String, kind: NoticeKind = NoticeKind.Info) {
+    val (bg, fg) = noticeColors(kind)
     Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(bg).padding(12.dp)) {
         Text(text, color = fg, style = MaterialTheme.typography.bodyMedium)
     }

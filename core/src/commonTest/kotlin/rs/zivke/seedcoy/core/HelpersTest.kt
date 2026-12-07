@@ -33,6 +33,20 @@ class HelpersTest {
     }
 
     @Test
+    fun diceWordsAreRatedOnlyWhenTheyAreDistinctBip39Words() {
+        fun bits(s: String) = Passphrase.estimateBitsDiceWords(s.toCharArray(), s.length)
+        fun count(s: String) = Passphrase.bip39WordCount(s.toCharArray(), s.length)
+        assertEquals(8, count("zoo wrong abandon ability able about above absent"))
+        assertEquals(88, bits("zoo wrong abandon ability able about above absent"))
+        // Not BIP39 words, a repeat, a capital, a double, leading or trailing space: chosen text, as without dice.
+        for (s in listOf("zoo wrong zoo", "Zoo wrong", "zoo  wrong", " zoo wrong", "zoo wrong ", "zoo wrongly", "")) {
+            assertEquals(0, count(s), s)
+            assertEquals(Passphrase.estimateBits(s.toCharArray(), s.length, generated = false), bits(s), s)
+        }
+        assertEquals(1, count("zoo"))
+    }
+
+    @Test
     fun secretCharsEditsInPlace() {
         val s = SecretChars(8)
         "abc".forEach { s.type(it) }

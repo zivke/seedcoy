@@ -16,6 +16,8 @@ kotlin {
         namespace = "rs.zivke.seedcoy.shared"
         compileSdk { version = release(37) { minorApiLevel = 1 } }
         minSdk = 26
+        // commonTest on the JVM too (make test), not only on the iOS simulator.
+        withHostTest {}
         compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
     }
     listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->

@@ -32,12 +32,16 @@ wrapper-check:
 	@sha256sum --quiet -c gradle/wrapper/gradle-wrapper.jar.sha256 2>/dev/null \
 		|| shasum -a 256 -c gradle/wrapper/gradle-wrapper.jar.sha256 >/dev/null
 
-## test: the core on the JVM and seedcoy.py, against the same vectors (no device, no Mac)
-test: test-core test-py
+## test: the core and the UI state on the JVM, and seedcoy.py, against the same vectors (no device, no Mac)
+test: test-core test-shared test-py
 
 ## test-core: the format (core) on the JVM
 test-core: wrapper-check
 	$(GRADLE) :core:jvmTest
+
+## test-shared: the UI state, the guards and the safety levels (against SAFETY-LEVELS.md) on the JVM
+test-shared: wrapper-check
+	$(GRADLE) :shared:testAndroidHostTest
 
 ## test-py: seedcoy.py against vectors/, and the Kotlin vectors in sync with them
 test-py:

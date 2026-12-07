@@ -11,7 +11,9 @@ import UIKit
 /// - covers its screen whenever it isn't active (the app switcher's snapshot shows the cover),
 /// - covers it while the screen is recorded, mirrored or shared (`UIScreen.isCaptured`),
 /// - wipes every phrase and password when it goes to the background,
-/// - and after a screenshot, says to delete it.
+/// - after a screenshot, says to delete it,
+/// - and tells the shared UI when VoiceOver is on, which may read the words aloud (its *Accessibility is on* notice).
+/// The idle timeout, the hidden words and the safety advice are in the shared UI.
 struct ContentView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var captured = UIScreen.main.isCaptured
@@ -32,6 +34,12 @@ struct ContentView: View {
         }
         .onChange(of: scenePhase) { phase in
             if phase == .background { controller.wipe() }
+        }
+        .onAppear {
+            controller.device.accessibilityChanged(on: UIAccessibility.isVoiceOverRunning)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIAccessibility.voiceOverStatusDidChangeNotification)) { _ in
+            controller.device.accessibilityChanged(on: UIAccessibility.isVoiceOverRunning)
         }
         .onReceive(NotificationCenter.default.publisher(for: UIScreen.capturedDidChangeNotification)) { _ in
             captured = UIScreen.main.isCaptured

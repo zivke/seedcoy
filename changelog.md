@@ -15,3 +15,18 @@ First version.
   checksum-aware word entry, the app's own keyboards.
 - `tools/seedcoy.py`: the same in one file of Python, for any computer, under 0BSD.
 - Vectors shared by the Kotlin and Python tests, including RFC 9106's Argon2id vector.
+- Safety features from SeedTag:
+  - Idle timeout: while words or a password are in memory the screen stays on; after 3 minutes without a touch
+    *Still there?* hides the screen, and a minute later everything is cleared.
+  - Seed words, and the letters of the word being typed, are hidden by default (**Show words** shows them); a screen
+    reader hears only positions and lengths.
+  - Android: a banner when a tap came through another app's overlay (ignored, on Android 10–11 also while one covers
+    part of the screen), a gesture an overlay appears in is canceled; banners naming installed apps with
+    accessibility access, for the phone's own screen reader, for USB or wireless debugging (or an attached debugger),
+    and for airplane mode, Wi-Fi or Bluetooth where words or a password are typed or shown; the start page says
+    whether the phone is offline; the screen is hidden while another window is in front of Seedcoy; **✕** closes
+    Seedcoy and ends its process; no Recents snapshot on Android 13+.
+  - iOS: VoiceOver's *Accessibility is on* notice.
+  - Safety advice levels (No advice, Basic, Careful, Paranoid, Maximum) on the start page, with their checklist, the
+    password step's advice and the next steps after masking; [SAFETY-LEVELS.md](SAFETY-LEVELS.md) is the printable
+    version, checked against the app by a test. From Paranoid on, a password of BIP39 words is rated as made with dice.

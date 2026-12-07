@@ -44,6 +44,37 @@ object Passphrase {
             for (i in 0 until length) if (chars[i] == ' ') words++
             return words * BITS_PER_WORD
         }
+        return chosenBits(chars, length)
+    }
+
+    /**
+     * As [estimateBits], for a user who says they picked the words with coins or dice (SAFETY-LEVELS.md, Paranoid
+     * and up): a password of distinct BIP39 words, in lower case with single spaces, gets [BITS_PER_WORD] a word.
+     * Anything else is rated as chosen text.
+     */
+    fun estimateBitsDiceWords(chars: CharArray, length: Int): Int {
+        val words = bip39WordCount(chars, length)
+        return if (words > 0) words * BITS_PER_WORD else chosenBits(chars, length)
+    }
+
+    /** How many words [chars] holds if it's distinct BIP39 words in lower case, one space apart; 0 if it isn't. */
+    fun bip39WordCount(chars: CharArray, length: Int): Int {
+        if (length == 0) return 0
+        val seen = HashSet<Int>()
+        var start = 0
+        for (i in 0..length) {
+            if (i < length && chars[i] != ' ') continue
+            if (i == start) return 0 // a leading, trailing or double space
+            // wordOf gives the wordlist's own String (no copy of the password's letters), or null.
+            val word = Bip39.wordOf(chars, start, i) ?: return 0
+            if (!seen.add(Bip39.indexOf(word))) return 0
+            start = i + 1
+        }
+        return seen.size
+    }
+
+    private fun chosenBits(chars: CharArray, length: Int): Int {
+        if (length == 0) return 0
         var lower = false; var upper = false; var digit = false; var other = false
         val distinct = HashSet<Char>()
         for (i in 0 until length) {

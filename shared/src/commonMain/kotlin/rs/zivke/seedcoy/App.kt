@@ -33,6 +33,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import rs.zivke.seedcoy.core.Seedcoy
@@ -58,24 +60,35 @@ private val LightColors: ColorScheme = lightColorScheme(
 fun App(controller: AppController) {
     val state = controller.state
     MaterialTheme(colorScheme = if (isSystemInDarkTheme()) DarkColors else LightColors) {
-        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-            Column(Modifier.fillMaxSize().safeDrawingPadding()) {
-                when (state.screen) {
-                    Screen.Home -> HomeScreen(state)
-                    Screen.About -> AboutScreen(state)
-                    Screen.Mask, Screen.Unmask -> FlowScreen(state)
+        Surface(Modifier.fillMaxSize().countTouches(state), color = MaterialTheme.colorScheme.background) {
+            IdleWatch(state)
+            Veiled(state) {
+                Column(Modifier.fillMaxSize().safeDrawingPadding()) {
+                    when (state.screen) {
+                        Screen.Home -> HomeScreen(state)
+                        Screen.About -> AboutScreen(state)
+                        Screen.Mask, Screen.Unmask -> FlowScreen(state)
+                    }
                 }
             }
         }
     }
 }
 
+/** The top bar (‹ Back, the title, and on Android **✕** to close Seedcoy), then the banners about the phone. */
 @Composable
-private fun TopBar(title: String, onBack: (() -> Unit)?) {
+private fun TopBar(state: AppState, title: String, onBack: (() -> Unit)?) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         if (onBack != null) TextButton(onClick = onBack) { Text("‹ Back") } else Spacer(Modifier.padding(8.dp))
-        Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 4.dp))
+        Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 4.dp).weight(1f))
+        state.close?.let { close ->
+            // Ends Seedcoy: clears everything, takes it out of Recents and ends its process (MainActivity).
+            TextButton(onClick = close, modifier = Modifier.semantics { contentDescription = "Close Seedcoy" }) {
+                Text("✕", style = MaterialTheme.typography.titleLarge)
+            }
+        }
     }
+    Banners(state, state.openSettings)
 }
 
 /** Scrolling content above, the keyboard and buttons pinned below. */
@@ -98,9 +111,15 @@ private fun ColumnScope.StepLayout(
 
 @Composable
 private fun ColumnScope.HomeScreen(state: AppState) {
-    TopBar("Seedcoy", onBack = null)
+    TopBar(state, "Seedcoy", onBack = null)
     StepLayout(
         content = {
+            if (state.idleCleared) {
+                Notice(
+                    "Seedcoy cleared what you entered: nothing was touched for " +
+                        "${(AppState.IDLE_WARN_MS + AppState.IDLE_GRACE_MS) / 60_000} minutes.",
+                )
+            }
             Image(
                 MaskedCoin,
                 contentDescription = null, // the logo, beside the app's name: nothing to read out
@@ -120,6 +139,8 @@ private fun ColumnScope.HomeScreen(state: AppState) {
                     "some valid phrase, so a wrong one doesn't show an error.",
                 NoticeKind.Warning,
             )
+            OfflineStatus(state.device.radios, state.closeAvailable)
+            BeforeYouStart(state)
         },
         bottom = {
             Button(onClick = { state.open(Screen.Mask) }, Modifier.fillMaxWidth().height(52.dp)) {
@@ -153,7 +174,7 @@ private fun ColumnScope.FlowScreen(state: AppState) {
         Step.Check -> "Check your copy"
     }
     val back: () -> Unit = { state.back() }
-    TopBar(title, onBack = if (state.step == Step.Working) null else back)
+    TopBar(state, title, onBack = if (state.step == Step.Working) null else back)
     when (state.step) {
         Step.Phrase -> StepLayout(
             content = {
@@ -209,11 +230,12 @@ private fun ColumnScope.PasswordStep(state: AppState, onSubmit: (weakConfirmed: 
                         NoticeKind.Warning,
                     )
                 } else {
+                    passwordAdvice(state.adviceLevel)?.let { AdviceItem(it) }
                     TextButton(onClick = { pw.generate(state.phrase.words.toSet()) }) {
                         Text("Suggest a strong password (8 random words)")
                     }
                 }
-                val bits = pw.bits()
+                val bits = pw.bits(state.diceWords)
                 if (!pw.main.isEmpty()) {
                     Text(
                         if (bits >= AppState.MIN_BITS) "Strength: about $bits bits."
@@ -274,10 +296,20 @@ private fun ColumnScope.ResultStep(state: AppState) {
                         "different, empty wallet. Keep the password somewhere else.",
                     NoticeKind.Success,
                 )
-                Notice(
-                    "Then destroy any copy of the real phrase you no longer need. Optional: put a small amount in " +
-                        "this phrase's wallet as a decoy (see How it works).",
-                )
+                val steps = nextSteps(state.adviceLevel, state.closeAvailable)
+                if (steps.isEmpty()) {
+                    Notice(
+                        "Then destroy any copy of the real phrase you no longer need. Optional: put a small amount in " +
+                            "this phrase's wallet as a decoy (see How it works).",
+                    )
+                } else {
+                    Text(
+                        "Next steps (${state.adviceLevel?.title} level)",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    for (step in steps) AdviceItem(step)
+                }
             } else {
                 Notice(
                     "Every password gives a valid phrase. Before relying on this one, check that a wallet restored " +
@@ -321,7 +353,7 @@ private fun ColumnScope.CheckStep(state: AppState) {
 
 @Composable
 private fun ColumnScope.AboutScreen(state: AppState) {
-    TopBar("How it works", onBack = { state.back() })
+    TopBar(state, "How it works", onBack = { state.back() })
     StepLayout(
         content = {
             Section(
@@ -359,7 +391,24 @@ private fun ColumnScope.AboutScreen(state: AppState) {
                 "No network permission, no text fields (its own keyboards), no clipboard, no backups; on Android, " +
                     "no screenshots or screen recording. iOS doesn't let apps block screenshots: Seedcoy hides its " +
                     "screen while it's being recorded or mirrored, and when you leave it. Leaving the app clears " +
-                    "everything. A phone with malware on it can still see what you type: use a phone you trust.",
+                    "everything, and so do a few minutes without a touch. A phone with malware on it can still see " +
+                    "what you type: use a phone you trust, offline.",
+            )
+            Section(
+                "Other apps on the phone",
+                "Seedcoy can only guard its own window. On Android 12 and later it hides other apps' overlays while it's " +
+                    "on screen; on every version it ignores taps that come through another app's window, and says so. " +
+                    "It names the installed apps that have accessibility access (they can read the screen and tap for " +
+                    "you), warns when USB or wireless debugging is on (a paired computer can read the screen and replace " +
+                    "the app), and covers its screen when another window is in front of it. Nothing inside an app can " +
+                    "tell a fake Seedcoy from the real one: install it only from its official release page.",
+            )
+            Section(
+                "How careful to be",
+                "The start page's safety advice level (Basic to Maximum) picks the advice the start page, the password " +
+                    "and the masked result give. It changes nothing else, and the warnings about what's wrong right now " +
+                    "show at every level. SAFETY-LEVELS.md in Seedcoy's repository is the printable checklist, and " +
+                    "HEIR-SHEET.md what your heirs need to know.",
             )
             Section(
                 "BIP39 passphrase",
@@ -369,6 +418,37 @@ private fun ColumnScope.AboutScreen(state: AppState) {
         },
         bottom = {},
     )
+}
+
+/**
+ * On the start page, whether the phone is offline right now, where the platform can tell (Android). The banners say it
+ * again where words or a password are typed or shown.
+ */
+@Composable
+private fun OfflineStatus(radios: Radios?, canClose: Boolean) {
+    if (radios == null) return
+    val restart = (if (canClose) " When you're done, close Seedcoy (✕) and restart" else " When you're done, restart") +
+        " the phone before turning airplane mode off: some malware doesn't survive a restart."
+    when {
+        radios.offline -> Banner(
+            NoticeKind.Success,
+            "Airplane mode is on",
+            "Wi-Fi and Bluetooth are off too, so other apps can't send out what you type or see here.$restart",
+        )
+        radios.airplane -> Banner(
+            NoticeKind.Error,
+            "Airplane mode is on, but ${radios.stillOn} on",
+            "Airplane mode doesn't always switch them off. Another app could send out what you type or see here " +
+                "through it: turn it off in the quick settings.",
+        )
+        else -> Banner(
+            NoticeKind.Error,
+            "Airplane mode is off",
+            "Seedcoy itself can't go online, but other apps on this phone can. If one of them is malware, it could send " +
+                "your seed phrase or password out the moment you type it. Turn on airplane mode before you start, and " +
+                "check that Wi-Fi and Bluetooth go off with it.",
+        )
+    }
 }
 
 @Composable

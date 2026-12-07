@@ -3,6 +3,8 @@
 
 package rs.zivke.seedcoy
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.convert
@@ -12,6 +14,7 @@ import platform.Foundation.decomposedStringWithCompatibilityMapping
 import platform.Security.SecRandomCopyBytes
 import platform.Security.errSecSuccess
 import platform.Security.kSecRandomDefault
+import platform.UIKit.UIApplication
 
 internal actual fun nfkdUtf8(chars: CharArray, length: Int): ByteArray {
     @Suppress("CAST_NEVER_SUCCEEDS")
@@ -32,5 +35,13 @@ internal actual fun secureRandomBelow(bound: Int): Int {
         for (k in 0 until 4) v = v or ((buf[k].toLong() and 0xFF) shl (8 * k))
         buf.fill(0)
         if (v < limit) return (v % bound).toInt()
+    }
+}
+
+@Composable
+internal actual fun KeepScreenOn(on: Boolean) {
+    DisposableEffect(on) {
+        UIApplication.sharedApplication.idleTimerDisabled = on
+        onDispose { UIApplication.sharedApplication.idleTimerDisabled = false }
     }
 }
