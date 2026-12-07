@@ -41,17 +41,19 @@ jobs:
   ios:
     runs-on: macos-15
     timeout-minutes: 60
-    env:
-      JAVA_HOME: ${{ env.JAVA_HOME_21_arm64 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
+      # The runner's preinstalled JDK 21 (GitHub's macOS images set JAVA_HOME_21_arm64).
       - name: Core and UI state on the iOS simulator
-        run: make ios-test
+        run: |
+          export JAVA_HOME="$JAVA_HOME_21_arm64"
+          make ios-test
 
       - name: iOS app (simulator, unsigned)
         run: |
+          export JAVA_HOME="$JAVA_HOME_21_arm64"
           brew install xcodegen
           make ios-build
