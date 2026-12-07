@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 zivke
 #
-# Every push: seedmask.py and the core on the JVM in the dev container's image, a debug APK through
+# Every push: seedcoy.py and the core on the JVM in the dev container's image, a debug APK through
 # tools/check-apk.sh, and on macOS the core and the UI state on the iOS simulator and the iOS app's build.
 name: test
 
@@ -30,13 +30,13 @@ jobs:
           persist-credentials: false
 
       - name: Build the dev container image
-        run: docker build -t seedmask-dev .devcontainer
+        run: docker build -t seedcoy-dev .devcontainer
 
       - name: make test debug
         run: |
           # The image's user (vscode, uid 1000) runs it; the checkout belongs to the runner's user.
           chmod -R a+rwX .
-          docker run --rm -v "$PWD:/src" -w /src seedmask-dev make test debug check-shell
+          docker run --rm -v "$PWD:/src" -w /src seedcoy-dev make test debug check-shell
 
   ios:
     runs-on: macos-15

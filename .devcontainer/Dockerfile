@@ -10,8 +10,8 @@ FROM mcr.microsoft.com/devcontainers/base:ubuntu-24.04@sha256:d94c97dd9cacf183d0
 ARG DEBIAN_FRONTEND=noninteractive
 
 # JDK 21: Gradle, AGP, the Kotlin compiler and the SDK tools are all Java.
-# Python + argon2: tools/seedmask.py and its tests. Ubuntu's python3-cryptography (41)
-# has no Argon2id, so seedmask.py uses python3-argon2 (argon2-cffi): same algorithm,
+# Python + argon2: tools/seedcoy.py and its tests. Ubuntu's python3-cryptography (41)
+# has no Argon2id, so seedcoy.py uses python3-argon2 (argon2-cffi): same algorithm,
 # same bytes. (`make test-py` needs cryptography >= 44 for the Argon2 vectors with
 # several lanes; the image installs it with pip below.)
 # Not pinned: the digest above fixes only what's already in the base

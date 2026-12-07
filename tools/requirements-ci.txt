@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 zivke
 #
-# The cryptography package (and what it needs), for the vector tests of seedmask.py (Argon2id from
+# The cryptography package (and what it needs), for the vector tests of seedcoy.py (Argon2id from
 # cryptography >= 44, built with OpenSSL >= 3.2), in CI and the dev container. Install with
 #   pip install --require-hashes --only-binary :all: -r tools/requirements-ci.txt
 # Every file's SHA-256 is from PyPI's JSON API; regenerate the whole file to change a version,
-# never edit a hash by hand. seedmask.py itself needs no exact version.
+# never edit a hash by hand. seedcoy.py itself needs no exact version.
 
 cryptography==50.0.2 \
     --hash=sha256:0ddc924c04591c2811ca024d62ecad4f7f6f08af8939c211438f48a16bd23602 \

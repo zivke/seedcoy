@@ -10,11 +10,11 @@ plugins {
 }
 
 android {
-    namespace = "rs.zivke.seedmask"
+    namespace = "rs.zivke.seedcoy"
     compileSdk { version = release(37) { minorApiLevel = 1 } }
 
     defaultConfig {
-        applicationId = "rs.zivke.seedmask"
+        applicationId = "rs.zivke.seedcoy"
         minSdk = 26
         targetSdk = 36
         versionCode = 1

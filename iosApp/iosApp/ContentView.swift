@@ -7,7 +7,7 @@ import UIKit
 
 /// The shared Compose UI, with what iOS allows for privacy around it.
 ///
-/// iOS has no FLAG_SECURE: an app can't block screenshots. So SeedMask
+/// iOS has no FLAG_SECURE: an app can't block screenshots. So Seedcoy
 /// - covers its screen whenever it isn't active (the app switcher's snapshot shows the cover),
 /// - covers it while the screen is recorded, mirrored or shared (`UIScreen.isCaptured`),
 /// - wipes every phrase and password when it goes to the background,
@@ -59,7 +59,7 @@ private struct PrivacyCover: View {
         ZStack {
             Color(red: 0.08, green: 0.09, blue: 0.11).ignoresSafeArea()
             VStack(spacing: 12) {
-                Text("SeedMask").font(.title2).foregroundColor(.white)
+                Text("Seedcoy").font(.title2).foregroundColor(.white)
                 if captured {
                     Text("Hidden while the screen is recorded or shared.")
                         .font(.footnote).foregroundColor(.gray).multilineTextAlignment(.center)

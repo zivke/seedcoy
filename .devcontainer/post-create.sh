@@ -36,9 +36,9 @@ echo "sdk.dir=$ANDROID_HOME" > "$(dirname "$0")/../local.properties"
 
 cat <<'EOF'
 >> Next:
-     make test                           # the format (JVM) + seedmask.py, same vectors
-     make debug                          # seedmask-debug.apk, no key needed
-     make build                          # unsigned release seedmask-unsigned.apk
+     make test                           # the format (JVM) + seedcoy.py, same vectors
+     make debug                          # seedcoy-debug.apk, no key needed
+     make build                          # unsigned release seedcoy-unsigned.apk
      make connect DEVICE_IP=<device ip>  # adb over the network, once per session
      make run-debug                      # install the debug APK and open the app
      (iOS builds need a Mac: make ios-test, make ios-build)

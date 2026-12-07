@@ -1,14 +1,14 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 zivke
 
-# SeedMask build helpers (Android and tests in the dev container; iOS on a Mac).
+# Seedcoy build helpers (Android and tests in the dev container; iOS on a Mac).
 # Override any variable on the command line, e.g. `make run-debug DEVICE=192.168.1.50:5555`.
 
-PACKAGE      ?= rs.zivke.seedmask
+PACKAGE      ?= rs.zivke.seedcoy
 ACTIVITY     ?= .MainActivity
-UNSIGNED_APK ?= seedmask-unsigned.apk
-TEST_APK     ?= seedmask-release-test.apk
-DEBUG_APK    ?= seedmask-debug.apk
+UNSIGNED_APK ?= seedcoy-unsigned.apk
+TEST_APK     ?= seedcoy-release-test.apk
+DEBUG_APK    ?= seedcoy-debug.apk
 DEBUG_KS     ?= $(HOME)/.android/debug.keystore
 ADB_PORT     ?= 5555
 DEVICE_IP    ?=
@@ -32,20 +32,20 @@ wrapper-check:
 	@sha256sum --quiet -c gradle/wrapper/gradle-wrapper.jar.sha256 2>/dev/null \
 		|| shasum -a 256 -c gradle/wrapper/gradle-wrapper.jar.sha256 >/dev/null
 
-## test: the core on the JVM and seedmask.py, against the same vectors (no device, no Mac)
+## test: the core on the JVM and seedcoy.py, against the same vectors (no device, no Mac)
 test: test-core test-py
 
 ## test-core: the format (core) on the JVM
 test-core: wrapper-check
 	$(GRADLE) :core:jvmTest
 
-## test-py: seedmask.py against vectors/, and the Kotlin vectors in sync with them
+## test-py: seedcoy.py against vectors/, and the Kotlin vectors in sync with them
 test-py:
-	python3 -W error tools/test_seedmask.py
+	python3 -W error tools/test_seedcoy.py
 
 ## test-slow: test-py, plus the built-in Python Argon2id at full size (a minute or two)
 test-slow:
-	SEEDMASK_SLOW=1 python3 -W error tools/test_seedmask.py
+	SEEDCOY_SLOW=1 python3 -W error tools/test_seedcoy.py
 
 ## build: unsigned release APK (R8 on), checked by tools/check-apk.sh; sign it outside the container
 build: wrapper-check

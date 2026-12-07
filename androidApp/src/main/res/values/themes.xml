@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <!-- Copyright (C) 2026 zivke -->
 <resources>
-    <style name="Theme.SeedMask" parent="android:Theme.Material.NoActionBar">
+    <style name="Theme.Seedcoy" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/ic_launcher_background</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
     </style>

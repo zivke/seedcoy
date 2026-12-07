@@ -23,26 +23,26 @@ jobs:
           persist-credentials: false
 
       - name: Build the dev container image
-        run: docker build -t seedmask-dev .devcontainer
+        run: docker build -t seedcoy-dev .devcontainer
 
       - name: Test and build the unsigned release APK
         run: |
           chmod -R a+rwX .
-          docker run --rm -v "$PWD:/src" -w /src seedmask-dev make test build
+          docker run --rm -v "$PWD:/src" -w /src seedcoy-dev make test build
 
       - name: Verification settings unchanged
         run: git diff --exit-code -- gradle/ gradle.properties
 
       - name: SHA-256
         run: |
-          sum="$(sha256sum seedmask-unsigned.apk | cut -d' ' -f1)"
-          echo "$sum  seedmask-unsigned.apk" | tee seedmask-unsigned.apk.sha256
-          { echo "### seedmask-unsigned.apk"; echo; echo "Commit \`$GITHUB_SHA\`, SHA-256 \`$sum\`"; } >> "$GITHUB_STEP_SUMMARY"
+          sum="$(sha256sum seedcoy-unsigned.apk | cut -d' ' -f1)"
+          echo "$sum  seedcoy-unsigned.apk" | tee seedcoy-unsigned.apk.sha256
+          { echo "### seedcoy-unsigned.apk"; echo; echo "Commit \`$GITHUB_SHA\`, SHA-256 \`$sum\`"; } >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: seedmask-unsigned-${{ github.sha }}
+          name: seedcoy-unsigned-${{ github.sha }}
           path: |
-            seedmask-unsigned.apk
-            seedmask-unsigned.apk.sha256
+            seedcoy-unsigned.apk
+            seedcoy-unsigned.apk.sha256
           if-no-files-found: error

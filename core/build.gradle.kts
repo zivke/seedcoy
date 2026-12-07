@@ -14,7 +14,7 @@ kotlin {
         compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
     }
     androidLibrary {
-        namespace = "rs.zivke.seedmask.core"
+        namespace = "rs.zivke.seedcoy.core"
         compileSdk { version = release(37) { minorApiLevel = 1 } }
         minSdk = 26
         compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }

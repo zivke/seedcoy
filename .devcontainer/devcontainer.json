@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 zivke
 {
-  "name": "seedmask",
+  "name": "seedcoy",
   // Dockerfile rather than a bare image: the Android SDK is installed with
   // sdkmanager, which no feature does. No features: each one installs more
   // unpinned software that can edit the source (the GitHub CLI was one; `gh`
@@ -52,7 +52,7 @@
   "containerEnv": {
     "CLAUDE_CONFIG_DIR": "/home/vscode/.claude",
     // Address of the device for `make connect`, e.g. 192.168.1.50
-    "DEVICE_IP": "${localEnv:SEEDMASK_DEVICE_IP}",
+    "DEVICE_IP": "${localEnv:SEEDCOY_DEVICE_IP}",
     // Auto-update channel for the native install: latest (default) or stable.
     // Note there is deliberately no DISABLE_AUTOUPDATER here — leaving it unset
     // is what keeps the background updater running.

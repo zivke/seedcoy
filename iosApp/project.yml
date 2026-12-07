@@ -27,7 +27,7 @@ targets:
     info:
       path: iosApp/Info.plist
       properties:
-        CFBundleDisplayName: SeedMask
+        CFBundleDisplayName: Seedcoy
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
@@ -40,8 +40,8 @@ targets:
         CADisableMinimumFrameDurationOnPhone: true
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: rs.zivke.seedmask
-        PRODUCT_NAME: SeedMask
+        PRODUCT_BUNDLE_IDENTIFIER: rs.zivke.seedcoy
+        PRODUCT_NAME: Seedcoy
         TARGETED_DEVICE_FAMILY: "1"
         # The Shared framework is built by Gradle (the script below) into this folder, per configuration and SDK.
         FRAMEWORK_SEARCH_PATHS: $(inherited) $(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)

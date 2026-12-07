@@ -3,11 +3,11 @@ SPDX-License-Identifier: 0BSD
 Copyright (C) 2026 zivke
 -->
 
-# SeedMask format, v1
+# Seedcoy format, v1
 
-This file describes how SeedMask turns a BIP39 seed phrase into another BIP39 seed phrase, precisely enough to
+This file describes how Seedcoy turns a BIP39 seed phrase into another BIP39 seed phrase, precisely enough to
 write an independent implementation. With the vectors in `vectors/`, it's all you need to unmask a phrase without
-SeedMask. Like `tools/seedmask.py` and the vector files, it's under the BSD Zero Clause license (`0BSD`): anyone can
+Seedcoy. Like `tools/seedcoy.py` and the vector files, it's under the BSD Zero Clause license (`0BSD`): anyone can
 implement it, in any program, under any license.
 
 ## 1. In one sentence
@@ -24,16 +24,16 @@ E          = its entropy, n = 16, 20, 24, 28 or 32 bytes (the words' 11-bit inde
 h          = n / 2                       (8, 10, 12, 14 or 16 bytes)
 
 P          = UTF-8(NFKD(password)), at least 1 byte
-K          = Argon2id(password = P, salt = ASCII "seedmask-v1-salt" (16 bytes),
+K          = Argon2id(password = P, salt = ASCII "seedcoy-v1-salt" (15 bytes),
                       t = 3, m = 65536 KiB, p = 1, version 0x13, output 32 bytes,
                       no secret, no associated data)
 
 F(i, X)    = first h bytes of HMAC-SHA256(key = K,
-                                          message = ASCII "seedmask-v1-round" ‖ byte(n) ‖ byte(i) ‖ X)
+                                          message = ASCII "seedcoy-v1-round" ‖ byte(n) ‖ byte(i) ‖ X)
              for round i = 0, 1, 2, 3 and X of h bytes
 ```
 
-`byte(v)` is one byte with the value v. The message is 17 + 1 + 1 + h bytes.
+`byte(v)` is one byte with the value v. The message is 16 + 1 + 1 + h bytes.
 
 ## 3. Mask
 
@@ -66,7 +66,7 @@ every password.
   and its wallet can hold a small decoy amount.
 - **The length shows.** A 24-word phrase masks to 24 words.
 - **The salt is fixed.** Nothing but the words is ever stored, so there's nowhere to keep a random salt. Someone
-  can therefore precompute Argon2id for a list of passwords once and try it against every SeedMask phrase. The
+  can therefore precompute Argon2id for a list of passwords once and try it against every Seedcoy phrase. The
   password has to be strong on its own: the app suggests 8 random BIP39 words (88 bits).
 - **One password for several phrases** is safe: the Feistel network is a keyed permutation, so masked phrases
   reveal only whether two real phrases are the same, not how they relate (unlike XOR with a keystream).
@@ -76,8 +76,8 @@ every password.
 ## 6. Parameters are fixed by the version
 
 `v1` fixes everything above; nothing is stored next to the words. A future version would use other labels
-(`seedmask-v2-…`), so a v1 phrase can never be unmasked by v2 code by mistake. Since the masked phrase carries no
-version, the user has to know which version masked it; SeedMask's apps and `seedmask.py` say "v1" wherever they
+(`seedcoy-v2-…`), so a v1 phrase can never be unmasked by v2 code by mistake. Since the masked phrase carries no
+version, the user has to know which version masked it; Seedcoy's apps and `seedcoy.py` say "v1" wherever they
 show a masked phrase.
 
 ## 7. Vectors
@@ -86,6 +86,6 @@ show a masked phrase.
 - `vectors/argon2-vectors.tsv`: Argon2id at small and at v1 parameters, including RFC 9106 section 5.3, for
   implementations that bring their own Argon2id.
 - `vectors/feistel-vectors.tsv`: K, E and M for every length, no Argon2id (fast).
-- `vectors/seedmask-v1-vectors.tsv`: password (as typed, before NFKD), words, K and masked words.
+- `vectors/seedcoy-v1-vectors.tsv`: password (as typed, before NFKD), words, K and masked words.
 
-All are made by `tools/seedmask.py vectors`, and checked by the Kotlin tests and `tools/test_seedmask.py`.
+All are made by `tools/seedcoy.py vectors`, and checked by the Kotlin tests and `tools/test_seedcoy.py`.

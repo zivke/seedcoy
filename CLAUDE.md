@@ -4,10 +4,10 @@ Guidance for Claude Code in this repository.
 
 ## What this is
 
-**SeedMask** (`rs.zivke.seedmask`): an Android and iOS app (Kotlin Multiplatform, Compose Multiplatform) that masks a
+**Seedcoy** (`rs.zivke.seedcoy`): an Android and iOS app (Kotlin Multiplatform, Compose Multiplatform) that masks a
 BIP39 seed phrase into another valid BIP39 phrase with a password, and unmasks it back. Format v1 is in
-`FORMAT.md`: Argon2id(NFKD password, fixed salt "seedmask-v1-salt", t 3, 64 MiB, p 1) keys a 4-round
-HMAC-SHA256 Feistel network over the entropy; the checksum is recomputed. `tools/seedmask.py` is the
+`FORMAT.md`: Argon2id(NFKD password, fixed salt "seedcoy-v1-salt", t 3, 64 MiB, p 1) keys a 4-round
+HMAC-SHA256 Feistel network over the entropy; the checksum is recomputed. `tools/seedcoy.py` is the
 independent Python implementation and must always give the same words.
 
 Sister project of SeedTag (same owner), whose tooling, keyboards and APK checks this one reuses.
@@ -27,8 +27,8 @@ Sister project of SeedTag (same owner), whose tooling, keyboards and APK checks 
 ## Rules
 
 - **The format is frozen for v1.** Any change to the math, labels, parameters or normalisation is v2, with new
-  labels. Change `FORMAT.md`, `seedmask.py`, the core and the vectors together, never one alone.
-- Vectors: `python3 tools/seedmask.py vectors` rewrites `vectors/*.tsv` and the Kotlin `Vectors.kt`; never edit
+  labels. Change `FORMAT.md`, `seedcoy.py`, the core and the vectors together, never one alone.
+- Vectors: `python3 tools/seedcoy.py vectors` rewrites `vectors/*.tsv` and the Kotlin `Vectors.kt`; never edit
   either by hand. `make test` checks both implementations against them.
 - Secrets: words are the wordlist's own String objects; typed letters and passwords stay in char arrays
   (`SecretChars`, `PhraseInput.typed`) and are zeroed. Error messages name positions, never words.
@@ -38,5 +38,5 @@ Sister project of SeedTag (same owner), whose tooling, keyboards and APK checks 
 
 ## Build
 
-`make help` lists everything. `make test` (core on the JVM + seedmask.py), `make debug`, `make build`. iOS only on
+`make help` lists everything. `make test` (core on the JVM + seedcoy.py), `make debug`, `make build`. iOS only on
 a Mac: `make ios-test`, `make ios-build`. After any dependency change: `make deps-metadata`, then review the XML diff.

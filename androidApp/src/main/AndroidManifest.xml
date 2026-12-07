@@ -4,8 +4,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Android 12+: hide other apps' overlays while SeedMask is on screen (Window.setHideOverlayWindows).
-         A normal permission: granted at install, no prompt, no access to any data. The only one SeedMask asks for. -->
+    <!-- Android 12+: hide other apps' overlays while Seedcoy is on screen (Window.setHideOverlayWindows).
+         A normal permission: granted at install, no prompt, no access to any data. The only one Seedcoy asks for. -->
     <uses-permission android:name="android.permission.HIDE_OVERLAY_WINDOWS" />
 
     <!-- Hard guarantee: no network access, even if a library tries to add it. tools/check-apk.sh checks the APK. -->
@@ -21,7 +21,7 @@
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
-        android:theme="@style/Theme.SeedMask"
+        android:theme="@style/Theme.Seedcoy"
         tools:remove="android:appComponentFactory"
         tools:targetApi="31">
 
@@ -32,8 +32,8 @@
             tools:ignore="MissingClass"
             tools:node="remove" />
 
-        <!-- taskAffinity "" and singleTask: no other app can put its activities into SeedMask's task, or start
-             SeedMask inside its own (task hijacking). Portrait, and the rest of the configuration changes handled
+        <!-- taskAffinity "" and singleTask: no other app can put its activities into Seedcoy's task, or start
+             Seedcoy inside its own (task hijacking). Portrait, and the rest of the configuration changes handled
              in place, so the activity isn't recreated with a phrase on screen. -->
         <activity
             android:name=".MainActivity"

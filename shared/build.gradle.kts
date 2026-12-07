@@ -13,7 +13,7 @@ plugins {
 
 kotlin {
     androidLibrary {
-        namespace = "rs.zivke.seedmask.shared"
+        namespace = "rs.zivke.seedcoy.shared"
         compileSdk { version = release(37) { minorApiLevel = 1 } }
         minSdk = 26
         compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }

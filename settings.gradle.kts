@@ -17,7 +17,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "SeedMask"
+rootProject.name = "Seedcoy"
 // core: the format, pure common Kotlin (JVM tests, Android, iOS). shared: the Compose Multiplatform UI.
 // androidApp: the Android entry point (AGP 9 keeps it out of the multiplatform modules). iosApp: Xcode, not Gradle.
 include(":core", ":shared", ":androidApp")

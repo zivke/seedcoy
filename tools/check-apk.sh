@@ -8,9 +8,9 @@
 # or network security config, the data-extraction rules in place, and only the known native libraries.
 # Prints the signing certificate and the APK's SHA-256.
 #
-#   tools/check-apk.sh seedmask.apk
-#   tools/check-apk.sh --unsigned seedmask-unsigned.apk   # no signature to check
-#   tools/check-apk.sh --debug seedmask-debug.apk         # a debug build: debuggable
+#   tools/check-apk.sh seedcoy.apk
+#   tools/check-apk.sh --unsigned seedcoy-unsigned.apk   # no signature to check
+#   tools/check-apk.sh --debug seedcoy-debug.apk         # a debug build: debuggable
 #
 # The no-network guarantee is the app's main security property, and a library
 # update can quietly add a permission through manifest merging. This fails the
@@ -56,7 +56,7 @@ else
 fi
 
 # androidx.core declares and uses <applicationId>.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION,
-# a signature permission private to this app. HIDE_OVERLAY_WINDOWS lets SeedMask hide other apps'
+# a signature permission private to this app. HIDE_OVERLAY_WINDOWS lets Seedcoy hide other apps'
 # overlays (Android 12+) and grants access to nothing. Everything else is an error.
 # uses-permission-sdk-23 grants the same permissions, so it counts too.
 perms="$("$AAPT2" dump permissions "$APK")"
@@ -100,7 +100,7 @@ if sets_attr usesCleartextTraffic && ! has_attr usesCleartextTraffic false; then
 android:usesCleartextTraffic is set"; fi
 if sets_attr networkSecurityConfig; then problems="$problems
 android:networkSecurityConfig is set"; fi
-# Package visibility: SeedMask needs to see no other app.
+# Package visibility: Seedcoy needs to see no other app.
 if printf '%s\n' "$manifest" | grep -qE '^ *E: queries '; then problems="$problems
 a <queries> element (asks to see other apps)"; fi
 # The only permission it declares is androidx.core's own, signature-level (protectionLevel 0x2).
@@ -113,7 +113,7 @@ declared="$(printf '%s\n' "$manifest" | awk '
 unknown="$(printf '%s\n' "$declared" | sed '/^$/d' | grep -vxF "permission $pkg.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION 0x00000002" || true)"
 if [ -n "$unknown" ]; then problems="$problems
 $(printf '%s\n' "$unknown" | sed 's/^/declares: /')"; fi
-# SDK levels: never below what SeedMask is made for (a lower targetSdk drops platform protections).
+# SDK levels: never below what Seedcoy is made for (a lower targetSdk drops platform protections).
 min_sdk="$(printf '%s\n' "$manifest" | sed -n 's/.*:minSdkVersion(0x[0-9a-f]*)=\([0-9]*\)$/\1/p')"
 target_sdk="$(printf '%s\n' "$manifest" | sed -n 's/.*:targetSdkVersion(0x[0-9a-f]*)=\([0-9]*\)$/\1/p')"
 if [ -z "$min_sdk" ] || [ "$min_sdk" -lt 26 ]; then problems="$problems
@@ -130,18 +130,18 @@ unknown="$(printf '%s\n' "$filters" | sed '/^$/d' | grep -vxF -e "action android
     -e "category android.intent.category.LAUNCHER" || true)"
 if [ -n "$unknown" ]; then problems="$problems
 $(printf '%s\n' "$unknown" | sed 's/^/intent filter it must not have: /')"; fi
-# No library code may run before SeedMask's own: no component factory, which would create every
+# No library code may run before Seedcoy's own: no component factory, which would create every
 # component (androidx.core's is removed in the manifest).
 if printf '%s\n' "$app_attrs" | grep -q ':appComponentFactory('; then problems="$problems
 android:appComponentFactory is set (a library instantiating the app's components)"; fi
-# Components: SeedMask's one activity and nothing else. A library's provider, receiver or service
+# Components: Seedcoy's one activity and nothing else. A library's provider, receiver or service
 # (androidx.startup's initializer, the profile installer's receiver) is an error, until it's been
 # looked at and added here.
 components="$(printf '%s\n' "$manifest" | awk '
     /^ *E: (activity|activity-alias|service|receiver|provider) /{ want = $2; next }
     want && /^ *E: /{ print want, "(unnamed)"; want = "" }
     want && /:name\(0x01010003\)="/{ match($0, /="[^"]*"/); print want, substr($0, RSTART + 2, RLENGTH - 3); want = "" }')"
-allowed="activity rs.zivke.seedmask.MainActivity"
+allowed="activity rs.zivke.seedcoy.MainActivity"
 unknown="$(printf '%s\n' "$components" | grep -vxF "$allowed" || true)"
 if [ -n "$unknown" ]; then problems="$problems
 $(printf '%s\n' "$unknown" | sed 's/^/component it must not have: /')"; fi
@@ -157,15 +157,15 @@ uses-library androidx.window.sidecar"
 unknown="$(printf '%s\n' "$libraries" | sed '/^$/d' | grep -vxF "$allowed_libraries" || true)"
 if [ -n "$unknown" ]; then problems="$problems
 $(printf '%s\n' "$unknown" | sed 's/^/library it must not load: /')"; fi
-# The activity's task: no affinity and singleTask, so no app can put activities into SeedMask's task or
-# start SeedMask inside its own (task hijacking, and Back leading to another app's screen).
+# The activity's task: no affinity and singleTask, so no app can put activities into Seedcoy's task or
+# start Seedcoy inside its own (task hijacking, and Back leading to another app's screen).
 activity_attrs="$(printf '%s\n' "$manifest" | awk '/^ *E: activity /{f=1; next} f && /^ *E: /{exit} f')"
 if ! printf '%s\n' "$activity_attrs" | grep -q ':taskAffinity(0x01010012)=""$'; then problems="$problems
 MainActivity's android:taskAffinity isn't \"\""; fi
 if ! printf '%s\n' "$activity_attrs" | grep -q ':launchMode(0x0101001d)=2$'; then problems="$problems
 MainActivity's android:launchMode isn't singleTask"; fi
-if ! printf '%s\n' "$components" | grep -qxF "activity rs.zivke.seedmask.MainActivity"; then problems="$problems
-no rs.zivke.seedmask.MainActivity (couldn't read the manifest?)"; fi
+if ! printf '%s\n' "$components" | grep -qxF "activity rs.zivke.seedcoy.MainActivity"; then problems="$problems
+no rs.zivke.seedcoy.MainActivity (couldn't read the manifest?)"; fi
 # Native code: only androidx.graphics.path's small library (Compose's path drawing), for the four ABIs.
 if command -v unzip >/dev/null 2>&1; then entries="$(unzip -Z1 "$APK")"
 elif command -v python3 >/dev/null 2>&1; then
