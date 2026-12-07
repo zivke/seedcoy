@@ -57,4 +57,6 @@ targets:
             exit 0
           fi
           cd "$SRCROOT/.."
-          ./gradlew --console=plain --dependency-verification=strict :shared:embedAndSignAppleFrameworkForXcode
+          # Strict unless `make ios-build` says otherwise: lenient only until the iOS files are recorded
+          # (make deps-metadata-ios, Makefile).
+          ./gradlew --console=plain --dependency-verification="${GRADLE_VERIFICATION:-strict}" :shared:embedAndSignAppleFrameworkForXcode

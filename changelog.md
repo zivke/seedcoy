@@ -30,3 +30,8 @@ First version.
   - Safety advice levels (No advice, Basic, Careful, Paranoid, Maximum) on the start page, with their checklist, the
     password step's advice and the next steps after masking; [SAFETY-LEVELS.md](SAFETY-LEVELS.md) is the printable
     version, checked against the app by a test. From Paranoid on, a password of BIP39 words is rated as made with dice.
+- Build integrity from SeedTag: every dependency's SHA-256 recorded in `gradle/verification-metadata.xml` and
+  verified strictly on every build (cross-checked against the repositories by `tools/check-deps.py`, which also
+  guards the verification settings before every Gradle run); `tools/check-workflows.py` (actions pinned by commit
+  SHA, read-only permissions, GitHub's own runners); `make check`; a weekly CI run and `seedcoy.py` on the newest
+  Python. iOS-only downloads are verified leniently until `make deps-metadata-ios` records them on a Mac.

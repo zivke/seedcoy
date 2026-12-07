@@ -1,16 +1,25 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 zivke
 #
-# Every push: seedcoy.py and the core on the JVM in the dev container's image, a debug APK through
-# tools/check-apk.sh, and on macOS the core and the UI state on the iOS simulator and the iOS app's build.
+# Every push that changes more than docs: make check (the tests, the workflow, shell and verification-settings
+# checks) and a debug APK through tools/check-apk.sh in the dev container's image, seedcoy.py on the newest Python,
+# and on macOS the core and the UI state on the iOS simulator and the iOS app's build. A push of only Markdown can't
+# change a result (SAFETY-LEVELS.md excepted: SafetyLevelTest reads its table).
+# Also once a week on the default branch, so a pinned download that stops matching (the base image, an SDK file, a
+# dependency) shows up in a quiet week too, not first at a release.
 name: test
 
 on:
   push:
     branches: ['**']
+    # Later patterns override earlier ones: everything, but no Markdown, but SAFETY-LEVELS.md.
     paths:
       - '**'
       - '!**.md'
+      - 'SAFETY-LEVELS.md'
+  # Mondays 04:17 UTC (off the hour, when GitHub's scheduler is busiest). Runs on the default branch only.
+  schedule:
+    - cron: '17 4 * * 1'
   workflow_dispatch:
 
 permissions:
@@ -29,14 +38,35 @@ jobs:
         with:
           persist-credentials: false
 
+      # A newer Python may deprecate what seedcoy.py uses; -W error turns that into a failure. The newest Python in
+      # the runner's tool cache (no extra action), with the hash-pinned packages. If they have no wheel for it yet,
+      # that's when the standard-library recovery path matters: the tests that need no package run, the slow
+      # built-in Argon2id one included, and a warning says what was left out.
+      - name: seedcoy.py on the newest Python in the runner's tool cache
+        run: |
+          py="$(ls -d /opt/hostedtoolcache/Python/3.*/x64 2>/dev/null | sort -V | tail -n 1)"
+          if [ -z "$py" ]; then echo "::warning::no Python in the runner's tool cache; skipped"; exit 0; fi
+          "$py/bin/python3" --version
+          if ! "$py/bin/python3" -m pip install --require-hashes --only-binary :all: --target "$RUNNER_TEMP/py-new" -r tools/requirements-ci.txt; then
+            echo "::warning::the pinned packages don't install on $("$py/bin/python3" --version); only the tests that need no package"
+            SEEDCOY_SLOW=1 "$py/bin/python3" -I -S -W error tools/test_seedcoy.py \
+              Bip39 Feistel KotlinVectors Argon2.test_rfc9106 Argon2.test_builtin_small Argon2.test_builtin_v1
+            exit $?
+          fi
+          PYTHONPATH="$RUNNER_TEMP/py-new" "$py/bin/python3" -W error tools/test_seedcoy.py
+
       - name: Build the dev container image
         run: docker build -t seedcoy-dev .devcontainer
 
-      - name: make test debug
+      - name: make check debug
         run: |
           # The image's user (vscode, uid 1000) runs it; the checkout belongs to the runner's user.
           chmod -R a+rwX .
-          docker run --rm -v "$PWD:/src" -w /src seedcoy-dev make test debug check-shell
+          docker run --rm -v "$PWD:/src" -w /src seedcoy-dev make check debug
+
+      # The build changed nothing Gradle verifies against (no metadata rewritten, no property added).
+      - name: Verification settings unchanged
+        run: git diff --exit-code -- gradle/ gradle.properties
 
   ios:
     runs-on: macos-15
