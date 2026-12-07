@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Copyright (C) 2026 zivke -->
+<!-- SeedMask launcher monochrome: a domino mask over three word lines. 108dp adaptive canvas, safe zone 21..87. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M29,46C29,37.5 40,35 54,39.5C68,35 79,37.5 79,46C79,57.5 71,63.5 62.5,61.5C58.5,60.5 56.5,57 54,57C51.5,57 49.5,60.5 45.5,61.5C37,63.5 29,57.5 29,46Z M36.5,48.5a6.5,4.5 0,1 0,13 0a6.5,4.5 0,1 0,-13 0Z M58.5,48.5a6.5,4.5 0,1 0,13 0a6.5,4.5 0,1 0,-13 0Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M36,68h36a1.5,1.5 0,0 1,0 3h-36a1.5,1.5 0,0 1,0 -3Z M40,74h28a1.5,1.5 0,0 1,0 3h-28a1.5,1.5 0,0 1,0 -3Z" />
+</vector>

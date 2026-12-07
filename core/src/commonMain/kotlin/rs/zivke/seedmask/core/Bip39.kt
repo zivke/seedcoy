@@ -43,6 +43,55 @@ object Bip39 {
         return out
     }
 
+    /**
+     * Up to [limit] words starting with the lower-case prefix `chars[from until to]`, in list order. Works on
+     * the char array directly, so the letters typed for a seed word never become a String.
+     */
+    fun suggest(chars: CharArray, from: Int, to: Int, limit: Int = 8): List<String> {
+        if (from >= to) return emptyList()
+        var lo = 0
+        var hi = wordlist.size
+        while (lo < hi) {
+            val mid = (lo + hi) ushr 1
+            if (compare(wordlist[mid], chars, from, to) < 0) lo = mid + 1 else hi = mid
+        }
+        val n = to - from
+        val out = ArrayList<String>(limit)
+        var i = lo
+        while (i < wordlist.size && out.size < limit) {
+            val w = wordlist[i]
+            if (w.length < n || (0 until n).any { k -> w[k] != chars[from + k] }) break
+            out += w
+            i++
+        }
+        return out
+    }
+
+    /** The word spelled by `chars[from until to]` (the list's own String), or null. */
+    fun wordOf(chars: CharArray, from: Int, to: Int): String? {
+        var lo = 0
+        var hi = wordlist.size - 1
+        while (lo <= hi) {
+            val mid = (lo + hi) ushr 1
+            val c = compare(wordlist[mid], chars, from, to)
+            when {
+                c == 0 -> return wordlist[mid]
+                c < 0 -> lo = mid + 1
+                else -> hi = mid - 1
+            }
+        }
+        return null
+    }
+
+    /** String order of [word] against the char slice, as String.compareTo would give. */
+    private fun compare(word: String, chars: CharArray, from: Int, to: Int): Int {
+        val n = to - from
+        for (k in 0 until minOf(word.length, n)) {
+            if (word[k] != chars[from + k]) return word[k] - chars[from + k]
+        }
+        return word.length - n
+    }
+
     fun entropyToWords(entropy: ByteArray): List<String> {
         require(entropy.size in validEntropyLengths) { "bad entropy length" }
         val csBits = entropy.size / 4

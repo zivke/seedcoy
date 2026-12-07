@@ -36,6 +36,13 @@ class SeedMaskTest {
     }
 
     @Test
+    fun selfTestMatchesTheVector() {
+        val v = Vectors.v1.first { it.name == "selftest" }
+        assertEquals("seedmask selftest", v.password)
+        assertTrue(SeedMask.selfTest())
+    }
+
+    @Test
     fun roundTripsEveryLength() {
         val rnd = Random(7)
         repeat(300) {

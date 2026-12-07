@@ -49,5 +49,10 @@ class Bip39Test {
         assertEquals(listOf("zoo"), Bip39.suggest("zoo"))
         assertEquals(emptyList(), Bip39.suggest("zz"))
         assertEquals(emptyList(), Bip39.suggest(""))
+        val typed = "xxdrax".toCharArray()
+        assertEquals(Bip39.suggest("dra"), Bip39.suggest(typed, 2, 5))
+        assertEquals("draw", Bip39.wordOf("draw".toCharArray(), 0, 4))
+        assertEquals(null, Bip39.wordOf("dra".toCharArray(), 0, 3))
+        assertTrue(Bip39.wordOf("zoo".toCharArray(), 0, 3) === Bip39.wordlist.last())
     }
 }
