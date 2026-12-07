@@ -17,12 +17,19 @@ Sister project of SeedTag (same owner), whose tooling, keyboards and APK checks 
 - `core/`: the format, plain common Kotlin, **no dependencies** (own SHA-256, HMAC, BLAKE2b, Argon2id). Targets
   jvm (tests), Android, iOS. Keep it dependency-free.
 - `shared/`: Compose Multiplatform UI. `AppState.kt` holds all state and logic (testable without Compose),
-  `App.kt` the screens, `Inputs.kt` and `Keyboards.kt` the components. `Platform.kt` expects NFKD and secure
-  random; actuals in `androidMain` and `iosMain`.
-- `androidApp/`: `MainActivity` (FLAG_SECURE, overlays hidden, obscured touches filtered, accessibility data
-  sensitive, autofill and content capture off, wipe on stop).
+  `App.kt` the screens, `Inputs.kt` and `Keyboards.kt` the components. `Platform.kt` expects NFKD, secure
+  random and KeepScreenOn; actuals in `androidMain` and `iosMain`. From SeedTag: `Device.kt` (what the platform
+  reports: overlays, accessibility apps, debugging, radios, paused), `Guards.kt` (idle timeout, the veil, the
+  banners), `SafetyLevel.kt` and `SafetyAdvice.kt` (the advice levels). Tests in `androidHostTest`
+  (`make test-shared`, on the JVM).
+- `androidApp/`: `MainActivity` (FLAG_SECURE, overlays hidden, obscured touches dropped and reported,
+  accessibility data sensitive, autofill and content capture off, no Recents snapshot, settings and accessibility
+  read into `DeviceState`, wipe on stop, ✕ ends the process).
 - `iosApp/`: SwiftUI wrapper (`ContentView.swift`: cover when inactive or captured, wipe in background, warning
-  after a screenshot). The Xcode project is generated from `project.yml` with XcodeGen; don't commit it.
+  after a screenshot, VoiceOver state). The Xcode project is generated from `project.yml` with XcodeGen; don't
+  commit it.
+- Docs: `README.md`, `FORMAT.md`, `SAFETY-LEVELS.md` (its table must match `SafetyStep`: `SafetyLevelTest` reads
+  it), `HEIR-SHEET.md`, `RELEASING.md`, `changelog.md`.
 
 ## Rules
 
@@ -34,9 +41,21 @@ Sister project of SeedTag (same owner), whose tooling, keyboards and APK checks 
   (`SecretChars`, `PhraseInput.typed`) and are zeroed. Error messages name positions, never words.
 - No text fields, no dialogs or popups (a new window on Android lacks FLAG_SECURE), no clipboard, no network.
   `tools/check-apk.sh` enforces the manifest side; keep its allowlists tight.
-- No signing keys in the container. Release APKs are built unsigned.
+- No signing keys in the container. Release APKs are built unsigned. Never create, move or push a tag from the
+  container, and never run `tools/release-tag.sh` or `tools/sign-release.sh` here: they run on the host, in the
+  release clone (RELEASING.md). `tools/release-cert.sha256` and `RELEASE_CERT_SHA256` in `seedcoy.py` change
+  together (a test checks), and only with the maintainer's certificate.
+- No dialogs, so overlays on the app (*Still there?*, the paused cover) are drawn in the window itself. Every
+  secret-holding screen needs the guards: idle timeout, the veil, the banners. Banners about live problems show at
+  every safety level; a level only changes advice.
+- Dependencies are verified strictly (`gradle/verification-metadata.xml`). Never hand-edit checksums: `make
+  deps-metadata`, then review the XML diff. `tools/check-deps.py --config` refuses changed verification settings.
+- Actions in workflows are pinned by commit SHA (`make check-workflows`).
+- `changelog.md`: new entries under `## [Unreleased]`; the release commit renames it `## [X.Y.Z] - YYYY-MM-DD`.
 
 ## Build
 
-`make help` lists everything. `make test` (core on the JVM + seedcoy.py), `make debug`, `make build`. iOS only on
-a Mac: `make ios-test`, `make ios-build`. After any dependency change: `make deps-metadata`, then review the XML diff.
+`make help` lists everything. `make test` (core and shared on the JVM + seedcoy.py), `make check` (also workflows and
+shell scripts), `make debug`, `make build`, `make build-test` (release build signed with the debug key). iOS only on
+a Mac: `make ios-test`, `make ios-build`, `make deps-metadata-ios` (records the iOS-only dependencies; until then iOS
+verifies leniently). After any dependency change: `make deps-metadata`, then review the XML diff.

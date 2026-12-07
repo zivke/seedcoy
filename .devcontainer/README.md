@@ -38,9 +38,9 @@ real seed on it.
 ## Signing
 
 No signing key is in the container, on purpose: nothing that runs here (build scripts, dependencies, an AI agent)
-can sign a fake update. `make build` makes an unsigned APK; sign it on another machine with `apksigner`, and check
-it there with `tools/check-apk.sh`. SeedTag's release scripts (`release-tag.sh`, `sign-release.sh`) can be ported
-when Seedcoy has releases.
+can sign a fake update. `make build` makes an unsigned APK. Releases are tagged and signed on the host, in a separate
+release clone, with `tools/release-tag.sh` and `tools/sign-release.sh` (both refuse to run in a container): see
+`RELEASING.md`. Don't create or push tags from here.
 
 ## Pinned downloads
 

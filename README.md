@@ -55,9 +55,130 @@ offline, as fast as Argon2id allows.
 - **One password for several phrases** is fine: the Feistel network is a keyed permutation, so masked phrases don't
   reveal how the real ones relate (unlike XOR with a keystream).
 - **A BIP39 passphrase** (the "25th word") is separate; you still need it after unmasking.
-- **The phone**: malware with access to the screen or the app's memory sees what you type. Use a phone you trust.
+- **The phone**: malware with access to the screen or the app's memory sees what you type. Use a phone you trust:
+  [Using it safely](#using-it-safely) and [Warnings: other apps on the phone](#warnings-other-apps-on-the-phone).
   iOS doesn't let apps block screenshots: Seedcoy covers its screen while it's recorded or mirrored and in the app
   switcher, and tells you to delete a screenshot if you take one. Leaving the app clears everything, on both.
+- **What's wiped from memory.** Passwords are kept in one char array that's edited in place and zeroed after use,
+  never as text. Entropy, password bytes, the derived key, the Feistel halves and Seedcoy's own Argon2id's 64 MiB
+  are zeroed too. Seed words point at the app's built-in word list instead of being copied, and the letters of the
+  word being typed are kept in a zeroed char array. Some copies can't be wiped:
+  - the password as text while **Show** is on, the suggested password while it's on screen, and the password for a
+    moment while it's normalised (NFKD);
+  - the letters of the word being typed, as text, while **Show words** is on (while the words are hidden, as they
+    are by default, those letters are dots too);
+  - text the UI has already drawn on screen.
+
+  Leaving the app (home, Recents, screen off) drops every phrase and password and returns to the start, and after 3
+  minutes without a touch *Still there?* covers the screen and a minute later clears it. But the phone usually keeps
+  the app's process in memory for a while, and the copies above stay in it until they're overwritten; only root
+  access, a debugger or a forensic memory dump can read them. On Android, **✕** (Close Seedcoy, top right) ends
+  the process, and they go with it. What no app can clear is outside its process, such as the screen's graphics
+  memory: restart the phone when you're done (the offline advice below asks for that anyway).
+
+## Using it safely
+
+Seedcoy can't go online: it has no internet permission. Other apps on the phone can, and malware could send out what
+you type or see in Seedcoy: the real phrase you mask, the result of an unmask, and the password. From safest down:
+
+1. **A spare phone that's never online**, used only for this: factory-reset it and never connect it to Wi-Fi or
+   mobile data. Copy the APK over by USB or SD card and check it first (`seedcoy.py apk-cert`, below). An old
+   phone is fine, though Android 12+ hides other apps' overlays and Android 14+ shuts out accessibility services
+   ([Warnings](#warnings-other-apps-on-the-phone)). Factory-reset it again before you give it away.
+2. **Your everyday phone, offline**, if you don't have a spare one. That carries a risk the following reduces, but
+   can't remove:
+   - restart it before you start;
+   - turn on airplane mode, and check that Wi-Fi and Bluetooth are off too: they can be switched back on in
+     airplane mode;
+   - when you're done, tap **✕** (Close Seedcoy) and **restart the phone before it goes back online**. Some malware
+     doesn't survive a restart, so it loses whatever it caught before it could send it.
+
+   This stops anything that sends data live, such as remote-control malware, and malware that doesn't survive a
+   restart. It doesn't stop malware that survives the restart and uploads later: only a phone that's never online
+   does.
+3. **Always:** a private room with no cameras, and a phone you have no reason to distrust.
+4. **No debugging on that phone.** Turn off USB debugging and wireless debugging (*Settings › System › Developer
+   options*, the path varies by phone), and tap *Revoke USB debugging authorizations*. A computer the phone was
+   ever paired with can silently swap Seedcoy for a look-alike (Seedcoy keeps no data, so you wouldn't notice), read
+   everything on the screen as text (the words included: blocking screenshots doesn't stop that), tap for you, or
+   turn on an accessibility service. On Android 11 and older it can also mirror the screen, Seedcoy's included.
+   Don't enter a real seed on a phone you develop or test apps with.
+5. **Check the masked phrase on another computer.** A poisoned build of the app could mask with something only its
+   maker can undo, or suggest a password its maker can work out. Unmasking with `seedcoy.py`'s own code on an
+   offline computer rules out the first; a password you made yourself with coins or dice
+   ([SAFETY-LEVELS.md](SAFETY-LEVELS.md)) rules out the second.
+
+On Android the start page says whether airplane mode is on and whether Wi-Fi or Bluetooth is still on (the phone
+lets an app read those settings without any permission; mobile data it can't see, but airplane mode switches it
+off). A red banner warns about a phone that isn't offline wherever words or a password are typed or shown, and about
+debugging everywhere, at every level.
+
+### How careful to be: four levels
+
+Not everyone needs everything above. [SAFETY-LEVELS.md](SAFETY-LEVELS.md) splits it into four levels, each with a
+printable tick-list, and each including everything from the levels below it. They're advice only: Seedcoy masks and
+unmasks the same way at every level and blocks nothing, so what protects you is doing what the list says.
+
+| Level | Following it guards against | Assumes |
+|---|---|---|
+| **1. Basic** (the app's default) | A found masked phrase, a forgotten password, a mistake in what you wrote, a dead phone | Your phone and the Seedcoy app are trustworthy |
+| **2. Careful** | Also: snooping apps on your phone, people around you | The app is genuine |
+| **3. Paranoid** | Also: a fake or tampered Seedcoy build, a password the app could have rigged | Your computer can be kept offline |
+| **4. Maximum** | Also: losing a whole place (fire, flood), Seedcoy disappearing, mistakes noticed only years later | You'll rehearse the recovery |
+
+**In the app**, set the **Safety advice level** slider in *Before you start* on the start page. It starts at Basic
+each time Seedcoy opens, and runs from a red **No advice** through yellow (Basic) and green to blue (Maximum). The
+level changes only what Seedcoy advises, and how it rates a password of BIP39 words:
+
+- **The checklist** in *Before you start* gives that level's advice (*Learn more* explains each item).
+- **The password step**, from Paranoid on, recommends your own password made with coins or dice, and rates a
+  password of 8 distinct BIP39 words as made that way, about 11 bits a word, since Seedcoy can't tell how the words
+  were chosen. At Basic and Careful such words count as picked by hand, which is far weaker.
+- **Next steps**, after masking, lists that level's steps: checking what you wrote, unmasking once and comparing, the
+  decoy, `seedcoy.py` on a computer, the [heir sheet](HEIR-SHEET.md), the yearly check and a recovery drill.
+
+No advice turns all of that off. The red warnings about what's wrong right now don't depend on the level. A test
+(`SafetyLevelTest`) checks that SAFETY-LEVELS.md's table and the app's levels agree.
+
+## Warnings: other apps on the phone
+
+Seedcoy can only protect you from what happens inside its own window. Other apps on the same phone can still get at
+your seed and password:
+
+- **Fake-screen overlays.** An app allowed to *Display over other apps* can draw a copy of Seedcoy's keypad on top of
+  it and record what you type. On **Android 12 and later**, Seedcoy hides every such overlay while it's on screen.
+  On **Android 8–11 it can't.** There, open *Settings › Apps › Special app access › Display over other apps* (the
+  path varies by phone) and turn it off for every app you don't fully trust, or use a phone with Android 12+.
+- **Tapjacking.** An overlay can let your taps through while hiding what's underneath. Seedcoy ignores every tap that
+  comes through another app's window, on every Android version, cancels a gesture an overlay appears in the middle
+  of, and shows a red banner saying so. On **Android 10 and 11**, where overlays can't be hidden, it also ignores
+  taps while another app's window covers any part of Seedcoy's, so an overlay can't hide a warning while leaving its
+  button clear. Screen dimmers, blue-light filters and chat bubbles trigger it too: turn them off while using
+  Seedcoy. If you can't tell which app it is, don't enter your seed.
+- **Accessibility services.** A service with accessibility access can read everything on screen, including the words
+  and every key you tap, and can tap for you. Neither overlay hiding nor screenshot blocking stops it. On **Android
+  14 and later**, Seedcoy hides its screen from every accessibility service that isn't an *accessibility tool*
+  (screen readers such as TalkBack keep working), but a malicious app can claim to be one. On **Android 8–13 it can't
+  hide anything.** On every version, Seedcoy shows a red banner naming the installed apps that have accessibility
+  access (preinstalled system services aren't listed), and it updates while Seedcoy is open. None of them is part of
+  Android, whatever its name says, and malware often names itself after TalkBack or Google: open *Settings ›
+  Accessibility* and turn off every one before entering your seed.
+- **The phone's own screen reader.** TalkBack, Select to Speak or VoiceOver, when on, can read the words aloud and
+  hand what it reads to a text-to-speech app, which may be another company's. Where words or a password are typed
+  or shown, Seedcoy says so in a neutral notice (**Hide** puts it away until accessibility is turned off or Seedcoy
+  closes). With the words hidden, as they are by default, a screen reader hears only positions and word lengths.
+- **Other windows in front.** While another window is in front of Seedcoy (a translucent app or a permission prompt,
+  say), Seedcoy covers its own screen until you come back to it. In Recents its card is blank (on Android 13+
+  there's no snapshot at all), and no keyboard app can open over it: it has no text fields.
+- **Fake Seedcoy apps.** Nothing inside Seedcoy can protect you from a different app that looks like it. Install only
+  an APK you built yourself or got from this project's GitHub releases (Seedcoy isn't in any app store), and check
+  its signing certificate on a computer with `python3 -I -S seedcoy.py apk-cert seedcoy.apk` (or
+  `apksigner verify --print-certs seedcoy.apk`); it must be the one in [Signing a release](#signing-a-release).
+
+On iOS, apps can't see other apps at all, and none can draw over Seedcoy; what's left there is the screen reader
+notice, the cover while the screen is recorded, mirrored or in the app switcher, and the warning after a screenshot.
+
+The safest setup is a spare phone that was factory-reset, has nothing else installed and stays offline.
 
 ## Unmasking without the app
 
@@ -68,6 +189,7 @@ Argon2id built in. On an offline computer:
 python3 -I seedcoy.py unmask     # asks for the masked phrase and the password, without echo
 python3 -I seedcoy.py mask       # the other way
 python3 -I seedcoy.py selftest   # checks this computer's Argon2id against a known answer
+python3 -I -S seedcoy.py apk-cert seedcoy.apk   # is this the genuine Seedcoy app? (standard library only)
 ```
 
 It uses `cryptography` (≥ 44) or `argon2-cffi` for Argon2id if one is installed system-wide
@@ -82,7 +204,8 @@ core/          the format in plain common Kotlin (SHA-256, HMAC, BLAKE2b, Argon2
 shared/        the app's UI in Compose Multiplatform, for both platforms; Platform.*.kt per platform
 androidApp/    the Android entry point (one hardened activity)
 iosApp/        the iOS app: SwiftUI around the shared UI; the Xcode project is generated (XcodeGen)
-tools/         seedcoy.py, its tests, check-apk.sh
+tools/         seedcoy.py and its tests; check-apk.sh, check-deps.py, check-workflows.py; the release
+               scripts release-tag.sh and sign-release.sh (run on the host, RELEASING.md)
 art/           the icon: icon-master.svg (iOS and store), icon-monochrome.svg (themed), play-store-512.png
 vectors/       test vectors shared by the Kotlin and Python tests
 .devcontainer/ JDK, Android SDK, adb, Python and Claude Code in a container (from SeedTag)
@@ -105,8 +228,9 @@ but `HIDE_OVERLAY_WINDOWS`, is debuggable (release) or allows backups, declares 
 has a component factory, an Application class, an intent filter beyond the launcher's, cleartext traffic or unknown
 native code.
 
-Release APKs are unsigned; sign them outside the container (`apksigner sign`), so no signing key is ever where
-build scripts and dependencies run.
+Release APKs are unsigned; they're signed outside the container, so no signing key is ever where build scripts and
+dependencies run ([Signing a release](#signing-a-release)). `make check` runs the tests plus the workflow and shell
+checks; `make build-test` signs the release build with the debug key, to try R8's output on a phone.
 
 ### iOS (a Mac with Xcode 16+ and JDK 17+)
 
@@ -124,15 +248,89 @@ declares no capability.
 ### Dependencies
 
 Kotlin 2.4, AGP 9.5, Compose Multiplatform 1.13 (needs compileSdk 37.1). The core has no dependencies at all; the
-apps add only Compose, kotlinx-coroutines and androidx.activity. After the first successful build, run
-`make deps-metadata` to record every dependency's SHA-256 in `gradle/verification-metadata.xml` and review it:
-from then on, every build checks every download against it (strict).
+apps add only Compose, kotlinx-coroutines and androidx.activity. Every download is checked against a pinned
+checksum: [Build integrity](#build-integrity).
 
 ### Vectors
 
 `python3 tools/seedcoy.py vectors` (from the repository root) rewrites `vectors/*.tsv` and
 `core/src/commonTest/.../Vectors.kt`; it needs `cryptography` ≥ 44 and checks its Argon2id against RFC 9106 first.
 The tests check that the Kotlin file matches the TSVs, so the two implementations can't drift apart.
+
+## Build integrity
+
+Everything the build downloads is checked against a pinned checksum, so a tampered download fails the build:
+
+- **Gradle:** `make` checks the wrapper jar against `gradle/wrapper/gradle-wrapper.jar.sha256` before every Gradle
+  run; the wrapper downloads the Gradle set in `gradle-wrapper.properties` (9.9.1) and checks it against
+  `distributionSha256Sum`.
+- **Dependencies:** Gradle checks every library and plugin file against `gradle/verification-metadata.xml`, strictly
+  (`--dependency-verification=strict` in every `make` target, and `tools/check-deps.py --config` refuses a changed
+  verification setting first). After adding or updating a dependency, run `make deps-metadata`: it downloads
+  everything again into an empty, temporary Gradle home (so it records every file a fresh machine like CI fetches),
+  records the checksums, then cross-checks every one against what Maven Central, Google's Maven repository and the
+  Gradle Plugin Portal publish (`tools/check-deps.py`, also `make check-deps`), so a bad download isn't simply
+  trusted. Review the XML diff before committing it. Source and javadoc jars, which only the IDE downloads, aren't
+  checked: they're never compiled into the app.
+- **iOS:** the Kotlin/Native libraries for iOS can only be downloaded and recorded on a Mac
+  (`make deps-metadata-ios`). Until they are, iOS builds verify leniently: what's recorded is checked, what isn't is
+  allowed, and `make ios-build` says so.
+- **Dev container:** the base image is pinned by digest, and the Android command-line tools zip and the SDK files the
+  build reads (`core-lambda-stubs.jar`, aapt2, apksigner) are checked against SHA-256s in the Dockerfile; `sdkmanager`
+  checks the SDK packages itself.
+- **Workflows:** every action is pinned by commit SHA, with read-only permissions, on GitHub's own runners;
+  `make check-workflows` (part of `make check`) enforces it. `test.yml` runs the tests on every branch push that
+  changes more than Markdown (SAFETY-LEVELS.md counts, since a test reads it), and weekly on `main`, so a pinned
+  download that stops matching shows up before a release needs it; it also runs `seedcoy.py`'s tests on the newest
+  Python.
+- **Independent build:** the release build is reproducible. Two clones of the same commit build byte-identical
+  unsigned APKs in the dev container's image (its JDK, Android SDK and pinned aapt2 are part of what makes the
+  bytes; `.gitattributes` keeps line endings LF). `.github/workflows/build.yml` runs `make test build` for every
+  pushed `v*` tag, or when started by hand, in an image built from the same Dockerfile, and shows the APK's SHA-256
+  in the run's summary. The APK records the commit it was built from (`META-INF/version-control-info.textproto`), so
+  build from a real clone, not a worktree or an archive. If two hashes differ, unzip both APKs and `diff -r` them
+  before signing anything.
+
+Not pinned: Claude Code's installer in `post-create.sh` and Ubuntu's packages (signed by Ubuntu's apt keys). Neither
+is part of the app, and the release key isn't in the container.
+
+## Signing a release
+
+The release key is kept out of the dev container, so nothing that runs there (build scripts, dependencies, an AI
+agent) can read it and sign a fake update. Releases are tagged and signed in a **separate clone on the host**, one
+the container never sees: the container can write to everything in the mounted project folder, `.git/` included,
+and git on the host runs hooks and some settings from there. Never run git in the mounted folder from a host
+terminal, and never tag or sign there. **The steps, with every command, are in [RELEASING.md](RELEASING.md).** What
+the scripts check, and why:
+
+- **`tools/release-tag.sh`** (release clone) reviews everything since the last release tag signed with your key, then
+  makes an SSH-signed tag `vX.Y.Z` and pushes it. It runs only from a checkout of the last signed release (so the
+  copy that runs is one you reviewed; `--first` for the very first release), refuses in a container, with the
+  signing key loaded in an SSH agent (VS Code forwards it into the container), with an allowed-signers file that
+  lists any other key, and for a commit that isn't on `origin/main`, isn't a newer version, has no changelog section
+  or contains a submodule or a git filter. It fetches only `main`, never tags, and shows commits and diffs with
+  control, bidirectional and invisible characters marked, so they can't hide code. A changed Gradle wrapper jar or
+  distribution needs the checksum from gradle.org pasted in.
+- **The CI run of the tag** builds the unsigned APK and shows its SHA-256. The run page's header (commit, event) is
+  the only link between your tag and the APK: check it.
+- **`tools/sign-release.sh`** (release clone) refuses to sign unless the release certificate is pinned
+  (`tools/release-cert.sha256`), the APK has the SHA-256 given with `--expect`, the clone is clean and at the tag
+  `v<versionName>`, the tag is signed with your key and unchanged on GitHub, the APK says it was built from that
+  commit, and `check-apk.sh` passes. Then it signs (v2 and v3, one signer) and deletes the result unless it carries
+  the pinned certificate.
+
+What each step protects against:
+
+- **Signing outside protects the key, not the build.** A compromised container could tamper with its APK, so the APK
+  you sign is CI's, and `--expect` makes sure it's the exact file that run built.
+- **The build proves nothing about the source.** The container can push to GitHub as you, so the review in the
+  release clone is the only defence for the source itself.
+- **The signed tag** says which commit you reviewed. The container can't make one: a `v*` tag it pushed would be
+  built by CI, but `release-tag.sh` ignores it and `sign-release.sh` refuses it.
+
+**The release certificate** isn't pinned yet: there has been no signed release. When it is, its SHA-256 goes here, in
+`tools/release-cert.sha256` and in `seedcoy.py` (`RELEASE_CERT_SHA256`, which `apk-cert` compares with; the tests
+check that they agree). Each release publishes `seedcoy.apk.sha256` and the certificate digest with the APK.
 
 ## License
 
