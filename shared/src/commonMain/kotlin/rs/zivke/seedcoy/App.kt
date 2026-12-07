@@ -26,6 +26,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -139,6 +140,7 @@ private fun ColumnScope.HomeScreen(state: AppState) {
                     "some valid phrase, so a wrong one doesn't show an error.",
                 NoticeKind.Warning,
             )
+            Notice(BETA_NOTICE, NoticeKind.Warning)
             OfflineStatus(state.device.radios, state.closeAvailable)
             BeforeYouStart(state)
         },
@@ -153,7 +155,7 @@ private fun ColumnScope.HomeScreen(state: AppState) {
                 Text("How it works · decoy wallet · safety")
             }
             Text(
-                "Offline: no network permission. Format ${Seedcoy.FORMAT}.",
+                "Offline: no network permission. Format ${Seedcoy.FORMAT} · beta.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.align(Alignment.CenterHorizontally),
@@ -415,10 +417,39 @@ private fun ColumnScope.AboutScreen(state: AppState) {
                 "If your wallet also uses a BIP39 passphrase (a \"25th word\"), that's separate: you still need it " +
                     "after unmasking.",
             )
+            Section("Use at your own risk", DISCLAIMER)
+            Section(
+                "Support Seedcoy",
+                "Seedcoy is free and has no ads. If you've found it useful, you can support its development with a " +
+                    "donation.",
+            )
+            val uri = LocalUriHandler.current
+            // Opened in the browser, only when tapped. Leaving Seedcoy clears what was entered (MainActivity.onStop,
+            // ContentView on iOS); a phone without a browser gets nothing rather than a crash.
+            TextButton(onClick = { runCatching { uri.openUri(DONATE_URL) } }) { Text("Donate") }
+            Text(
+                "The link opens in your browser. Leaving Seedcoy clears what you've typed in it.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         },
         bottom = {},
     )
 }
+
+/** Where to donate (as in SeedTag). The app's only link: opened in the browser, only when tapped. */
+private const val DONATE_URL = "https://github.com/zivke/.github/blob/main/DONATE.md"
+
+/** On the start page, at every safety level. */
+private const val BETA_NOTICE =
+    "Seedcoy is beta software, still in development. Before relying on a masked phrase, unmask it once (with " +
+        "seedcoy.py on a computer, if you can) and keep another copy of your seed phrase until you have."
+
+private const val DISCLAIMER =
+    "Seedcoy comes without any warranty, and its developer is not responsible for any loss or damage from using it, " +
+        "including a lost seed or lost funds. It's beta software, still in development. Make sure yourself that " +
+        "there's no malware on the phone before you enter a seed phrase: Seedcoy defends against some attacks by " +
+        "other apps, but it can't cover every possible one, and if the phone is compromised, so may be your seed."
 
 /**
  * On the start page, whether the phone is offline right now, where the platform can tell (Android). The banners say it

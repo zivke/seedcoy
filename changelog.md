@@ -38,6 +38,9 @@ First version.
   guards the verification settings before every Gradle run); `tools/check-workflows.py` (actions pinned by commit
   SHA, read-only permissions, GitHub's own runners); `make check`; a weekly CI run and `seedcoy.py` on the newest
   Python. iOS-only downloads are verified leniently until `make deps-metadata-ios` records them on a Mac.
+- Seedcoy says it's beta software: on the start page, in the footer, on the About page (with the disclaimer, as in
+  SeedTag) and in the README. The About page and the README link to the donation page (opened in the browser, only
+  when tapped).
 - Release chain from SeedTag ([RELEASING.md](RELEASING.md)): `tools/release-tag.sh` reviews everything since the last
   signed release and creates an SSH-signed tag on the host (`--first` for the first release); `tools/sign-release.sh`
   signs only the CI-built APK whose SHA-256 you give it, of a tag signed with your key, with the pinned release

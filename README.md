@@ -19,9 +19,10 @@ tool to do the same on any computer.
 - Before the first mask of a run, the app checks its Argon2id and Feistel against a known answer (the one
   `seedcoy.py` gives), and every masked phrase is unmasked once and compared before it's shown.
 
-> **Beta, not yet tried on a device.** The format is tested against shared vectors in Kotlin and Python (RFC 9106's
-> Argon2id vector included), but the apps are new. Before relying on a masked phrase, unmask it once with
-> `seedcoy.py` on a computer, and keep another copy of your seed until you have.
+> **Beta.** Seedcoy is still in development, and the apps haven't been tried on many phones yet. The format is tested
+> against shared vectors in Kotlin and Python (RFC 9106's Argon2id vector included). Before relying on a masked
+> phrase, unmask it once with `seedcoy.py` on a computer, and keep another copy of your seed until you have. See the
+> [disclaimer](#disclaimer).
 
 ## How to use it
 
@@ -331,6 +332,24 @@ What each step protects against:
 **The release certificate** isn't pinned yet: there has been no signed release. When it is, its SHA-256 goes here, in
 `tools/release-cert.sha256` and in `seedcoy.py` (`RELEASE_CERT_SHA256`, which `apk-cert` compares with; the tests
 check that they agree). Each release publishes `seedcoy.apk.sha256` and the certificate digest with the APK.
+
+## Disclaimer
+
+Seedcoy comes **without any warranty**, and its developer is not responsible for any loss or damage from using it,
+including a lost seed or lost funds. You use it at your own risk (see also the [license](#license)).
+
+Seedcoy is **beta** software, still in development. Test it before relying on it: mask, write the words down, unmask
+them (in the app and with `seedcoy.py`), and always keep another copy of your seed phrase until you have.
+
+**Make sure yourself that there's no malware on the phone before you enter a seed.** Seedcoy defends against some
+attacks by other apps (see the [warnings](#warnings-other-apps-on-the-phone)), but it can't cover every possible one:
+if the phone is compromised, so may be your seed. The app says so on its start page and its About page.
+
+## Support
+
+Seedcoy is free and has no ads. If you've found it useful, you can support its development with a
+[donation](https://github.com/zivke/.github/blob/main/DONATE.md). The About page (*How it works*) has the same link;
+it's the app's only link, and opens in the browser only when tapped.
 
 ## License
 

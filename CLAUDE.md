@@ -40,6 +40,7 @@ Sister project of SeedTag (same owner), whose tooling, keyboards and APK checks 
 - Secrets: words are the wordlist's own String objects; typed letters and passwords stay in char arrays
   (`SecretChars`, `PhraseInput.typed`) and are zeroed. Error messages name positions, never words.
 - No text fields, no dialogs or popups (a new window on Android lacks FLAG_SECURE), no clipboard, no network.
+  The only link is About's **Donate** (LocalUriHandler, the browser, only when tapped); leaving the app wipes.
   `tools/check-apk.sh` enforces the manifest side; keep its allowlists tight.
 - No signing keys in the container. Release APKs are built unsigned. Never create, move or push a tag from the
   container, and never run `tools/release-tag.sh` or `tools/sign-release.sh` here: they run on the host, in the
