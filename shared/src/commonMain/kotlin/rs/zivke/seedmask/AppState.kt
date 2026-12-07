@@ -165,8 +165,14 @@ internal class AppState {
             } catch (e: SeedMaskException) {
                 error = e.message
                 step = Step.Password
-            } catch (e: OutOfMemoryError) {
-                error = "Not enough memory for the key derivation (64 MiB). Close other apps and try again."
+            } catch (e: IllegalStateException) {
+                // Engine's round-trip check: never expected, and nothing is shown if it happens.
+                error = "Self-check failed: the result didn't turn back into the phrase. Nothing is shown; " +
+                    "don't use SeedMask on this device."
+                step = Step.Password
+            } catch (e: Throwable) {
+                // Most likely out of memory: Argon2id needs 64 MiB at once.
+                error = "Couldn't finish (${e::class.simpleName}). Close other apps to free memory and try again."
                 step = Step.Password
             } finally {
                 pw.fill('\u0000')
@@ -247,7 +253,8 @@ internal class PhraseInput {
     private var lastWordKey: List<String>? = null
     private var lastWordChoices: List<String> = emptyList()
 
-    val complete: Boolean get() = words.size == count && typedLength == 0
+    /** All words in, and none being retyped. */
+    val complete: Boolean get() = words.size == count && cursor >= count
 
     fun chooseCount(n: Int) {
         require(n in Bip39.validWordCounts)

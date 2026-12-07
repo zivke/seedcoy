@@ -76,7 +76,7 @@ internal fun PhraseEditor(input: PhraseInput, countLocked: Boolean = false) {
         )
         TextButton(onClick = { input.hidden = !input.hidden }) { Text(if (input.hidden) "Show words" else "Hide words") }
     }
-    input.error()?.let { Notice(it, NoticeKind.Error) }
+    input.error()?.let { Notice("$it Tap a word to retype it.", NoticeKind.Error) }
 }
 
 /** The letter keypad with its suggestions, for [PhraseEditor]. */

@@ -1,0 +1,57 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 zivke
+#
+# Every push: seedmask.py and the core on the JVM in the dev container's image, a debug APK through
+# tools/check-apk.sh, and on macOS the core and the UI state on the iOS simulator and the iOS app's build.
+name: test
+
+on:
+  push:
+    branches: ['**']
+    paths:
+      - '**'
+      - '!**.md'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build the dev container image
+        run: docker build -t seedmask-dev .devcontainer
+
+      - name: make test debug
+        run: |
+          # The image's user (vscode, uid 1000) runs it; the checkout belongs to the runner's user.
+          chmod -R a+rwX .
+          docker run --rm -v "$PWD:/src" -w /src seedmask-dev make test debug check-shell
+
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 60
+    env:
+      JAVA_HOME: ${{ env.JAVA_HOME_21_arm64 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Core and UI state on the iOS simulator
+        run: make ios-test
+
+      - name: iOS app (simulator, unsigned)
+        run: |
+          brew install xcodegen
+          make ios-build

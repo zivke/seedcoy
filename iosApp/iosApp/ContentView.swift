@@ -16,7 +16,8 @@ struct ContentView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var captured = UIScreen.main.isCaptured
     @State private var screenshotTaken = false
-    private let controller = AppController()
+    // @State: SwiftUI may create this struct more than once; the controller must stay the same object.
+    @State private var controller = AppController()
 
     var body: some View {
         ZStack {

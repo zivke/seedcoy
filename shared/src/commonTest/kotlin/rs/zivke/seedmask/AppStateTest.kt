@@ -41,6 +41,10 @@ class AppStateTest {
         p.typeWord("abou")
         assertTrue(p.complete)
         assertNull(p.error())
+        p.select(2) // tapping a word of a finished phrase opens it for retyping: the keypad comes back
+        assertFalse(p.complete)
+        p.backspace()
+        assertTrue(p.complete)
         // The last word only offers checksum-valid words: "able" isn't one here.
         p.select(11)
         p.typeWord("abl")

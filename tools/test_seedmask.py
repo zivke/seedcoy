@@ -191,6 +191,16 @@ class KotlinVectors(unittest.TestCase):
             self.assertEqual(f.read(), sm.kotlin_vectors(ROOT),
                              "Vectors.kt is out of date: python3 tools/seedmask.py vectors")
 
+    def test_app_self_test_constants(self):
+        """The app's known answer (SeedMask.kt) is the vector file's "selftest" row, like seedmask.py's."""
+        r = next(r for r in rows("seedmask-v1-vectors.tsv") if r[0] == "selftest")
+        with open(os.path.join(ROOT, "core/src/commonMain/kotlin/rs/zivke/seedmask/core/SeedMask.kt")) as f:
+            kt = f.read()
+        for value in (r[1], r[3], r[5]):
+            self.assertIn(f'"{value}"', kt.replace('"\n        "', ""))
+        self.assertEqual((sm.SELFTEST_PASSWORD, " ".join(sm.SELFTEST_WORDS), " ".join(sm.SELFTEST_MASKED)),
+                         (r[1], r[3], r[5]))
+
     def test_kotlin_strings(self):
         self.assertEqual(sm._kt('a"$\\é\U0001F600'), '"a\\"\\$\\\\\\u00e9\\ud83d\\ude00"')
 
