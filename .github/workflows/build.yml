@@ -1,8 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 zivke
 #
-# Release tags (vX.Y.Z) and manual runs: tests and the unsigned release APK in the dev container's image, with its
-# SHA-256 in the run summary. No secrets: nothing here can sign anything.
+# Release tags (vX.Y.Z) and manual runs: tests and the unsigned release APK in the dev container's own image (same
+# pinned base image, Android SDK and JDK), on a machine that has nothing to do with the dev container. Its SHA-256,
+# in the run summary, is the independent build that tools/sign-release.sh --expect compares against before signing
+# (RELEASING.md). No secrets: nothing here can sign anything.
 name: build
 
 on:
@@ -37,7 +39,15 @@ jobs:
         run: |
           sum="$(sha256sum seedcoy-unsigned.apk | cut -d' ' -f1)"
           echo "$sum  seedcoy-unsigned.apk" | tee seedcoy-unsigned.apk.sha256
-          { echo "### seedcoy-unsigned.apk"; echo; echo "Commit \`$GITHUB_SHA\`, SHA-256 \`$sum\`"; } >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo "### seedcoy-unsigned.apk"
+            echo
+            echo "Commit \`$GITHUB_SHA\`, SHA-256:"
+            echo
+            echo "\`$sum\`"
+            echo
+            echo "Use only if this run is the push of your release tag at the commit release-tag.sh printed (see the run's header, not this text): \`tools/sign-release.sh --expect $sum <keystore>\`"
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

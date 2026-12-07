@@ -50,7 +50,7 @@ jobs:
           if ! "$py/bin/python3" -m pip install --require-hashes --only-binary :all: --target "$RUNNER_TEMP/py-new" -r tools/requirements-ci.txt; then
             echo "::warning::the pinned packages don't install on $("$py/bin/python3" --version); only the tests that need no package"
             SEEDCOY_SLOW=1 "$py/bin/python3" -I -S -W error tools/test_seedcoy.py \
-              Bip39 Feistel KotlinVectors Argon2.test_rfc9106 Argon2.test_builtin_small Argon2.test_builtin_v1
+              Bip39 Feistel KotlinVectors ApkCert Argon2.test_rfc9106 Argon2.test_builtin_small Argon2.test_builtin_v1
             exit $?
           fi
           PYTHONPATH="$RUNNER_TEMP/py-new" "$py/bin/python3" -W error tools/test_seedcoy.py

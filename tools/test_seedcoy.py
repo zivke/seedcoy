@@ -239,5 +239,104 @@ class Cli(unittest.TestCase):
         self.assertEqual(code, 64)
 
 
+class ApkCert(unittest.TestCase):
+    """seedcoy.py apk-cert (from SeedTag) reads an APK's signature scheme blocks with the standard library alone."""
+
+    @staticmethod
+    def apk(blocks):
+        """A small ZIP with an APK Signing Block of [blocks] (scheme id, [signer certificate lists]) in front of
+        its central directory, laid out as source.android.com describes it."""
+        import struct
+        import zipfile
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as z:
+            z.writestr("AndroidManifest.xml", b"manifest")
+        data = buf.getvalue()
+        eocd = data.rfind(b"PK\x05\x06")
+        cd = int.from_bytes(data[eocd + 16:eocd + 20], "little")
+
+        def lp(b):
+            return struct.pack("<I", len(b)) + b
+        pairs = b""
+        for scheme, signers in blocks:
+            body = b""
+            for certs in signers:
+                signed = lp(b"") + lp(b"".join(lp(c) for c in certs)) + lp(b"")
+                body += lp(lp(signed) + (struct.pack("<II", 26, 0x7FFFFFFF) if scheme != 0x7109871A else b"")
+                           + lp(b"") + lp(b"pubkey"))
+            value = struct.pack("<I", scheme) + lp(body)
+            pairs += struct.pack("<Q", len(value)) + value
+        size = len(pairs) + 24
+        block = struct.pack("<Q", size) + pairs + struct.pack("<Q", size) + b"APK Sig Block 42"
+        new_cd = cd + len(block)
+        tail = data[cd:eocd + 16] + struct.pack("<I", new_cd) + data[eocd + 20:]
+        return data[:cd] + block + tail
+
+    def run_cert(self, data):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "seedcoy.apk")
+            with open(path, "wb") as fh:
+                fh.write(data)
+            out, err = io.StringIO(), io.StringIO()
+            with redirect_stdout(out), redirect_stderr(err):
+                code = sm.main(["apk-cert", path])
+            return code, out.getvalue() + err.getvalue()
+
+    def test_release_cert_matches_the_file_sign_release_uses(self):
+        """Both empty (no signed release yet), or both the same digest."""
+        path = os.path.join(HERE, "release-cert.sha256")
+        pinned = open(path).read().strip() if os.path.exists(path) else ""
+        self.assertEqual(pinned, sm.RELEASE_CERT_SHA256)
+
+    def test_genuine_and_not(self):
+        cert, other = b"release certificate DER", b"someone else's certificate"
+        good = hashlib.sha256(cert).hexdigest()
+        v2, v3 = 0x7109871A, 0xF05368C0
+        self.assertEqual({"v2": [good], "v3": [good]}, sm.apk_signers(self.apk([(v2, [[cert]]), (v3, [[cert]])])))
+        with mock.patch.object(sm, "RELEASE_CERT_SHA256", good):
+            code, out = self.run_cert(self.apk([(v2, [[cert]]), (v3, [[cert]]), (0x42726577, [])]))
+            self.assertEqual(0, code, out)
+            self.assertIn("OK: signed with Seedcoy's release certificate", out)
+            self.assertIn(f"certificate SHA-256: {good}  (v2, v3)", out)
+            # Android 9+ goes by v3: a genuine v2 next to another key's v3 isn't genuine.
+            code, out = self.run_cert(self.apk([(v2, [[cert]]), (v3, [[other]])]))
+            self.assertEqual(1, code)
+            self.assertIn("NOT GENUINE", out)
+            # Two signers.
+            code, out = self.run_cert(self.apk([(v2, [[cert], [other]])]))
+            self.assertEqual(1, code)
+            self.assertIn("more than one key", out)
+            code, out = self.run_cert(self.apk([(v3, [[other]])]))
+            self.assertEqual(1, code)
+            self.assertIn("isn't Seedcoy's release certificate", out)
+        # No certificate pinned: never "genuine", but the digest to compare by hand.
+        with mock.patch.object(sm, "RELEASE_CERT_SHA256", ""):
+            code, out = self.run_cert(self.apk([(v3, [[cert]])]))
+            self.assertEqual(3, code)
+            self.assertIn("UNKNOWN", out)
+            self.assertIn(good, out)
+
+    def test_unsigned_or_not_an_apk(self):
+        import zipfile
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as z:
+            z.writestr("a", b"a")
+        code, out = self.run_cert(buf.getvalue())
+        self.assertEqual(1, code)
+        self.assertIn("no signature of scheme v2 or later", out)
+        code, out = self.run_cert(b"not a zip at all")
+        self.assertEqual(1, code)
+        self.assertIn("isn't an APK", out)
+        damaged = bytearray(self.apk([(0x7109871A, [[b"c"]])]))
+        damaged[damaged.find(b"APK Sig Block 42") - 8] ^= 0x40  # the size at the end no longer matches
+        code, out = self.run_cert(bytes(damaged))
+        self.assertEqual(1, code)
+        self.assertIn("damaged", out)
+        code, out = self.run_cert(b"")
+        self.assertEqual(1, code)
+        self.assertEqual(2, sm.main(["apk-cert"]))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

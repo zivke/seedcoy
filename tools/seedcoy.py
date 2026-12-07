@@ -31,6 +31,8 @@ Usage:
   python3 -I seedcoy.py unmask     asks for the masked phrase and the password
   python3 -I seedcoy.py selftest   checks this computer's Argon2id and Feistel
                                     against a known answer
+  python3 -I -S seedcoy.py apk-cert APK
+                                   is this Seedcoy app file the genuine one?
   python3 -I seedcoy.py vectors    (development) rewrites vectors/ and the Kotlin
                                     test vectors; run from the repository root
 
@@ -41,6 +43,13 @@ terminal: run it on an offline computer you trust, and clear the terminal after.
 
 Every password unmasks every phrase: a wrong one gives a different, valid
 phrase, with no error. Check the result by its wallet (its first address).
+
+apk-cert reads an app file (seedcoy.apk) before you install it: it prints the
+file's SHA-256, to compare with seedcoy.apk.sha256 from the release, and the
+certificate it's signed with, and says whether that is Seedcoy's release
+certificate (exit 0) or not (exit 1: don't install it). Standard library
+only, no password, nothing else read. Android checks the signature itself
+when it installs the app; this tells you whose signature it is.
 
     E   = BIP39 entropy of the phrase (16..32 bytes), h = len(E) / 2
     K   = Argon2id(NFKD(password) as UTF-8, "seedcoy-v1-salt", t=3, m=65536 KiB, p=1, len=32)
@@ -722,6 +731,108 @@ def argon2id_builtin(pw: bytes, salt: bytes, t: int, m_kib: int, length: int) ->
     return _blake2b_long(mem[q - 1].to_bytes(1024, "little"), length)
 
 
+# ------------------------------------------------------------- apk-cert ----
+
+# The app's certificate, checked with the standard library alone (from SeedTag), so that an heir needs neither the
+# Android SDK nor a JDK. The same digest as tools/release-cert.sha256, which tools/sign-release.sh signs with
+# (test_seedcoy checks they agree). Empty until the first signed release: apk-cert then can't say "genuine".
+RELEASE_CERT_SHA256 = ""
+
+# APK Signature Scheme blocks (source.android.com, "APK Signature Scheme v2" and "v3"). Android 9 and later use the
+# newest scheme the APK has, Android 8 uses v2; Seedcoy needs Android 8, so the old JAR signature (v1) never counts.
+_APK_SCHEMES = {0x7109871A: "v2", 0xF05368C0: "v3", 0x1B93AD61: "v3.1"}
+
+
+class ApkError(ValueError):
+    pass
+
+
+def _lp(buf: bytes, pos: int) -> "tuple[bytes, int]":
+    """A length-prefixed (uint32, little-endian) field at [pos], and the position after it."""
+    if pos + 4 > len(buf):
+        raise ApkError("the APK's signature block is damaged")
+    end = pos + 4 + int.from_bytes(buf[pos:pos + 4], "little")
+    if end > len(buf):
+        raise ApkError("the APK's signature block is damaged")
+    return buf[pos + 4:end], end
+
+
+def _lp_items(buf: bytes) -> "list[bytes]":
+    items, pos = [], 0
+    while pos < len(buf):
+        item, pos = _lp(buf, pos)
+        items.append(item)
+    return items
+
+
+def apk_signers(data: bytes) -> "dict[str, list[str]]":
+    """For each signature scheme block in an APK, the SHA-256 of each signer's certificate (hex). Reads only:
+    the signatures themselves are Android's to check, at install."""
+    eocd = data.rfind(b"PK\x05\x06", max(0, len(data) - 65557))
+    if eocd < 0 or eocd + 22 > len(data):
+        raise ApkError("this isn't an APK (not a ZIP file)")
+    cd = int.from_bytes(data[eocd + 16:eocd + 20], "little")
+    if cd < 32 or cd > eocd or data[cd - 16:cd] != b"APK Sig Block 42":
+        raise ApkError("this APK has no signature of scheme v2 or later, which every Seedcoy release has")
+    size = int.from_bytes(data[cd - 24:cd - 16], "little")
+    start = cd - size - 8
+    if size < 24 or start < 0 or int.from_bytes(data[start:start + 8], "little") != size:
+        raise ApkError("the APK's signature block is damaged")
+    pairs, pos, found = data[start + 8:cd - 24], 0, {}
+    while pos < len(pairs):
+        if pos + 12 > len(pairs):
+            raise ApkError("the APK's signature block is damaged")
+        n = int.from_bytes(pairs[pos:pos + 8], "little")
+        if n < 4 or pos + 8 + n > len(pairs):
+            raise ApkError("the APK's signature block is damaged")
+        scheme = _APK_SCHEMES.get(int.from_bytes(pairs[pos + 8:pos + 12], "little"))
+        if scheme:
+            signers, _ = _lp(pairs[pos + 12:pos + 8 + n], 0)
+            digests = []
+            for signer in _lp_items(signers):
+                signed_data, _ = _lp(signer, 0)
+                _, p = _lp(signed_data, 0)  # the digests
+                certs, _ = _lp(signed_data, p)
+                first = _lp_items(certs)[:1]
+                if not first:
+                    raise ApkError("the APK's signature block is damaged")
+                digests.append(hashlib.sha256(first[0]).hexdigest())
+            found[scheme] = digests
+        pos += 8 + n
+    if not found:
+        raise ApkError("this APK has no signature of scheme v2 or later, which every Seedcoy release has")
+    return found
+
+
+def _apk_cert(argv: "list[str]") -> int:
+    if len(argv) != 1 or not os.path.isfile(argv[0]):
+        print("apk-cert needs the app file: python3 -I -S seedcoy.py apk-cert seedcoy.apk", file=sys.stderr)
+        return 2
+    with open(argv[0], "rb") as fh:
+        data = fh.read()
+    print(f"file SHA-256:        {hashlib.sha256(data).hexdigest()}  (compare with seedcoy.apk.sha256 from the release)")
+    try:
+        found = apk_signers(data)
+    except ApkError as e:
+        print(f"FAIL: {e}. Don't install it.", file=sys.stderr)
+        return 1
+    certs = sorted({d for digests in found.values() for d in digests})
+    for d in certs:
+        print(f"certificate SHA-256: {d}  ({', '.join(s for s in found if d in found[s])})")
+    if any(len(digests) != 1 for digests in found.values()):
+        print("NOT GENUINE: signed by more than one key; Seedcoy releases have one. Don't install it.")
+        return 1
+    if not RELEASE_CERT_SHA256:
+        print("UNKNOWN: this copy of seedcoy.py has no release certificate to compare with (it's from before the first "
+              "signed release). Compare the certificate above with the one the release page and README publish.")
+        return 3
+    if certs != [RELEASE_CERT_SHA256]:
+        print("NOT GENUINE: this isn't Seedcoy's release certificate. Don't install it.")
+        return 1
+    print("OK: signed with Seedcoy's release certificate (Android checks the signature itself when installing it).")
+    return 0
+
+
 # ------------------------------------------------------------------ CLI ----
 
 def _read_words(prompt: str) -> "list[str]":
@@ -741,6 +852,11 @@ def main(argv: "list[str]") -> int:
     args = [a for a in argv if a != "--builtin"]
     builtin_only = len(args) != len(argv)
     cmd = args[0] if args else ""
+    if cmd == "apk-cert":
+        if builtin_only:
+            print("apk-cert needs no Argon2id: leave out --builtin.", file=sys.stderr)
+            return 64
+        return _apk_cert(args[1:])
     try:
         if cmd == "mask" and len(args) == 1:
             words = _read_words("Real seed phrase (hidden): ")
@@ -777,7 +893,8 @@ def main(argv: "list[str]") -> int:
         print(file=sys.stderr)
         return 130
     print(__doc__.split("\n\n")[1], file=sys.stderr)
-    print("usage: seedcoy.py [--builtin] mask | unmask | selftest | vectors", file=sys.stderr)
+    print("usage: seedcoy.py [--builtin] mask | unmask | selftest | vectors   or   seedcoy.py apk-cert APK",
+          file=sys.stderr)
     return 64
 
 

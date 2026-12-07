@@ -1,0 +1,269 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Copyright (C) 2026 zivke -->
+
+# Releasing Seedcoy
+
+Every step from the version bump to the published Android APK, taken over from SeedTag. Why each step is there and
+what the scripts check is in the README: [Signing a release](README.md#signing-a-release) and
+[Build integrity](README.md#build-integrity). Releases are made only by the maintainer; nothing here runs
+automatically. iOS isn't released yet: an App Store or TestFlight build needs Apple's signing on a Mac, and isn't
+part of this flow.
+
+| Where | What happens there |
+|---|---|
+| Dev container | Changelog, version, release commit, `make build`, test builds for the phone. Push `main` with VS Code. **No tags, no signing keys.** |
+| GitHub Actions | Builds the unsigned APK of `main` (by hand) and of every pushed `v*` tag, and shows its SHA-256 (`build.yml`). Runs the tests on every branch push but docs-only ones, and weekly on `main` (`test.yml`, nothing built). |
+| Release clone on the host (`~/seedcoy-release`) | Review, signed tag, push of the tag, signing the CI-built APK, publishing. Cloned once; after that, never `git pull` there: `release-tag.sh` fetches `main` itself and shows it to you before anything is checked out. Never opened in a container. |
+| Your phone | Release-candidate test, then the signed APK over the previous release. |
+
+## Once: set up the host
+
+**Tools on the host:**
+- git 2.34 or later;
+- OpenSSH's `ssh-keygen`;
+- `unzip`, `iconv`, `awk`, `tr`, `sed` and a POSIX `sh` (all standard on Linux and macOS);
+- `sha256sum`, or `shasum` on macOS;
+- the Android SDK build-tools, for `apksigner` and `aapt2`, through `ANDROID_HOME` or on `PATH`, plus the JDK that
+  `apksigner` needs;
+- `adb`, to install on the phone;
+- optionally `gh`, the GitHub CLI, to publish from the terminal.
+
+**The Android release keystore:** the `.jks` file that signs every Seedcoy APK. It stays on the host and never enters
+the container. Keep a backup somewhere else: without it, no update can ever be installed over the app.
+
+**Before the first release, pin its certificate.** Nothing is pinned yet, and `sign-release.sh` refuses to sign until
+it is. On the host:
+
+```sh
+keytool -list -v -keystore /path/to/release-key.jks | grep 'SHA256:'   # or, from any APK signed with it:
+apksigner verify --print-certs some-signed.apk | grep 'SHA-256'
+```
+
+Write that digest, in lower case without colons, to `tools/release-cert.sha256` (one line), and the same into
+`RELEASE_CERT_SHA256` in `tools/seedcoy.py` (for `apk-cert`; `make test` checks that the two agree). Commit both in
+the dev container before the release commit, and publish the digest in the README, *Signing a release*. Once it is
+published, it never changes: Android installs an update only if its certificate is the same.
+
+**The tag-signing key, its allowed-signers file and the release clone:**
+
+```sh
+# a signing key for releases only, with a passphrase; outside ~/.ssh (see below), never ssh-add it
+mkdir -p ~/.keys && chmod 700 ~/.keys
+ssh-keygen -t ed25519 -C "release signing" -f ~/.keys/seedcoy-signing
+# an allowed-signers file with only that key (git verify-tag accepts every key in it)
+printf '%s namespaces="git" %s\n' "<your git email>" "$(cut -d' ' -f1,2 ~/.keys/seedcoy-signing.pub)" \
+    > ~/.ssh/release_allowed_signers
+
+git clone https://github.com/zivke/seedcoy.git ~/seedcoy-release && cd ~/seedcoy-release
+git config gpg.format ssh
+git config user.signingkey "$HOME/.keys/seedcoy-signing.pub"
+git config gpg.ssh.allowedSignersFile "$HOME/.ssh/release_allowed_signers"
+git config tag.gpgSign true
+```
+
+Notes on this setup:
+- **Local settings only:** all of these are set in the release clone, not with `--global`.
+- **Keep the key out of every agent:** VS Code forwards the SSH agent into the container, so a key in it could sign a
+  tag "as you" from there. Git reads the key file and asks for its passphrase instead. Make sure nothing loads it for
+  you: `AddKeysToAgent` in `~/.ssh/config`, or a desktop keyring. GNOME's SSH agent (`SSH_AUTH_SOCK` under
+  `/run/user/<uid>/gcr/` or `/keyring/`) offers every key in `~/.ssh` that has a `.pub` next to it and refuses
+  `ssh-add -d`; that's why the key lives outside `~/.ssh`. Check with
+  `ssh-add -L | grep -cF "$(cut -d' ' -f2 ~/.keys/seedcoy-signing.pub)"`: it must print 0. `release-tag.sh` checks
+  it too. A hardware key (`-t ed25519-sk`, a touch per signature) works too.
+- **SeedTag's key:** if SeedTag's release clone is already set up, its tag-signing key and allowed-signers file can
+  serve Seedcoy too (both are released the same way, never from a container or CI). Point this clone's
+  `user.signingkey` and `gpg.ssh.allowedSignersFile` at them.
+- **On GitHub (Settings › SSH and GPG keys):** add the `.pub` file as a **Signing Key**, so the tags show as verified.
+  It grants no access.
+- **Pushing from the host:** the release clone needs its own way to push the tag, HTTPS with your credential
+  manager or an SSH login key.
+- **Runners:** once, look at the repository's Settings › Actions › Runners. There should be no self-hosted runner;
+  the workflows are meant to run on GitHub's own machines.
+
+**After any fresh clone** of the release clone (a new machine, a deleted folder), it is on `main`, which the container
+can write. Before running anything in `tools/`, check out the last release:
+
+```sh
+git verify-tag vX.Y.Z && git checkout vX.Y.Z
+```
+
+The first release is the exception (see below).
+
+## 1. Prepare the release (dev container)
+
+1. **Pick the version.** Read `## [Unreleased]` in `changelog.md`:
+   - any new feature is a MINOR release;
+   - only fixes and changes are a PATCH;
+   - a change of the format is a new format version (v2, CLAUDE.md), and a MAJOR release (MINOR while 0.x).
+2. **Test a release candidate on the phone.** `make build-test` builds the release build (R8 on), signed with the
+   debug key, as `seedcoy-release-test.apk`; install it with `adb install -r seedcoy-release-test.apk`. A phone with
+   the release-signed app needs `adb uninstall rs.zivke.seedcoy` first: the signatures differ. Seedcoy stores
+   nothing, so nothing is lost. At least:
+   - mask a known phrase from `vectors/seedcoy-v1-vectors.tsv` with its password, and get the vector's masked words;
+   - unmask them back, and **Check what I wrote** with them;
+   - the guards: airplane mode off, USB debugging on, an accessibility app on (each shows its banner); *Still there?*
+     after 3 idle minutes; the screen hidden in Recents; ✕ closes the app;
+   - whatever changed since the last release.
+3. **The release commit.** Ask Claude for it, or do it yourself:
+   - rename `[Unreleased]` to `[X.Y.Z] - YYYY-MM-DD`;
+   - in `androidApp/build.gradle.kts`, add 1 to `versionCode` and set `versionName` to `X.Y.Z` (the first release
+     keeps `versionCode = 1`);
+   - commit as "Release X.Y.Z";
+   - `make build`, and note the SHA-256 it prints for `seedcoy-unsigned.apk` and the commit it was built from (the
+     release commit's full SHA).
+4. **Push `main`** with VS Code's Source Control. Don't create or push any tag from the container. Push nothing
+   after the release commit until its tag is pushed (step 3): step 2 builds the tip of `main`, and a later commit
+   still has the same version and changelog.
+
+## 2. Check CI before tagging
+
+In the GitHub repository: Actions › build › **Run workflow** on `main`. When it's done, its summary shows the
+SHA-256 of `seedcoy-unsigned.apk` for the release commit.
+- **Same as the container's `make build`:** the build is reproducible, so the tag's run will give the same hash.
+- **Different:** stop and don't tag. Download the run's artifact, unzip both APKs and `diff -r` them (or use
+  diffoscope), fix the cause, and make a new release commit.
+
+## 3. Create and push the signed tag (release clone, host)
+
+```sh
+cd ~/seedcoy-release
+git describe --exact-match HEAD          # should name the last release tag
+tools/release-tag.sh --dry-run --commit <release commit>   # every check and the review, no tag
+tools/release-tag.sh --commit <release commit>             # the same, then: type the tag name, passphrase, push
+```
+
+`<release commit>` is the full SHA of the "Release X.Y.Z" commit from step 1. Without `--commit` the script tags the
+tip of `main`; it refuses a commit whose parent already has the version, but name the commit anyway. Add
+`--remote <name>` if the GitHub remote isn't `origin`. The script asks before every step. Read the review: it shows
+everything since the last signed release. If the Gradle wrapper jar or `gradle-wrapper.properties` changed, it asks
+you to paste a checksum from [gradle.org/release-checksums](https://gradle.org/release-checksums/): look it up in
+your browser. At the end it offers to check out the new tag (say yes) and prints the commit to compare in the next
+step. If it stops, its message says why and what to do.
+
+**A changed `release-tag.sh` runs one release late.** The clone runs the copy from the last release tag, so changes
+to the script are reviewed in the next release and first run in the one after. Until then, check by hand what the
+new checks would have.
+
+**What no copy of the script stops at**, in every release. The review's diff shows these, but nothing asks about
+them, so check them yourself:
+- **`gradle/verification-metadata.xml`, its `<configuration>` block** (the first dozen lines). A line there can turn
+  checking off for whole groups of dependencies, and it's easy to miss among thousands of changed checksum lines.
+  Compare the block on its own:
+  `git show <rev>:gradle/verification-metadata.xml | sed -n '/<configuration>/,/<\/configuration>/p'` for the last
+  release tag and for the release commit. Today it holds `verify-metadata` true, `verify-signatures` false, and
+  trusts only `-javadoc` and `-sources` jars, which are never built into the APK.
+- **`.devcontainer/Dockerfile`**: a changed base image digest (`FROM …@sha256:`) or a changed tools checksum. The
+  commit that changed one should say where the new value came from; check that it does. A new tools checksum should
+  come with a new tools version: a checksum that changed on its own is a red flag.
+
+## 4. The tag's CI run
+
+The pushed tag starts the workflow. On GitHub's run page for it:
+- **Event:** the header says a push of `vX.Y.Z`.
+- **Commit:** the header shows the commit `release-tag.sh` printed. Use the header, not the summary text, which the
+  build itself writes.
+- **One run:** there is exactly one run for the tag. Several runs, or none, means stop: something re-ran, moved or
+  deleted it.
+
+This check is the only link between your tag and the APK; no script can make it for you. Then:
+- **Hash:** copy the SHA-256 from the summary. It should also equal the container's from step 1.
+- **APK:** download the artifact (`seedcoy-unsigned-<commit>.zip`) into the release clone and unzip it there; it
+  holds `seedcoy-unsigned.apk` and its `.sha256`.
+
+## 5. Sign (release clone, host)
+
+```sh
+git describe --exact-match HEAD          # vX.Y.Z: the new tag
+tools/sign-release.sh --expect <SHA-256 from the run> /path/to/release-key.jks [key alias]
+```
+
+It checks that a release certificate is pinned, then the APK's SHA-256, the clone, the tag (signed with your key,
+unchanged on GitHub), the commit the APK was built from and its permissions, all before `apksigner` asks for the
+keystore password. Then it signs with the signature schemes named explicitly (v2 and v3; no v1, no v4 file), checks
+with `apksigner verify --min-sdk-version 26` that the result has exactly those and one signer, refuses any
+certificate but the pinned one, and writes `seedcoy.apk` and `seedcoy.apk.sha256`.
+
+## 6. Test the signed APK
+
+Install it over the previous release on your phone, for example `adb install -r seedcoy.apk` from the release
+clone. It must install as an update: the same certificate as before. Mask and unmask a vector again, on this APK.
+
+## 7. Publish
+
+For now, releases are published only as a **GitHub Release**. Publish from the release clone on the host, never
+from the container: the files come from `sign-release.sh` there.
+
+**With `gh`:**
+
+```sh
+gh release create vX.Y.Z seedcoy.apk seedcoy.apk.sha256 tools/seedcoy.py --verify-tag \
+    --title "Seedcoy X.Y.Z" --notes-file notes.md
+```
+
+`--verify-tag` refuses if the tag isn't on GitHub, so GitHub never creates a tag of its own. `seedcoy.py` goes with
+every release: it's what unmasks a phrase without the app, and the copy at the tag is the reviewed one.
+
+**Or on the web:** Releases › Draft a new release:
+1. Choose the existing tag `vX.Y.Z`. Never "create new tag".
+2. Title: `Seedcoy X.Y.Z`.
+3. Notes: as below.
+4. Attach `seedcoy.apk`, `seedcoy.apk.sha256` and `tools/seedcoy.py`, then publish.
+
+**The notes:**
+- the changelog section, plus those of any versions that were never published;
+- the SHA-256 of `seedcoy.apk`, from `seedcoy.apk.sha256`, and of `seedcoy.py`;
+- the release certificate digest, with "check it with `python3 -I -S seedcoy.py apk-cert seedcoy.apk` (or
+  `apksigner verify --print-certs seedcoy.apk`)" and "Seedcoy isn't in any app store";
+- a pointer to [SAFETY-LEVELS.md](SAFETY-LEVELS.md).
+
+**Then check what GitHub serves.** Download `seedcoy.apk` from the release page and compare its SHA-256 with your
+`seedcoy.apk.sha256`. The container has your GitHub credentials, so it could replace a release asset later. The
+published hash and certificate digest are what let anyone, you included, notice that. Keep your copies of
+`seedcoy.apk` and `seedcoy.apk.sha256`.
+
+## 8. After the release
+
+- **Stay at the new tag:** leave the release clone checked out at it. It's where the next review starts, and the copy
+  of `release-tag.sh` the next release runs.
+- **Changelog:** new changes go under a fresh `## [Unreleased]` at the top of `changelog.md`.
+
+## The first release
+
+There is no earlier release, signed or not, so there is nothing to review against and no reviewed copy of the script:
+
+1. **Set up the host** as above, the release certificate pinned and committed. The fresh release clone is on `main`,
+   and that's correct this one time. Read `tools/release-tag.sh` there before running it: it's the copy that will
+   run next to your signing key.
+2. **Run with `--first`:**
+
+   ```sh
+   tools/release-tag.sh --first --dry-run --commit <release commit>
+   tools/release-tag.sh --first --commit <release commit>
+   ```
+
+   The review covers the whole history (everything is new), with no version or versionCode to compare against. It
+   asks for the Gradle wrapper jar's and the distribution's checksums from gradle.org, as for any release that
+   changes them. `--first` is refused once any signed release exists, and while any `vX.Y.Z` tag is in the history.
+3. **Steps 4–8 as usual.**
+4. **From now on,** the clone sits at the first tag, signed with your key, and later releases need no `--first`.
+
+## If something goes wrong
+
+- **CI's hash differs from the container's:** don't sign. Compare the two APKs and find out why first.
+- **A wrong commit was tagged and pushed, or a release was published with a problem:** don't move, delete or reuse a
+  tag that was pushed. Fix it on `main` and release the next PATCH version.
+- **A script stops or is interrupted:** its message says what exists at that point (for example a local tag that
+  wasn't pushed) and what to do.
+- **`sign-release.sh` deleted its output:** it was signed with another certificate (check which keystore and alias
+  you gave it), or not with exactly the schemes above and one signer (the message names what's missing: an old
+  build-tools `apksigner` may not know v3).
+
+## Other channels (not set up)
+
+- **Google Play:** Play expects an Android App Bundle, and with Play App Signing Google signs what users install, so
+  the certificate differs from the pinned one. A Play install and a GitHub APK can then never update each other.
+- **F-Droid:** it builds from source and normally signs with its own key: the same split. Because the release build
+  is reproducible, F-Droid can instead check its build against the APK signed here and ship that one.
+
+Whatever the channel, the APK must come out of this flow (tag, CI, `sign-release.sh`) or an independent build of the
+same tag, never out of the dev container.

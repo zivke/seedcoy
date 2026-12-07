@@ -5,7 +5,10 @@ Copyright (C) 2026 zivke
 
 # Changelog
 
-## 0.1.0 (unreleased)
+New changes go under `## [Unreleased]`. The release commit renames it to `## [X.Y.Z] - YYYY-MM-DD`, the heading
+`tools/release-tag.sh` looks for (RELEASING.md).
+
+## [Unreleased]
 
 First version.
 
@@ -35,3 +38,8 @@ First version.
   guards the verification settings before every Gradle run); `tools/check-workflows.py` (actions pinned by commit
   SHA, read-only permissions, GitHub's own runners); `make check`; a weekly CI run and `seedcoy.py` on the newest
   Python. iOS-only downloads are verified leniently until `make deps-metadata-ios` records them on a Mac.
+- Release chain from SeedTag ([RELEASING.md](RELEASING.md)): `tools/release-tag.sh` reviews everything since the last
+  signed release and creates an SSH-signed tag on the host (`--first` for the first release); `tools/sign-release.sh`
+  signs only the CI-built APK whose SHA-256 you give it, of a tag signed with your key, with the pinned release
+  certificate; `python3 -I -S seedcoy.py apk-cert seedcoy.apk` checks an APK's certificate with the standard library
+  alone. The CI build's summary gives the `sign-release.sh --expect` line.
