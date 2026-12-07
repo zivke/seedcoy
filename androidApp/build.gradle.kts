@@ -37,6 +37,9 @@ android {
 
     buildFeatures { compose = true }
 
+    // AGP's Compose Preview task (created on IDE sync) refuses to configure without this; no unit tests here.
+    testOptions { unitTests.isIncludeAndroidResources = true }
+
     packaging {
         resources { excludes += setOf("META-INF/versions/9/OSGI-INF/MANIFEST.MF") }
         // Ship the libraries' .so files exactly as they come, so a rebuild elsewhere gives the same APK.
