@@ -1,17 +1,55 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <!-- Copyright (C) 2026 zivke -->
-<!-- Seedcoy launcher foreground: a domino mask over three word lines. 108dp adaptive canvas, safe zone 21..87. -->
+<!-- Seedcoy launcher foreground: the masked coin (art/icon-master.svg). 108dp adaptive canvas; the design is drawn
+     in a 100-unit box, scaled to 68 % and centred, so the coin (r 30) stays inside the 66dp safe zone. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path
-        android:fillColor="#3B6FE0"
-        android:fillType="evenOdd"
-        android:pathData="M29,46C29,37.5 40,35 54,39.5C68,35 79,37.5 79,46C79,57.5 71,63.5 62.5,61.5C58.5,60.5 56.5,57 54,57C51.5,57 49.5,60.5 45.5,61.5C37,63.5 29,57.5 29,46Z M36.5,48.5a6.5,4.5 0,1 0,13 0a6.5,4.5 0,1 0,-13 0Z M58.5,48.5a6.5,4.5 0,1 0,13 0a6.5,4.5 0,1 0,-13 0Z" />
-    <path
-        android:fillColor="#8C929C"
-        android:pathData="M36,68h36a1.5,1.5 0,0 1,0 3h-36a1.5,1.5 0,0 1,0 -3Z M40,74h28a1.5,1.5 0,0 1,0 3h-28a1.5,1.5 0,0 1,0 -3Z" />
+    <group
+        android:pivotX="50"
+        android:pivotY="50"
+        android:scaleX="0.68"
+        android:scaleY="0.68"
+        android:translateX="4"
+        android:translateY="4">
+        <path
+            android:fillColor="#F7931A"
+            android:pathData="M6,50a44,44 0,1 0,88 0a44,44 0,1 0,-88 0Z" />
+        <group
+            android:pivotX="50"
+            android:pivotY="50"
+            android:rotation="14">
+            <path
+                android:pathData="M42,29V71"
+                android:strokeColor="#FFFFFF"
+                android:strokeWidth="7"
+                android:strokeLineCap="round"
+                android:strokeLineJoin="round" />
+            <path
+                android:pathData="M40,29H55C62,29 66,33 66,39C66,45 62,49 55,49H40"
+                android:strokeColor="#FFFFFF"
+                android:strokeWidth="7"
+                android:strokeLineCap="round"
+                android:strokeLineJoin="round" />
+            <path
+                android:pathData="M40,49H58C66,49 70,53 70,60C70,67 66,71 58,71H40"
+                android:strokeColor="#FFFFFF"
+                android:strokeWidth="7"
+                android:strokeLineCap="round"
+                android:strokeLineJoin="round" />
+            <path
+                android:pathData="M46,22V29M55,22V29M46,71V78M55,71V78"
+                android:strokeColor="#FFFFFF"
+                android:strokeWidth="5"
+                android:strokeLineCap="round"
+                android:strokeLineJoin="round" />
+        </group>
+        <path
+            android:fillColor="#1B2A5C"
+            android:fillType="evenOdd"
+            android:pathData="M8,40C8,31 27,28 50,32C73,28 92,31 92,40C92,51 82,57 71,55C64,54 57,48 50,48C43,48 36,54 29,55C18,57 8,51 8,40ZM26,41a8,5 0,1 0,16 0a8,5 0,1 0,-16 0ZM58,41a8,5 0,1 0,16 0a8,5 0,1 0,-16 0Z" />
+    </group>
 </vector>

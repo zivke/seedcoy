@@ -1,0 +1,16 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Copyright (C) 2026 zivke -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="1024" height="1024">
+  <defs><clipPath id="below"><path d="M0 0H100V35C92 26 73 24 50 28C27 24 8 26 0 35ZM0 100L0 62L29 60C36 59 43 53 50 53C57 53 64 59 71 60L100 62L100 100Z"/></clipPath></defs>
+  
+  <g transform="translate(54 54) scale(0.68) translate(-50 -50)">
+    <circle cx="50" cy="50" r="41" fill="none" stroke="#000000" stroke-width="6"/>
+    <g clip-path="url(#below)"><g transform="rotate(14 50 50)" fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M42 29V71" stroke-width="7"/>
+      <path d="M40 29H55C62 29 66 33 66 39C66 45 62 49 55 49H40" stroke-width="7"/>
+      <path d="M40 49H58C66 49 70 53 70 60C70 67 66 71 58 71H40" stroke-width="7"/>
+      <path d="M46 22V29M55 22V29M46 71V78M55 71V78" stroke-width="5"/>
+    </g></g>
+    <path fill-rule="evenodd" d="M8 40C8 31 27 28 50 32C73 28 92 31 92 40C92 51 82 57 71 55C64 54 57 48 50 48C43 48 36 54 29 55C18 57 8 51 8 40ZM26 41a8 5 0 1 0 16 0a8 5 0 1 0-16 0ZM58 41a8 5 0 1 0 16 0a8 5 0 1 0-16 0Z" fill="#000000"/>
+  </g>
+</svg>

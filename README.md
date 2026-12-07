@@ -83,6 +83,7 @@ shared/        the app's UI in Compose Multiplatform, for both platforms; Platfo
 androidApp/    the Android entry point (one hardened activity)
 iosApp/        the iOS app: SwiftUI around the shared UI; the Xcode project is generated (XcodeGen)
 tools/         seedcoy.py, its tests, check-apk.sh
+art/           the icon: icon-master.svg (iOS and store), icon-monochrome.svg (themed), play-store-512.png
 vectors/       test vectors shared by the Kotlin and Python tests
 .devcontainer/ JDK, Android SDK, adb, Python and Claude Code in a container (from SeedTag)
 ```

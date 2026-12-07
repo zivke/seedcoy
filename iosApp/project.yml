@@ -42,6 +42,8 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: rs.zivke.seedcoy
         PRODUCT_NAME: Seedcoy
+        # Assets.xcassets/AppIcon: one 1024 px image (made from art/icon-master.svg); Xcode makes the other sizes.
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         TARGETED_DEVICE_FAMILY: "1"
         # The Shared framework is built by Gradle (the script below) into this folder, per configuration and SDK.
         FRAMEWORK_SEARCH_PATHS: $(inherited) $(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)

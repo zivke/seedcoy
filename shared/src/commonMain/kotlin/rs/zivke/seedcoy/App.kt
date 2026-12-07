@@ -3,6 +3,7 @@
 
 package rs.zivke.seedcoy
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -99,6 +101,11 @@ private fun ColumnScope.HomeScreen(state: AppState) {
     TopBar("Seedcoy", onBack = null)
     StepLayout(
         content = {
+            Image(
+                MaskedCoin,
+                contentDescription = null, // the logo, beside the app's name: nothing to read out
+                modifier = Modifier.size(88.dp).align(Alignment.CenterHorizontally),
+            )
             Text(
                 "Turns your seed phrase into a different, valid seed phrase, using a password. " +
                     "Only that password turns it back.",
