@@ -99,6 +99,9 @@ First version.
   a 2x font's and a tablet's size; it fails if one throws or draws nothing. `make screenshots` keeps the 144
   pictures, light and dark, in `build/screenshots`. A test-only desktop target in `shared` (nothing of it ships),
   with Compose Hot Reload turned off so its development server stays out of the build.
+- Fixed: masking with your own password hung on "Masking…" after *Mask with it*. The work ran in the question's
+  scope, which ended as the question closed. It now runs in the app's, and if the work is ever stopped by anything
+  but Back or a wipe, the screen goes back to the password and says so instead of waiting for good.
 - Advice cards: the start page's checklist and the next steps are numbered, in the order to do them; the empty ring
   beside every card, which looked like a radio button, is gone.
 - Every text the app shows is in one catalogue, `Texts.kt`, ready for translations: a translation overrides what it

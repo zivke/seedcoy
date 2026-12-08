@@ -198,6 +198,7 @@ internal open class Texts {
     open val problemDiffersSuggested = "What you typed differs from the suggested password. Check your written copy, or " +
         "tap Show it again."
     open val problemDiffer = "The two passwords differ."
+    open val errorInterrupted = "The work was interrupted before it finished. Tap the button again."
     open val errorRoundTrip = "Self-check failed: the result didn't turn back into the phrase. Nothing is shown; " +
         "don't use Seedcoy on this device."
     open val errorSelfTest = "This device computed a wrong answer for Seedcoy's known test. Nothing was masked: don't use Seedcoy on it."

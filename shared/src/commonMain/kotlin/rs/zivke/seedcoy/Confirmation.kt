@@ -22,7 +22,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -33,18 +32,18 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.CoroutineScope
 
 // The questions SeedTag asks in dialogs before leaving a screen or the app loses something. Seedcoy has no dialogs (on
 // Android a dialog is a window of its own), so they're drawn here, in the app's own window: a scrim over the screen
 // and a card on it. Tapping the scrim, or Back, is *Stay*. While one is open, the screen under it is out of a screen
 // reader's reach (App), so only the question is read.
 
-/** The open question ([AppState.confirm]), over the screen. */
+/** The open question ([AppState.confirm]), over the screen. [scope]: the app's, for *Mask with it* (not this one's). */
 @Composable
-internal fun Confirmation(state: AppState) {
+internal fun Confirmation(state: AppState, scope: CoroutineScope) {
     val c = state.confirm ?: return
     val uri = LocalUriHandler.current
-    val scope = rememberCoroutineScope()
     val q = question(c, state)
     Box(
         Modifier.fillMaxSize()

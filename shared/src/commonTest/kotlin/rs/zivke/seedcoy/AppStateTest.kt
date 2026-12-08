@@ -450,6 +450,37 @@ class ConfirmTest {
         assertTrue(s.result.isEmpty())
     }
 
+    /**
+     * The scope the work ran in ending (the question it was started from closing, as with *Mask with it*) mustn't
+     * leave the screen on Working for good: back to the password, with the password still there, and it says why.
+     */
+    @Test
+    fun workWhoseScopeEndsGoesBackToThePassword() = kotlinx.coroutines.runBlocking {
+        val s = AppState()
+        s.open(Screen.Mask)
+        s.phrase.chooseCount(12)
+        repeat(11) { s.phrase.typeWord("aban") }
+        s.phrase.typeWord("abou")
+        s.toReview()
+        s.phrase.hidden = false
+        s.toPassword()
+        s.confirm = Confirm.OwnPassword
+        s.confirmPasswordChoice() // type my own
+        "correct horse battery staple".forEach { s.password.type(it) }
+        s.password.select(PwField.Confirm)
+        "correct horse battery staple".forEach { s.password.type(it) }
+        val question = kotlinx.coroutines.CoroutineScope(coroutineContext + kotlinx.coroutines.Job(coroutineContext[kotlinx.coroutines.Job]))
+        s.submit(question, ownConfirmed = true)
+        assertEquals(Step.Working, s.step)
+        while (s.progress == 0f) kotlinx.coroutines.delay(1)
+        question.coroutineContext[kotlinx.coroutines.Job]!!.cancel() // the question closes
+        s.job?.join()
+        assertEquals(Step.Password, s.step)
+        assertEquals(T.errorInterrupted, s.error)
+        assertTrue(!s.password.main.isEmpty())
+        assertTrue(s.result.isEmpty())
+    }
+
     @Test
     fun everyLicenceIsShownWithWhatItCovers() {
         // LicenseTexts is generated from LICENSES/: a licence file added there must be listed in the app too.

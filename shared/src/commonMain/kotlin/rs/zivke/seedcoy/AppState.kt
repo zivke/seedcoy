@@ -421,6 +421,7 @@ internal class AppState {
         step = Step.Working
         progress = 0f
         job = scope.launch {
+            val self = coroutineContext[Job]
             try {
                 val out = withContext(Dispatchers.Default) {
                     val work = coroutineContext
@@ -438,6 +439,13 @@ internal class AppState {
                 resultHidden = false
                 step = Step.Result
             } catch (e: CancellationException) {
+                // Back and wipe() cancel it and move on themselves. Anything else that stops it (the scope it ran in
+                // ended) mustn't leave "Masking…" up for good: back to the password, which is still there.
+                if (job === self && step == Step.Working) {
+                    job = null
+                    error = T.errorInterrupted
+                    step = Step.Password
+                }
                 throw e
             } catch (e: SelfTestFailed) {
                 error = e.message

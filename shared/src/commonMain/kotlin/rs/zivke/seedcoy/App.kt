@@ -64,6 +64,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
+import kotlinx.coroutines.CoroutineScope
 import rs.zivke.seedcoy.core.Seedcoy
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.FlowRow
@@ -74,6 +75,10 @@ import androidx.compose.foundation.layout.RowScope
 @Composable
 fun App(controller: AppController) {
     val state = controller.state
+    // Where masking and unmasking run: here, as long as the app is, not in the screen or question that started
+    // them. A question's scope ends when it closes, and the veil takes the screens away, so the work started under
+    // either was cancelled at once and "Masking…" stayed up for good.
+    val work = rememberCoroutineScope()
     SeedcoyTheme {
         Surface(Modifier.fillMaxSize().countTouches(state), color = MaterialTheme.colorScheme.background) {
             IdleWatch(state)
@@ -100,13 +105,13 @@ fun App(controller: AppController) {
                             Screen.Home -> HomeScreen(state)
                             Screen.About -> AboutScreen(state)
                             Screen.Licenses -> LicensesScreen(state)
-                            Screen.Mask, Screen.Unmask -> FlowScreen(state)
+                            Screen.Mask, Screen.Unmask -> FlowScreen(state, work)
                         }
                     }
                     }
                     }
                     if (hiding && !canBlur) Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
-                    Confirmation(state)
+                    Confirmation(state, work)
                 }
             }
         }
@@ -331,9 +336,8 @@ private fun TaskCard(icon: ImageVector, title: String, subtitle: String, promine
 }
 
 @Composable
-private fun ColumnScope.FlowScreen(state: AppState) {
+private fun ColumnScope.FlowScreen(state: AppState, scope: CoroutineScope) {
     val masking = state.masking
-    val scope = rememberCoroutineScope()
     val back: () -> Unit = { state.back() }
     TopBar(state, if (masking) T.maskTitle else T.unmaskTitle, onBack = if (state.step == Step.Working) null else back)
     when (state.step) {
