@@ -112,6 +112,8 @@ internal class AppState {
     var close: (() -> Unit)? = null
     var openSettings: ((SettingsPage) -> Unit)? = null
     var version: String? = null
+    /** *Show technical details* (About): off each time Seedcoy opens, never stored; [wipe] leaves it. */
+    var technical by mutableStateOf(false)
     val closeAvailable: Boolean get() = close != null
     var screen by mutableStateOf(Screen.Home)
     var step by mutableStateOf(Step.Phrase)

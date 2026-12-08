@@ -38,6 +38,8 @@ First version.
   guards the verification settings before every Gradle run); `tools/check-workflows.py` (actions pinned by commit
   SHA, read-only permissions, GitHub's own runners); `make check`; a weekly CI run and `seedcoy.py` on the newest
   Python. iOS-only downloads are verified leniently until `make deps-metadata-ios` records them on a Mac.
+- *Show technical details* in About, as in SeedTag: off each time Seedcoy opens; when on, the format's
+  parameters, what's kept in memory and how, seedcoy.py commands, and how a password is rated, where they apply.
 - About, as in SeedTag: the version, grouped sections (How it works, Safety, Privacy, Open source), Closing
   Seedcoy, a Source code link (asked first, like Donate) and a Licences page with the full texts, generated from
   `LICENSES/` at build time.

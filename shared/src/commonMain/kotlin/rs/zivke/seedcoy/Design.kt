@@ -5,6 +5,8 @@
 
 package rs.zivke.seedcoy
 
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.material3.TextButton
@@ -529,5 +531,24 @@ internal fun StrengthMeter(s: Strength) {
             style = MaterialTheme.typography.bodySmall,
             color = c.onSurfaceVariant,
         )
+    }
+}
+
+/**
+ * A technical note, shown only with *Show technical details* on (About): monospace lines in a quiet card, for
+ * people who want to check what Seedcoy does against FORMAT.md or seedcoy.py.
+ */
+@Composable
+internal fun TechNote(title: String, lines: List<String>) {
+    val c = MaterialTheme.colorScheme
+    Column(
+        Modifier.fillMaxWidth().clip(MaterialTheme.shapes.small).background(c.surfaceContainerLow)
+            .border(1.dp, c.outlineVariant, MaterialTheme.shapes.small).padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(title.uppercase(), style = MaterialTheme.typography.labelSmall, color = c.onSurfaceVariant)
+        for (l in lines) {
+            Text(l, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace, color = c.onSurface)
+        }
     }
 }

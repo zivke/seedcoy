@@ -440,6 +440,16 @@ class ConfirmTest {
     }
 
     @Test
+    fun technicalDetailsStartOffAndOutliveAWipe() {
+        val s = AppState()
+        assertFalse(s.technical)
+        s.technical = true
+        s.open(Screen.Mask)
+        s.wipe()
+        assertTrue(s.technical) // a choice, not a secret: kept until Seedcoy closes, never stored
+    }
+
+    @Test
     fun unmaskingHintsAtWordsOffTheList() {
         val s = AppState()
         s.open(Screen.Unmask)

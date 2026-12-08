@@ -3,6 +3,8 @@
 
 package rs.zivke.seedcoy
 
+import androidx.compose.material3.Switch
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -352,6 +354,7 @@ private fun ColumnScope.FlowScreen(state: AppState) {
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                if (state.technical) TechNote("What runs", FORMAT_LINES)
             },
             bottom = {},
         )
@@ -534,6 +537,17 @@ private fun ColumnScope.OwnPassword(state: AppState, onSubmit: () -> Unit) {
             passwordAdvice(state.adviceLevel)?.let { AdviceItem(it) }
             SecretField("Password", pw, PwField.Main, revealDefault = false)
             state.passwordStrength()?.let { StrengthMeter(it) }
+            if (state.technical) {
+                TechNote(
+                    "How it's rated",
+                    listOf(
+                        "Typed text: about 2 bits a character, at most log2(alphabet), counting distinct characters only.",
+                        if (state.diceWords) "Distinct BIP39 words in lower case, one space apart: 11 bits a word (coins or dice)."
+                        else "BIP39 words: rated as typed text below Paranoid, since they may be chosen.",
+                        "Weak < ${AppState.MIN_BITS} bits ≤ fair < ${AppState.STRONG_BITS} ≤ strong.",
+                    ),
+                )
+            }
             SecretField("Password again", pw, PwField.Confirm, revealDefault = false)
             MatchLine(state)
             if (pw.straySpaces()) {
@@ -663,6 +677,17 @@ private fun ColumnScope.ResultStep(state: AppState) {
             }
             WordGrid(n, { state.result[it] }, hidden = state.resultHidden)
             ShowWordsButton(state.resultHidden) { state.resultHidden = !state.resultHidden }
+            if (state.technical) {
+                TechNote(
+                    "Check it without this app",
+                    listOf(
+                        if (masking) "python3 -I seedcoy.py unmask" else "python3 -I seedcoy.py mask",
+                        "On an offline computer, with the same password, it gives back " +
+                            (if (masking) "your seed phrase." else "the masked phrase.") +
+                            " It asks for the words and the password without echo.",
+                    ),
+                )
+            }
             if (masking) {
                 Notice(
                     "On paper or metal, labelled \"Seedcoy ${Seedcoy.FORMAT}\", and never with the password. To anyone " +
@@ -887,6 +912,47 @@ private fun ColumnScope.AboutScreen(state: AppState) {
                 state.screen = Screen.Licenses
             }
 
+            SectionLabel("Technical details")
+            Row(
+                Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).background(c.surfaceContainer)
+                    .toggleable(value = state.technical, role = Role.Switch) { state.technical = it }
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text("Show technical details", style = MaterialTheme.typography.titleSmall)
+                    Text(
+                        "The format's parameters, seedcoy.py commands and how passwords are rated, in the steps " +
+                            "where they apply. Off each time Seedcoy opens.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = c.onSurfaceVariant,
+                    )
+                }
+                Switch(checked = state.technical, onCheckedChange = null)
+            }
+            if (state.technical) {
+                TechNote("Format ${Seedcoy.FORMAT}", FORMAT_LINES)
+                TechNote(
+                    "In memory",
+                    listOf(
+                        "Words: the wordlist's own String objects, never copies.",
+                        "Typed letters and passwords: char arrays, zeroed.",
+                        "Entropy, key, Feistel halves and Argon2id's 64 MiB: byte arrays, zeroed after use.",
+                        "Cleared on leaving the app, on Done and after the idle timeout; ✕ (Android) ends the process.",
+                    ),
+                )
+                TechNote(
+                    "seedcoy.py",
+                    listOf(
+                        "python3 -I seedcoy.py mask",
+                        "python3 -I seedcoy.py unmask",
+                        "python3 -I seedcoy.py selftest",
+                        "python3 -I -S seedcoy.py apk-cert seedcoy.apk",
+                    ),
+                )
+            }
+
             SectionLabel("Use at your own risk")
             Text(DISCLAIMER, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
 
@@ -962,6 +1028,14 @@ private fun ColumnScope.LicensesScreen(state: AppState) {
         bottom = {},
     )
 }
+
+/** The format, in short, for the technical notes (FORMAT.md is the reference). */
+private val FORMAT_LINES = listOf(
+    "Key: Argon2id of the NFKD password, salt \"seedcoy-v1-salt\", t ${Seedcoy.ARGON2_ITERATIONS}, " +
+        "${Seedcoy.ARGON2_MEMORY_KIB / 1024} MiB, p ${Seedcoy.ARGON2_LANES}, ${Seedcoy.KEY_LENGTH} bytes.",
+    "Then ${Seedcoy.ROUNDS} rounds of an HMAC-SHA256 Feistel network over the entropy (128 to 256 bits).",
+    "The BIP39 checksum is computed again. FORMAT.md is the reference.",
+)
 
 /** The app's two links, both in About: opened in the browser, only when tapped and confirmed (as in SeedTag). */
 private const val REPO_URL = "https://github.com/zivke/seedcoy"
