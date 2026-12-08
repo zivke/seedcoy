@@ -5,7 +5,6 @@ package rs.zivke.seedcoy
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,49 +20,42 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
 import rs.zivke.seedcoy.core.Seedcoy
-
-private val DarkColors: ColorScheme = darkColorScheme(
-    primary = Color(0xFF9DB6FF),
-    onPrimary = Color(0xFF0B1A4A),
-    primaryContainer = Color(0xFF233A86),
-    onPrimaryContainer = Color(0xFFDCE4FF),
-    background = Color(0xFF14161B),
-    surface = Color(0xFF14161B),
-)
-
-private val LightColors: ColorScheme = lightColorScheme(
-    primary = Color(0xFF2D50D0),
-    onPrimary = Color.White,
-    primaryContainer = Color(0xFFDCE4FF),
-    onPrimaryContainer = Color(0xFF0B1A4A),
-)
 
 /** The whole app, on Android and iOS alike. */
 @Composable
 fun App(controller: AppController) {
     val state = controller.state
-    MaterialTheme(colorScheme = if (isSystemInDarkTheme()) DarkColors else LightColors) {
+    SeedcoyTheme {
         Surface(Modifier.fillMaxSize().countTouches(state), color = MaterialTheme.colorScheme.background) {
             IdleWatch(state)
             Veiled(state) {
@@ -72,6 +64,10 @@ fun App(controller: AppController) {
                     // Most questions also hide it: blurred, or covered where blur doesn't work (Confirm.hidesScreen).
                     val asking = state.confirm != null
                     val hiding = state.confirm?.hidesScreen == true
+                    val banners: @Composable () -> Unit = {
+                        Banners(state, state.openSettings?.let { { page: SettingsPage -> state.askSettings(page) } })
+                    }
+                    CompositionLocalProvider(LocalBanners provides banners) {
                     Column(
                         Modifier.fillMaxSize().safeDrawingPadding()
                             .then(if (asking) Modifier.clearAndSetSemantics {} else Modifier)
@@ -83,6 +79,7 @@ fun App(controller: AppController) {
                             Screen.Mask, Screen.Unmask -> FlowScreen(state)
                         }
                     }
+                    }
                     if (hiding && !canBlur) Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
                     Confirmation(state)
                 }
@@ -91,21 +88,37 @@ fun App(controller: AppController) {
     }
 }
 
-/** The top bar (‹ Back, the title, and on Android **✕** to close Seedcoy), then the banners about the phone. */
+/** The top bar (← Back, the title, and on Android **✕** to close Seedcoy), then the banners about the phone. */
 @Composable
 private fun TopBar(state: AppState, title: String, onBack: (() -> Unit)?) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        if (onBack != null) TextButton(onClick = onBack) { Text("‹ Back") } else Spacer(Modifier.padding(8.dp))
-        Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 4.dp).weight(1f))
+    Row(
+        Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (onBack != null) {
+            IconButton(onClick = onBack) { Icon(Icons.Back, contentDescription = "Back") }
+        } else {
+            Spacer(Modifier.width(12.dp))
+        }
+        Text(
+            title,
+            style = MaterialTheme.typography.titleLarge,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(start = 4.dp).weight(1f).semantics { heading() },
+        )
         if (state.closeAvailable) {
             // Asks, then ends Seedcoy: clears everything, takes it out of Recents and ends its process (MainActivity).
-            TextButton(onClick = { state.askClose() }, modifier = Modifier.semantics { contentDescription = "Close Seedcoy" }) {
-                Text("✕", style = MaterialTheme.typography.titleLarge)
-            }
+            IconButton(onClick = { state.askClose() }) { Icon(Icons.Close, contentDescription = "Close Seedcoy") }
         }
     }
-    Banners(state, state.openSettings?.let { { page: SettingsPage -> state.askSettings(page) } })
 }
+
+/**
+ * The banners about the phone, at the top of every screen's scrolling content (StepLayout): several at once would
+ * otherwise push the task off the screen.
+ */
+private val LocalBanners = staticCompositionLocalOf<@Composable () -> Unit> { {} }
 
 /** Scrolling content above, the keyboard and buttons pinned below. */
 @Composable
@@ -113,13 +126,19 @@ private fun ColumnScope.StepLayout(
     content: @Composable ColumnScope.() -> Unit,
     bottom: @Composable ColumnScope.() -> Unit,
 ) {
+    val scroll = rememberScrollState()
+    Box(Modifier.weight(1f).fillMaxWidth()) {
+        Column(
+            Modifier.fillMaxSize().verticalScroll(scroll).padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            LocalBanners.current()
+            content()
+        }
+        ScrollHints(scroll, MaterialTheme.colorScheme.background)
+    }
     Column(
-        Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-        content = content,
-    )
-    Column(
-        Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp),
+        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
         content = bottom,
     )
@@ -127,7 +146,7 @@ private fun ColumnScope.StepLayout(
 
 @Composable
 private fun ColumnScope.HomeScreen(state: AppState) {
-    TopBar(state, "Seedcoy", onBack = null)
+    TopBar(state, "", onBack = null)
     StepLayout(
         content = {
             if (state.idleCleared) {
@@ -136,65 +155,160 @@ private fun ColumnScope.HomeScreen(state: AppState) {
                         "${(AppState.IDLE_WARN_MS + AppState.IDLE_GRACE_MS) / 60_000} minutes.",
                 )
             }
-            Image(
-                MaskedCoin,
-                contentDescription = null, // the logo, beside the app's name: nothing to read out
-                modifier = Modifier.size(88.dp).align(Alignment.CenterHorizontally),
+            Hero()
+            SectionLabel("What do you want to do?")
+            TaskCard(
+                Icons.Lock,
+                "Mask a seed phrase",
+                "Turn your real phrase into a decoy phrase that only your password turns back",
+                prominent = true,
+            ) { state.open(Screen.Mask) }
+            TaskCard(
+                Icons.Unlock,
+                "Unmask a phrase",
+                "Get the real phrase back from the masked words and the password",
+            ) { state.open(Screen.Unmask) }
+            SectionLabel("Good to know")
+            InfoCard(
+                listOf(
+                    InfoRow(
+                        Icons.Info, NoticeKind.Info, "Store the masked phrase, not the real one",
+                        "Whoever finds it sees an ordinary wallet; without your password they can't get to the real one.",
+                    ),
+                    InfoRow(
+                        Icons.Warning, NoticeKind.Warning, "The password is the only key",
+                        "Nobody can recover a forgotten password, not even Seedcoy. Every password unmasks to some valid " +
+                            "phrase, so a wrong one doesn't show an error.",
+                    ),
+                    InfoRow(Icons.Warning, NoticeKind.Warning, "Beta", BETA_NOTICE),
+                ),
             )
-            Text(
-                "Turns your seed phrase into a different, valid seed phrase, using a password. " +
-                    "Only that password turns it back.",
-                style = MaterialTheme.typography.bodyLarge,
-            )
-            Notice(
-                "Store the masked phrase, not the real one. Whoever finds it sees an ordinary wallet; " +
-                    "without your password they can't get to the real one.",
-            )
-            Notice(
-                "Nobody can recover a forgotten password, not even Seedcoy. Every password unmasks to " +
-                    "some valid phrase, so a wrong one doesn't show an error.",
-                NoticeKind.Warning,
-            )
-            Notice(BETA_NOTICE, NoticeKind.Warning)
             OfflineStatus(state.device.radios, state.closeAvailable)
             BeforeYouStart(state)
-        },
-        bottom = {
-            Button(onClick = { state.open(Screen.Mask) }, Modifier.fillMaxWidth().height(52.dp)) {
-                Text("Mask a seed phrase")
-            }
-            OutlinedButton(onClick = { state.open(Screen.Unmask) }, Modifier.fillMaxWidth().height(52.dp)) {
-                Text("Unmask a phrase")
-            }
-            TextButton(onClick = { state.open(Screen.About) }, Modifier.fillMaxWidth()) {
-                Text("How it works · decoy wallet · safety")
+            SectionLabel("More")
+            TaskCard(Icons.Info, "How it works", "The decoy wallet, the password, safety, about Seedcoy") {
+                state.open(Screen.About)
             }
             Text(
-                "Offline: no network permission. Format ${Seedcoy.FORMAT} · beta.",
+                "Format ${Seedcoy.FORMAT} · beta · free and open source",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.align(Alignment.CenterHorizontally),
+                modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 4.dp),
             )
         },
+        bottom = {},
     )
+}
+
+internal class InfoRow(val icon: ImageVector, val kind: NoticeKind, val title: String, val text: String)
+
+/** Several short notes in one quiet card, divided by hairlines: lighter than a stack of notices. */
+@Composable
+private fun InfoCard(rows: List<InfoRow>) {
+    val c = MaterialTheme.colorScheme
+    Column(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).background(c.surfaceContainer)) {
+        rows.forEachIndexed { i, r ->
+            if (i > 0) HorizontalDivider(Modifier.padding(start = 50.dp), color = c.outlineVariant)
+            Row(Modifier.padding(14.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                Icon(
+                    r.icon, contentDescription = null, modifier = Modifier.size(22.dp),
+                    tint = if (r.kind == NoticeKind.Info) c.secondary else LocalExtra.current.advice,
+                )
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text(r.title, style = MaterialTheme.typography.titleSmall, color = c.onSurface)
+                    Text(r.text, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
+                }
+            }
+        }
+    }
+}
+
+/** The coin, the name, what it does and its two promises. */
+@Composable
+private fun ColumnScope.Hero() {
+    val c = MaterialTheme.colorScheme
+    Column(
+        Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Box(
+            Modifier.size(112.dp).clip(CircleShape)
+                .background(Brush.radialGradient(listOf(c.primary.copy(alpha = 0.22f), c.primary.copy(alpha = 0f)))),
+            contentAlignment = Alignment.Center,
+        ) {
+            Image(MaskedCoin, contentDescription = null, modifier = Modifier.size(80.dp)) // the logo: nothing to read out
+        }
+        Text("Seedcoy", style = MaterialTheme.typography.headlineMedium, color = c.onSurface)
+        Text(
+            "Turns your seed phrase into a different, valid seed phrase, using a password. Only that password turns it back.",
+            style = MaterialTheme.typography.bodyLarge,
+            color = c.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
+            Promise(Icons.Offline, "No internet")
+            Promise(Icons.Bin, "Nothing saved")
+        }
+    }
+}
+
+@Composable
+private fun Promise(icon: ImageVector, text: String) {
+    Row(
+        Modifier.clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            .padding(start = 10.dp, end = 14.dp, top = 7.dp, bottom = 7.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
+        Text(text, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
+    }
+}
+
+/** A task to start: a big card with an icon, its name and a line on what it does. [prominent]: the main one. */
+@Composable
+private fun TaskCard(icon: ImageVector, title: String, subtitle: String, prominent: Boolean = false, onClick: () -> Unit) {
+    val c = MaterialTheme.colorScheme
+    val bg = if (prominent) c.primary else c.surfaceContainerHigh
+    val fg = if (prominent) c.onPrimary else c.onSurface
+    Surface(
+        onClick = onClick,
+        shape = MaterialTheme.shapes.large,
+        color = bg,
+        contentColor = fg,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            Modifier.padding(horizontal = 16.dp, vertical = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Box(
+                Modifier.size(44.dp).clip(CircleShape).background(if (prominent) c.onPrimary.copy(alpha = 0.14f) else c.surfaceContainerHighest),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(icon, contentDescription = null, tint = if (prominent) fg else c.primary, modifier = Modifier.size(22.dp))
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(title, style = MaterialTheme.typography.titleMedium)
+                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = fg.copy(alpha = 0.78f))
+            }
+            Icon(Icons.Forward, contentDescription = null, modifier = Modifier.size(20.dp))
+        }
+    }
 }
 
 @Composable
 private fun ColumnScope.FlowScreen(state: AppState) {
     val masking = state.masking
     val scope = rememberCoroutineScope()
-    val title = when (state.step) {
-        Step.Phrase -> if (masking) "Your seed phrase" else "The masked phrase"
-        Step.Password -> "Password"
-        Step.Working -> if (masking) "Masking…" else "Unmasking…"
-        Step.Result -> if (masking) "Masked phrase" else "Unmasked phrase"
-        Step.Check -> "Check your copy"
-    }
     val back: () -> Unit = { state.back() }
-    TopBar(state, title, onBack = if (state.step == Step.Working) null else back)
+    TopBar(state, if (masking) "Mask a seed phrase" else "Unmask a phrase", onBack = if (state.step == Step.Working) null else back)
     when (state.step) {
         Step.Phrase -> StepLayout(
             content = {
+                FlowHeader(state)
                 Text(
                     if (masking) "Type the seed phrase you want to hide, word by word."
                     else "Type the masked phrase, exactly as you wrote it down.",
@@ -213,7 +327,8 @@ private fun ColumnScope.FlowScreen(state: AppState) {
         Step.Password -> PasswordStep(state, onSubmit = { state.submit(scope, it) })
         Step.Working -> StepLayout(
             content = {
-                Spacer(Modifier.height(24.dp))
+                FlowHeader(state)
+                Spacer(Modifier.height(16.dp))
                 LinearProgressIndicator(progress = { state.progress }, modifier = Modifier.fillMaxWidth())
                 Text(state.progressLabel, style = MaterialTheme.typography.bodyMedium)
                 Text(
@@ -229,6 +344,29 @@ private fun ColumnScope.FlowScreen(state: AppState) {
     }
 }
 
+/** The steps of a task, in order; Working is part of the password step, Check part of the result. */
+internal fun stepNumber(step: Step): Int = when (step) {
+    Step.Phrase -> 1
+    Step.Password, Step.Working -> 2
+    Step.Result, Step.Check -> 3
+}
+
+internal const val FLOW_STEPS = 3
+
+internal fun stepTitle(step: Step, masking: Boolean): String = when (step) {
+    Step.Phrase -> if (masking) "Type your seed phrase" else "Type the masked phrase"
+    Step.Password -> if (masking) "Set a password" else "Type the password"
+    Step.Working -> if (masking) "Masking…" else "Unmasking…"
+    Step.Result -> if (masking) "Your masked phrase" else "Your unmasked phrase"
+    Step.Check -> "Check your written copy"
+}
+
+/** Where the task is: the step bar and the step's title. */
+@Composable
+private fun FlowHeader(state: AppState) {
+    StepHeader(stepNumber(state.step), FLOW_STEPS, stepTitle(state.step, state.masking))
+}
+
 @Composable
 private fun ColumnScope.PasswordStep(state: AppState, onSubmit: (weakConfirmed: Boolean) -> Unit) {
     val pw = state.password
@@ -237,6 +375,7 @@ private fun ColumnScope.PasswordStep(state: AppState, onSubmit: (weakConfirmed: 
     val redraw = pw.version
     StepLayout(
         content = {
+            FlowHeader(state)
             SecretField("Password", pw, PwField.Main, revealDefault = pw.generated)
             if (masking) {
                 SecretField("Password again", pw, PwField.Confirm, revealDefault = false)
@@ -298,6 +437,7 @@ private fun ColumnScope.ResultStep(state: AppState) {
     val masking = state.masking
     StepLayout(
         content = {
+            FlowHeader(state)
             Text(
                 "Seedcoy ${Seedcoy.FORMAT} · ${state.result.size} words",
                 style = MaterialTheme.typography.labelLarge,
@@ -350,6 +490,7 @@ private fun ColumnScope.ResultStep(state: AppState) {
 private fun ColumnScope.CheckStep(state: AppState) {
     StepLayout(
         content = {
+            FlowHeader(state)
             Text("Type the masked phrase from your written copy.", style = MaterialTheme.typography.bodyMedium)
             PhraseEditor(state.check, countLocked = true)
             if (state.check.complete) {

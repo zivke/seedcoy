@@ -3,13 +3,13 @@
 
 # How careful to be: four levels
 
-*Pick a level, print this page, and tick off your level's list. Seedcoy has the same levels: set its **Safety advice
-level** slider in *Before you start* on the start page (it starts at Basic each time Seedcoy opens). The checklist
-there, the password step and the *Next steps* after masking follow it.*
+*Pick a level, print this page, and tick off your level's list. Seedcoy has the same levels: pick one under **How
+careful do you want to be?** in *Before you start* on the start page (it starts at Basic each time Seedcoy opens). The
+checklist there, the password step and the *Next steps* after masking follow it.*
 
 **The levels are advice, nothing more.** Seedcoy masks and unmasks exactly the same way at every level, and it never
-blocks anything: what keeps your seed safe is what you do from the list. In the app the slider runs from a red **No
-advice**, which turns the advice off altogether, through yellow (Basic) and green to blue (Maximum).
+blocks anything: what keeps your seed safe is what you do from the list. In the app the choices run from a red
+**Off** (no advice at all) through yellow (Basic) and green to blue (Maximum).
 
 Each level includes everything from the levels below it, except one thing a higher level does differently: from
 **Paranoid** on, you make your own password with coins or dice instead of taking the suggested one. The red warnings

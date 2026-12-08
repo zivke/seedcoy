@@ -134,8 +134,9 @@ unmasks the same way at every level and blocks nothing, so what protects you is 
 | **3. Paranoid** | Also: a fake or tampered Seedcoy build, a password the app could have rigged | Your computer can be kept offline |
 | **4. Maximum** | Also: losing a whole place (fire, flood), Seedcoy disappearing, mistakes noticed only years later | You'll rehearse the recovery |
 
-**In the app**, set the **Safety advice level** slider in *Before you start* on the start page. It starts at Basic
-each time Seedcoy opens, and runs from a red **No advice** through yellow (Basic) and green to blue (Maximum). The
+**In the app**, pick the level under **How careful do you want to be?** in *Before you start* on the start page. It
+starts at Basic each time Seedcoy opens, and runs from a red **Off** (no advice) through yellow (Basic) and green to
+blue (Maximum). The
 level changes only what Seedcoy advises, and how it rates a password of BIP39 words:
 
 - **The checklist** in *Before you start* gives that level's advice (*Learn more* explains each item).

@@ -4,16 +4,18 @@
 package rs.zivke.seedcoy
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -27,69 +29,86 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import kotlin.math.roundToInt
 
 // The safety advice (SAFETY-LEVELS.md, from SeedTag): a level the user picks on the start page, and the advice for it
 // there, at the password and after masking. Advice only: nothing is blocked at any level, and the live problems are
 // the banners' (Guards.kt), shown at every level.
 
-/** The slider's colours: No advice red, then Basic yellow, Careful green, Paranoid teal, Maximum blue. */
-private val LEVEL_COLORS = listOf(
-    Color(0xFFD64545), Color(0xFFD9A400), Color(0xFF3FA34D), Color(0xFF1E9C9C), Color(0xFF3A6FD8),
+/**
+ * The levels' colours: No advice red, then Basic yellow, Careful green, Paranoid teal, Maximum blue, so the default
+ * doesn't look like a warning. Light: dark enough for white text on them (4.5:1); dark: light enough for ink.
+ */
+private val LEVEL_COLORS_LIGHT = listOf(
+    Color(0xFFB3261E), Color(0xFF7A5C00), Color(0xFF2E7D32), Color(0xFF00695C), Color(0xFF1A5FB4),
 )
+private val LEVEL_COLORS_DARK = listOf(
+    Color(0xFFFF8F86), Color(0xFFF2D06B), Color(0xFF9CD67F), Color(0xFF6FD3C1), Color(0xFF94B8FF),
+)
+
+@Composable
+private fun levelColor(position: Int): Pair<Color, Color> =
+    if (isSystemInDarkTheme()) LEVEL_COLORS_DARK[position] to Color(0xFF0E1220)
+    else LEVEL_COLORS_LIGHT[position] to Color.White
 
 /** *Before you start* on the start page: the level, then its advice. */
 @Composable
 internal fun BeforeYouStart(state: AppState) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(
-            "Before you start",
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.semantics { heading() },
-        )
+        SectionLabel("Before you start")
         LevelPicker(state)
         for (item in checklist(state.adviceLevel, canClose = state.closeAvailable)) AdviceItem(item)
     }
 }
 
+/**
+ * The safety advice level: five segments, *Off* (no advice) then the four levels, each in its colour; the chosen
+ * level's summary below. Read as a group of radio buttons.
+ */
 @Composable
 private fun LevelPicker(state: AppState) {
     val level = state.adviceLevel
     val position = level?.let { it.ordinal + 1 } ?: 0
-    val color = LEVEL_COLORS[position]
-    val name = level?.title ?: "No advice"
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text("Safety advice level: $name", style = MaterialTheme.typography.labelLarge, color = color)
-        Slider(
-            value = position.toFloat(),
-            onValueChange = { v ->
-                val p = v.roundToInt().coerceIn(0, SafetyLevel.entries.size)
-                state.adviceOff = p == 0
-                if (p > 0) state.safetyLevel = SafetyLevel.entries[p - 1]
-            },
-            valueRange = 0f..SafetyLevel.entries.size.toFloat(),
-            steps = SafetyLevel.entries.size - 1,
-            colors = SliderDefaults.colors(thumbColor = color, activeTrackColor = color),
-            modifier = Modifier.semantics {
-                contentDescription = "Safety advice level"
-                stateDescription = name
-            },
-        )
+    val c = MaterialTheme.colorScheme
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(
-            (level?.summary?.plus(" Each level includes the advice of the ones before it. ")
-                ?: "No advice: only the warnings about what's wrong right now. ") +
-                "The level only changes the advice: Seedcoy masks and unmasks the same way at every level and never " +
-                "blocks anything. " +
-                (if (level?.has(SafetyStep.OwnPassword) == true) "At this level it treats a password of words from the " +
-                    "list as made with coins or dice. " else "") +
-                "SAFETY-LEVELS.md in Seedcoy's repository is the printable version.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            "How careful do you want to be?",
+            style = MaterialTheme.typography.titleSmall,
+            modifier = Modifier.semantics { heading() },
         )
+        Segmented(
+            listOf("Off") + SafetyLevel.entries.map { it.title },
+            selected = position,
+            spoken = { if (it == 0) "No advice" else SafetyLevel.entries[it - 1].title },
+            color = { levelColor(it) },
+            weight = { if (it == 0) 0.7f else 1.1f },
+            small = true,
+        ) { p ->
+            state.adviceOff = p == 0
+            if (p > 0) state.safetyLevel = SafetyLevel.entries[p - 1]
+        }
+        val (color, _) = levelColor(position)
+        Row(
+            Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).background(c.surfaceContainer)
+                .padding(14.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Box(Modifier.padding(top = 5.dp).size(10.dp).clip(CircleShape).background(color))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(level?.title ?: "No advice", style = MaterialTheme.typography.titleSmall, color = c.onSurface)
+                Text(
+                    (level?.summary?.plus(" Each level includes the advice of the ones before it.")
+                        ?: "Only the warnings about what's wrong right now.") +
+                        " The level only changes the advice: Seedcoy masks and unmasks the same way at every level and " +
+                        "never blocks anything." +
+                        (if (level?.has(SafetyStep.OwnPassword) == true) " At this level it treats a password of words " +
+                            "from the list as made with coins or dice." else "") +
+                        " SAFETY-LEVELS.md in Seedcoy's repository is the printable version.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = c.onSurfaceVariant,
+                )
+            }
+        }
     }
 }
 
@@ -101,18 +120,28 @@ internal fun AdviceItem(item: Advice) {
     var open by remember(item.title) { mutableStateOf(false) }
     val c = MaterialTheme.colorScheme
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(c.surfaceContainer).padding(12.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).background(c.surfaceContainer)
+            .padding(start = 14.dp, end = 14.dp, top = 14.dp, bottom = if (item.details != null) 4.dp else 14.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text("•", style = MaterialTheme.typography.titleMedium, color = c.primary, modifier = Modifier.width(10.dp))
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(item.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+        // A ring, as on a printed checklist: the advice is for ticking off, not a status.
+        Box(Modifier.padding(top = 2.dp).size(18.dp).border(2.dp, c.primary, CircleShape))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text(item.title, style = MaterialTheme.typography.titleSmall, color = c.onSurface)
             Text(item.text, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
             if (item.details != null) {
-                if (open) Text(item.details, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
-                TextButton(onClick = { open = !open }, modifier = Modifier.padding(0.dp)) {
-                    Text(if (open) "Less" else "Learn more")
+                if (open) {
+                    Text(
+                        item.details,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = c.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 4.dp),
+                    )
                 }
+                TextButton(
+                    onClick = { open = !open },
+                    contentPadding = PaddingValues(horizontal = 0.dp, vertical = 4.dp),
+                ) { Text(if (open) "Less" else "Learn more") }
             }
         }
     }

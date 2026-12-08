@@ -38,6 +38,11 @@ First version.
   guards the verification settings before every Gradle run); `tools/check-workflows.py` (actions pinned by commit
   SHA, read-only permissions, GitHub's own runners); `make check`; a weekly CI run and `seedcoy.py` on the newest
   Python. iOS-only downloads are verified leniently until `make deps-metadata-ios` records them on a Mac.
+- A new look: one palette from the icon (navy ink, the coin's orange as the only accent; red, amber and green only
+  for what's wrong, advice and a good result), notices with icons, big task cards and two promises (*No internet*,
+  *Nothing saved*) on the start page, a step bar in each task, segmented pickers for the word count and the safety
+  level, faded edges and a ↓ button where a screen goes on, and the warnings about the phone scrolling with the screen
+  instead of pushing it away.
 - Confirmations as in SeedTag: Back from the words, the password, a result or the copy being checked asks before
   clearing it; **✕** asks before closing Seedcoy; a Settings link asks if leaving would clear something; a web link
   always asks, and says the page needs the internet. They're drawn in the app's own window, not as dialogs. Behind

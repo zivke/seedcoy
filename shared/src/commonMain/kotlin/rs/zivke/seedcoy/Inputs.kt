@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -43,16 +42,12 @@ import rs.zivke.seedcoy.core.Bip39
 @Composable
 internal fun PhraseEditor(input: PhraseInput, countLocked: Boolean = false) {
     if (!countLocked) {
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("Words:", style = MaterialTheme.typography.labelLarge)
-            for (n in Bip39.validWordCounts) {
-                FilterChip(
-                    selected = input.count == n,
-                    onClick = { input.chooseCount(n) },
-                    label = { Text("$n") },
-                )
-            }
-        }
+        Text("How many words?", style = MaterialTheme.typography.titleSmall)
+        Segmented(
+            Bip39.validWordCounts.map { "$it" },
+            selected = Bip39.validWordCounts.indexOf(input.count),
+            spoken = { "${Bip39.validWordCounts[it]} words" },
+        ) { input.chooseCount(Bip39.validWordCounts[it]) }
     }
     // While the words are hidden, so are the letters being typed: a dot each. The suggestions below still show the
     // candidates for them, which is what makes four letters enough.
@@ -217,24 +212,8 @@ internal fun PasswordKeyboard(password: PasswordInput) {
     TextKeyboard(onChar = { password.type(it) }, onBackspace = { password.backspace() })
 }
 
-internal enum class NoticeKind { Info, Warning, Error, Success }
-
-/** Background and text colour of a notice of [kind]. */
+/** A notice without a title: [NoticeCard] with its kind's icon. */
 @Composable
-internal fun noticeColors(kind: NoticeKind): Pair<Color, Color> {
-    val c = MaterialTheme.colorScheme
-    return when (kind) {
-        NoticeKind.Info -> c.surfaceContainerHigh to c.onSurface
-        NoticeKind.Warning -> c.tertiaryContainer to c.onTertiaryContainer
-        NoticeKind.Error -> c.errorContainer to c.onErrorContainer
-        NoticeKind.Success -> c.primaryContainer to c.onPrimaryContainer
-    }
-}
-
-@Composable
-internal fun Notice(text: String, kind: NoticeKind = NoticeKind.Info) {
-    val (bg, fg) = noticeColors(kind)
-    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(bg).padding(12.dp)) {
-        Text(text, color = fg, style = MaterialTheme.typography.bodyMedium)
-    }
+internal fun Notice(text: String, kind: NoticeKind = NoticeKind.Info, title: String? = null) {
+    NoticeCard(kind, title, text)
 }

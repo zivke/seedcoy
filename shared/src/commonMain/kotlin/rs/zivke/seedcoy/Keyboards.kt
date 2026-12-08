@@ -78,11 +78,11 @@ internal fun Suggestions(words: List<String>, onPick: (String) -> Unit) {
         for (w in words) {
             Box(
                 Modifier.clip(RoundedCornerShape(8.dp))
-                    .background(MaterialTheme.colorScheme.secondaryContainer)
+                    .background(MaterialTheme.colorScheme.primaryContainer)
                     .clickable(role = Role.Button) { onPick(w) }
                     .padding(horizontal = 14.dp, vertical = 8.dp),
             ) {
-                Text(w, color = MaterialTheme.colorScheme.onSecondaryContainer, fontSize = 16.sp)
+                Text(w, color = MaterialTheme.colorScheme.onPrimaryContainer, fontSize = 16.sp)
             }
         }
     }

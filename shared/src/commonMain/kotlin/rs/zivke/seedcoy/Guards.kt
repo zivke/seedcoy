@@ -233,16 +233,8 @@ private fun AccessibilityBanner(
     }
 }
 
-/** A notice with a title and, below the text, its actions. */
+/** A banner: a notice with a title and, below the text, its actions. */
 @Composable
 internal fun Banner(kind: NoticeKind, title: String, text: String, actions: (@Composable () -> Unit)? = null) {
-    val (bg, fg) = noticeColors(kind)
-    Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(bg).padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = if (actions == null) 12.dp else 0.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        Text(title, color = fg, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-        Text(text, color = fg, style = MaterialTheme.typography.bodyMedium)
-        actions?.invoke()
-    }
+    NoticeCard(kind, title, text, actions)
 }

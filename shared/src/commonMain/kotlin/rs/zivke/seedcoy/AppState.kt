@@ -124,7 +124,7 @@ internal class AppState {
     var idleCleared by mutableStateOf(false)
         private set
 
-    /** The safety advice level; [adviceOff] is the slider's *No advice*. Not a secret: kept until Seedcoy closes, never stored. */
+    /** The safety advice level; [adviceOff] is the picker's *Off* (no advice). Not a secret: kept until Seedcoy closes, never stored. */
     var safetyLevel by mutableStateOf(SafetyLevel.DEFAULT)
     var adviceOff by mutableStateOf(false)
     val adviceLevel: SafetyLevel? get() = if (adviceOff) null else safetyLevel
