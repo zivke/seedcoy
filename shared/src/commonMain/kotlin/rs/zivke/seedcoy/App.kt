@@ -4,6 +4,7 @@
 package rs.zivke.seedcoy
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -33,6 +34,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -67,14 +69,21 @@ fun App(controller: AppController) {
             Veiled(state) {
                 Box(Modifier.fillMaxSize()) {
                     // Under an open question, the screen is out of a screen reader's reach: only the question is read.
+                    // Most questions also hide it: blurred, or covered where blur doesn't work (Confirm.hidesScreen).
                     val asking = state.confirm != null
-                    Column(Modifier.fillMaxSize().safeDrawingPadding().then(if (asking) Modifier.clearAndSetSemantics {} else Modifier)) {
+                    val hiding = state.confirm?.hidesScreen == true
+                    Column(
+                        Modifier.fillMaxSize().safeDrawingPadding()
+                            .then(if (asking) Modifier.clearAndSetSemantics {} else Modifier)
+                            .then(if (hiding && canBlur) Modifier.blur(20.dp) else Modifier),
+                    ) {
                         when (state.screen) {
                             Screen.Home -> HomeScreen(state)
                             Screen.About -> AboutScreen(state)
                             Screen.Mask, Screen.Unmask -> FlowScreen(state)
                         }
                     }
+                    if (hiding && !canBlur) Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
                     Confirmation(state)
                 }
             }

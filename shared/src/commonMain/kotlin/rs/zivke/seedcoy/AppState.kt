@@ -79,6 +79,13 @@ internal sealed interface Confirm {
 
     /** A link to a web page: it leaves Seedcoy, and needs the internet. */
     data class Link(val url: String) : Confirm
+
+    /**
+     * What's behind the question is hidden (blurred, or covered where blur doesn't work), as in SeedTag: words or a
+     * password may be on screen while nobody is looking at it. Not behind *Close Seedcoy?*, which says to write down
+     * what's on screen first.
+     */
+    val hidesScreen: Boolean get() = this !is Close
 }
 
 /** All of the UI's state. Secrets live in char arrays and lists that [wipe] clears, never in saved state. */

@@ -36,8 +36,10 @@ tool to do the same on any computer.
 
 Before anything clears what you typed or what's on screen, Seedcoy asks: Back from the words, the password, a result
 or the copy being checked; **✕** (Close Seedcoy, Android); a banner's link to Settings; the Donate link. The question
-says what would be lost, and *Stay* (or Back, or a tap beside it) keeps everything. It's drawn in Seedcoy's own
-window, not as a dialog, so it gets the same protection as the rest of the screen.
+says what would be lost, and *Stay* (or Back, or a tap beside it) keeps everything. Behind every question but
+*Close Seedcoy?* (which says to write down what's on screen first), the screen is blurred, or covered on Android
+8–11, where blur doesn't work: words or a password may be on it. It's drawn in Seedcoy's own window, not as a
+dialog, so it gets the same protection as the rest of the screen.
 
 **Every password unmasks every phrase**: there's no check value, so a typo gives a different, valid phrase without
 an error. That's what makes the masked phrase deniable. Check an unmasked phrase by its wallet: restored in your

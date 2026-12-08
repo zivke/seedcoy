@@ -17,3 +17,9 @@ internal expect fun secureRandomBelow(bound: Int): Int
  */
 @Composable
 internal expect fun KeepScreenOn(on: Boolean)
+
+/**
+ * Whether Modifier.blur works here: Android 12+ (RenderEffect) and iOS. Where it doesn't, what a question hides is
+ * covered instead ([Confirmation]), as in SeedTag.
+ */
+internal expect val canBlur: Boolean

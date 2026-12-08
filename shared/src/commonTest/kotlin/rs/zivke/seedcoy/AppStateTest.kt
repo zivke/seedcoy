@@ -349,6 +349,14 @@ class ConfirmTest {
     }
 
     @Test
+    fun theScreenIsHiddenBehindEveryQuestionButClose() {
+        assertTrue(Confirm.Back(Step.Result).hidesScreen)
+        assertTrue(Confirm.Settings(SettingsPage.Developer).hidesScreen)
+        assertTrue(Confirm.Link("https://example.org").hidesScreen)
+        assertFalse(Confirm.Close.hidesScreen) // it says to write down what's on screen first
+    }
+
+    @Test
     fun aWipeClosesTheQuestion() {
         val s = AppState()
         s.open(Screen.Mask)

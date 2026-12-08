@@ -40,7 +40,8 @@ First version.
   Python. iOS-only downloads are verified leniently until `make deps-metadata-ios` records them on a Mac.
 - Confirmations as in SeedTag: Back from the words, the password, a result or the copy being checked asks before
   clearing it; **✕** asks before closing Seedcoy; a Settings link asks if leaving would clear something; a web link
-  always asks, and says the page needs the internet. They're drawn in the app's own window, not as dialogs.
+  always asks, and says the page needs the internet. They're drawn in the app's own window, not as dialogs. Behind
+  all but *Close Seedcoy?* the screen is blurred (covered on Android 8–11, where blur doesn't work).
 - Seedcoy says it's beta software: on the start page, in the footer, on the About page (with the disclaimer, as in
   SeedTag) and in the README. The About page and the README link to the donation page (opened in the browser, only
   when tapped).

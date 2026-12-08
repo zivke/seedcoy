@@ -45,3 +45,5 @@ internal actual fun KeepScreenOn(on: Boolean) {
         onDispose { UIApplication.sharedApplication.idleTimerDisabled = false }
     }
 }
+
+internal actual val canBlur: Boolean = true

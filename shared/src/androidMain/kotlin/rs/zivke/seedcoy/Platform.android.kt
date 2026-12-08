@@ -3,6 +3,7 @@
 
 package rs.zivke.seedcoy
 
+import android.os.Build
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.platform.LocalView
@@ -25,3 +26,5 @@ internal actual fun KeepScreenOn(on: Boolean) {
         onDispose { view.keepScreenOn = false }
     }
 }
+
+internal actual val canBlur: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
