@@ -78,7 +78,8 @@ every password.
 `v1` fixes everything above; nothing is stored next to the words. A future version would use other labels
 (`seedcoy-v2-…`), so a v1 phrase can never be unmasked by v2 code by mistake. Since the masked phrase carries no
 version, the user has to know which version masked it; Seedcoy's apps and `seedcoy.py` say "v1" wherever they
-show a masked phrase.
+show a masked phrase. They advise writing it on the password's copies and on the heir sheet, never next to the
+masked words: a label there would tell whoever finds them that they're masked, and the decoy would fool nobody.
 
 ## 7. Vectors
 

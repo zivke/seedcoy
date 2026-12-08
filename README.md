@@ -32,14 +32,17 @@ tool to do the same on any computer.
    wrong word that's another BIP39 word gets through about once in 16 times with 12 words (once in 256 with 24), and
    nothing after this step would notice. Unmasking has the same check of the masked words.
 2. **The password.** Seedcoy suggests 8 random BIP39 words (88 bits), shown word by word. Write them down twice,
-   labelled "Seedcoy password" (they look like a seed phrase), tap **I've written it down**, and type them again
-   from the paper: the suggestion is hidden from then on (**Show again** brings it back and clears what you typed).
-   **Different words** and **Type my own instead** ask first. A password you type yourself gets a strength meter,
-   is refused with a space at either end or two in a row (invisible on paper), gets a warning if it shares words
-   with the seed, and is always asked about before masking: Seedcoy can't tell a random password from a chosen one.
-   From the Paranoid level on, the step starts with your own password (coins or dice) instead of a suggestion.
-   When unmasking, a password that looks like list words but has one off the list gets a hint with its position.
-3. Write the masked words down, labelled "Seedcoy v1". **Check what I wrote** compares your copy word by word.
+   labelled "Seedcoy v1 password" (they look like a seed phrase, and the label says which version unmasks), tap
+   **I've written it down**, and type them again from the paper: the suggestion is hidden from then on (**Show
+   again** brings it back and clears what you typed). **Different words** and **Type my own instead** ask first. A
+   password you type yourself gets a strength meter, is refused with a space at either end or two in a row
+   (invisible on paper), gets a warning if it shares words with the seed, and is always asked about before masking:
+   Seedcoy can't tell a random password from a chosen one. From the Paranoid level on, the step starts with your own
+   password (coins or dice) instead of a suggestion. When unmasking, a password that looks like list words but has
+   one off the list gets a hint with its position.
+3. Write the masked words down **with no label**: nothing on that paper may say Seedcoy, or that a password exists,
+   or the decoy fools nobody. The version (v1) is on the password's copies and the [heir sheet](HEIR-SHEET.md).
+   **Check what I wrote** compares your copy word by word.
 4. Keep the password somewhere else, never with the masked phrase. Destroy copies of the real phrase you don't
    need.
 5. Optional: the decoy (below).

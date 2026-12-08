@@ -63,6 +63,9 @@ First version.
   *Nothing saved*) on the start page, a step bar in each task, segmented pickers for the word count and the safety
   level, faded edges and a ↓ button where a screen goes on, and the warnings about the phone scrolling with the screen
   instead of pushing it away.
+- The masked words are written down with no label: one saying "Seedcoy v1" would tell whoever finds them that
+  they're masked, so the decoy would fool nobody. The version goes on the password's copies ("Seedcoy v1
+  password") and the heir sheet instead.
 - Confirmations as in SeedTag: Back from the words, the password, a result or the copy being checked asks before
   clearing it; **✕** asks before closing Seedcoy; a Settings link asks if leaving would clear something; a web link
   always asks, and says the page needs the internet. They're drawn in the app's own window, not as dialogs. Behind

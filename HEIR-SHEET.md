@@ -9,11 +9,11 @@ with someone you trust).*
 
 ## 1. What this is
 
-A list of 12 to 24 words, labelled ________________________, looks like the **seed phrase of a cryptocurrency
-wallet**, and it is one: but that wallet holds only a small decoy amount, if anything. The real wallet's seed phrase
-was **masked** with a password: the same password turns these words back into the real ones. The masked words alone,
-or the password alone, give nothing. **With the masked words and the password together, anyone can take the real
-wallet's funds**, so keep both safe and never give them to anyone who offers to "help".
+A list of 12 to 24 words, kept where section 2 says and labelled nothing (on purpose), looks like the **seed phrase
+of a cryptocurrency wallet**, and it is one: but that wallet holds only a small decoy amount, if anything. The real
+wallet's seed phrase was **masked** with a password: the same password turns these words back into the real ones.
+The masked words alone, or the password alone, give nothing. **With the masked words and the password together,
+anyone can take the real wallet's funds**, so keep both safe and never give them to anyone who offers to "help".
 
 The words were masked with Seedcoy, a free app for Android and iOS (github.com/zivke/seedcoy). They can be unmasked
 with that app, or with `seedcoy.py`, a small program for any computer with Python 3.
@@ -38,7 +38,7 @@ The only test is the wallet: restored from the right words, it shows the funds.
 | | |
 |---|---|
 | Number of words | ☐ 12 ☐ 15 ☐ 18 ☐ 21 ☐ 24 |
-| Format written next to the masked words | ☐ Seedcoy v1 ☐ ____________ |
+| Format (also on the password's copies, never next to the masked words) | ☐ Seedcoy v1 ☐ ____________ |
 | The real wallet's first receiving address (public: it only lets you see the balance) | ________________________________ |
 | SHA-256 of the `seedcoy.py` kept with this | ________________________________________________________________ |
 | Seedcoy's release certificate (what `seedcoy.py apk-cert` must show; from the README, *Signing a release*) | ________________________________________________________________ |

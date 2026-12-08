@@ -869,7 +869,8 @@ def main(argv: "list[str]") -> int:
                 print("Self-check failed: the masked phrase doesn't unmask. Don't use it.", file=sys.stderr)
                 return 2
             _print_words(f"Masked phrase (Seedcoy {FORMAT}, {len(masked)} words):", masked)
-            print("Write it down. It's a valid seed phrase of a different, empty wallet.", file=sys.stderr)
+            print("Write it down with no label: it's a valid seed phrase of a different, empty wallet. The version "
+                  f"({FORMAT}) goes on the password's copies, never next to these words.", file=sys.stderr)
             return 0
         if cmd == "unmask" and len(args) == 1:
             words = _read_words("Masked seed phrase (hidden): ")

@@ -33,7 +33,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import rs.zivke.seedcoy.core.Seedcoy
 
 // The questions SeedTag asks in dialogs before leaving a screen or the app loses something. Seedcoy has no dialogs (on
 // Android a dialog is a window of its own), so they're drawn here, in the app's own window: a scrim over the screen
@@ -225,8 +224,8 @@ private fun backQuestion(step: Step, state: AppState): Question {
             if (masking) "Clear the masked phrase?" else "Clear the unmasked phrase?",
             if (masking) {
                 "Going back to the start clears the masked phrase, your seed phrase and the password: none of it is " +
-                    "kept anywhere. Make sure you've written the masked words down, labelled \"Seedcoy ${Seedcoy.FORMAT}\", " +
-                    "and checked them with Check what I wrote."
+                    "kept anywhere. Make sure you've written the masked words down, with no label, and checked them " +
+                    "with Check what I wrote."
             } else {
                 "Going back to the start clears the unmasked phrase and the password: neither is kept anywhere. To see " +
                     "it again, you'll have to unmask once more."

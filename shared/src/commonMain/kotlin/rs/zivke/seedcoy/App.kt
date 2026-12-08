@@ -472,9 +472,10 @@ private fun ColumnScope.SuggestedPassword(state: AppState) {
             WordGrid(words.size, { words[it] }, { "password word ${it + 1}, ${words[it]}" })
             state.passwordStrength()?.let { StrengthMeter(it) }
             Notice(
-                "On paper, twice, labelled \"Seedcoy password\", and never kept with the masked phrase. It's made of " +
-                    "the same kind of words as a seed phrase: the label keeps anyone, you included, from taking it for " +
-                    "one. Nobody can recover it, not even Seedcoy.",
+                "On paper, twice, labelled \"Seedcoy ${Seedcoy.FORMAT} password\", and never kept with the masked " +
+                    "phrase. It's made of the same kind of words as a seed phrase: the label keeps anyone, you " +
+                    "included, from taking it for one, and says which version to unmask with. Nobody can recover it, " +
+                    "not even Seedcoy.",
                 NoticeKind.Warning,
                 title = "Write it down now",
             )
@@ -691,8 +692,10 @@ private fun ColumnScope.ResultStep(state: AppState) {
             }
             if (masking) {
                 Notice(
-                    "On paper or metal, labelled \"Seedcoy ${Seedcoy.FORMAT}\", and never with the password. To anyone " +
-                        "else it's the seed phrase of another wallet, with nothing in it unless you put a decoy there.",
+                    "On paper or metal, with no label: nothing that says Seedcoy, or that a password exists. Then " +
+                        "it's the seed phrase of another wallet to anyone else, with nothing in it unless you put a " +
+                        "decoy there. The version, ${Seedcoy.FORMAT}, goes on the password's copies and the heir " +
+                        "sheet. Never keep it with the password.",
                     NoticeKind.Success,
                     title = "Write these words down",
                 )
