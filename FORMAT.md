@@ -93,3 +93,16 @@ masked words: a label there would tell whoever finds them that they're masked, a
 - `vectors/seedcoy-v1-vectors.tsv`: password (as typed, before NFKD), words, K and masked words.
 
 All are made by `tools/seedcoy.py vectors`, and checked by the Kotlin tests and `tools/test_seedcoy.py`.
+
+## 8. Notes for a future version
+
+v1 doesn't change. If a v2 is ever made (new labels, `seedcoy-v2-…`, section 6), these are worth weighing:
+
+- **More memory for Argon2id.** v1's 64 MiB, t = 3 runs once per mask or unmask, so the user waits a second. Each
+  guess costs an attacker the same, and with the fixed salt (section 5) one computation serves against every
+  Seedcoy phrase. 256 MiB would make every guess four times as dear for a second or two more on the phone; phones
+  from about 2018 on have the memory. It matters for passwords people make up, not for the suggested 88-bit one.
+- **Other BIP39 word lists.** v1 reads English only. Another list changes the words, not the entropy, so the
+  Feistel network wouldn't change, but which list a phrase is in has to be known: a version, or a label per list.
+
+Anything that changes what an existing v1 phrase unmasks to is a new version, never a change to v1.
