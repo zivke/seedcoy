@@ -66,6 +66,8 @@ First version.
 - The masked words are written down with no label: one saying "Seedcoy v1" would tell whoever finds them that
   they're masked, so the decoy would fool nobody. The version goes on the password's copies ("Seedcoy v1
   password") and the heir sheet instead.
+- Back, a wipe or leaving the app during *Working* stops Argon2id at its next segment (a twelfth of the work) and
+  zeroes its memory, instead of letting it run to the end in the background.
 - Confirmations as in SeedTag: Back from the words, the password, a result or the copy being checked asks before
   clearing it; **✕** asks before closing Seedcoy; a Settings link asks if leaving would clear something; a web link
   always asks, and says the page needs the internet. They're drawn in the app's own window, not as dialogs. Behind

@@ -427,6 +427,27 @@ class ConfirmTest {
     }
 
     @Test
+    fun backStopsTheKeyDerivationEarly() = kotlinx.coroutines.runBlocking {
+        val s = AppState()
+        s.open(Screen.Unmask)
+        s.phrase.chooseCount(12)
+        repeat(11) { s.phrase.typeWord("aban") }
+        s.phrase.typeWord("abou")
+        s.toReview()
+        s.phrase.hidden = false
+        s.toPassword()
+        "x".forEach { s.password.type(it) }
+        s.submit(this)
+        while (s.progress == 0f) kotlinx.coroutines.delay(1)
+        assertTrue(s.back())
+        assertEquals(Step.Password, s.step)
+        s.job?.join()
+        // Argon2id stopped at a segment's end instead of running to the end (12 segments, after the self-test's 12).
+        assertTrue(s.progress < 0.5f, "progress ${s.progress}")
+        assertTrue(s.result.isEmpty())
+    }
+
+    @Test
     fun everyLicenceIsShownWithWhatItCovers() {
         // LicenseTexts is generated from LICENSES/: a licence file added there must be listed in the app too.
         assertEquals(LicenseTexts.byId.keys, LICENSE_USES.map { it.first }.toSet())

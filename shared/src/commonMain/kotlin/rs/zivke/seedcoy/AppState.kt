@@ -13,6 +13,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import rs.zivke.seedcoy.core.Bip39
@@ -424,7 +425,11 @@ internal class AppState {
         job = scope.launch {
             try {
                 val out = withContext(Dispatchers.Default) {
+                    val work = coroutineContext
                     Engine.run(words, pw, masking, testFirst) { p, label ->
+                        // Back, a wipe or leaving the app cancels the job: Argon2id stops at its next segment (a
+                        // twelfth of the work) instead of running on with 64 MiB, and zeroes its memory on the way out.
+                        work.ensureActive()
                         progress = p
                         progressLabel = label
                     }
