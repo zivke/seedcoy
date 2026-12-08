@@ -159,6 +159,9 @@ internal class AppState {
     /** From Paranoid on, the user makes the password with coins or dice: BIP39 words are rated as random. */
     val diceWords: Boolean get() = adviceLevel?.has(SafetyStep.OwnPassword) == true
 
+    /** The password step starts with a suggestion: Careful only (Basic and Off type their own, Paranoid on bring dice words). */
+    val suggestsPassword: Boolean get() = adviceLevel?.has(SafetyStep.SuggestedPassword) == true
+
     private val inFlow: Boolean get() = screen == Screen.Mask || screen == Screen.Unmask
 
     /**
@@ -315,8 +318,9 @@ internal class AppState {
             password.clear()
             password.confirming = masking
             error = null
-            // Masking starts with a suggested password, unless the level says to bring one made with coins or dice.
-            if (masking && !diceWords) password.generate(phrase.words.toSet())
+            // What the level advises comes first: a suggestion at Careful, the user's own password elsewhere (any at
+            // Basic, made with coins or dice from Paranoid on). Either way, the other is a tap away, after a question.
+            if (masking && suggestsPassword) password.generate(phrase.words.toSet())
             step = Step.Password
         }
     }
@@ -341,9 +345,9 @@ internal class AppState {
     /** *Show it again*: back to the suggested password on screen; what was typed again is cleared. */
     fun showPasswordAgain() = password.showAgain()
 
-    /** *Generate a different one* / *Suggest a strong password*: asks if it would replace something. */
+    /** *Different words* / *Suggest a strong password instead*: always asked, since it changes what's written down. */
     fun askNewPassword() {
-        if (password.main.isEmpty() && password.confirm.isEmpty()) newPassword() else confirm = Confirm.NewPassword
+        confirm = Confirm.NewPassword
     }
 
     /** *Type my own password instead*. */

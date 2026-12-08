@@ -222,9 +222,17 @@ internal open class Texts {
     open val qRetryText = "Trying another password clears this result; it isn't kept anywhere. The masked words stay."
     open val qRetryAction = "Clear and retry"
     open val qOwnTitle = "Type your own password?"
-    open val qOwnText = "The suggested password is cleared: cross out any copy you wrote. Passwords people make up are easy to " +
-        "guess. If you make your own, pick 8 words with coins or dice (the Paranoid level explains how)."
     open val qOwnAction = "Type my own"
+    open val qSuggestTitle = "Use a suggested password?"
+    open val qSuggestText = "Seedcoy picks 8 random words, about 88 bits. Nobody can recover them if they're lost: write " +
+        "them down twice before you go on."
+    open val qSuggestAction = "Suggest words"
+    open val suggestedAtDiceLevel = "At your safety level, use the 8 words you made with coins or dice: a suggestion is only " +
+        "as trustworthy as this copy of Seedcoy. Type my own instead takes you back to them."
+    open val adviceAnyPasswordTitle = "Pick a strong password"
+    open val adviceAnyPasswordText = "Any password you like, as long as nobody could guess it: not a quote, a name or a date. " +
+        "8 random words are about 88 bits; the meter shows how strong yours is. Suggest a strong password instead picks " +
+        "8 random words for you."
     open val qWeakTitle = "Weak password"
     open val qWeakAction = "Use it anyway"
     open val qUseOwnTitle = "Use your own password?"
@@ -527,6 +535,13 @@ internal open class Texts {
             " kept anywhere: to " + (if (masking) "mask your seed phrase" else "unmask the phrase") +
             ", you'll have to type " + (if (n == 1) "it" else "them") + " again."
     }
+    open fun qOwnText(diceWords: Boolean) = "The suggested password is cleared: cross out any copy you wrote. " +
+        if (diceWords) "Type the 8 words you made with coins or dice."
+        else "Passwords people make up are easy to guess: pick one nobody could, or 8 words with coins or dice " +
+            "(the Paranoid level explains how)."
+    open fun qSuggestDiceText(typed: Boolean) = "At your safety level, use 8 words you made with coins or dice: a " +
+        "suggestion is only as trustworthy as this copy of Seedcoy, and a tampered one could suggest words its author " +
+        "knows." + if (typed) " What you typed is cleared." else ""
     open fun qClearPasswordText(suggested: Boolean) =
         "Going back to the words clears the password. It isn't kept anywhere: you'll have to type it again." +
             if (suggested) " If you've written the suggested password down, cross that copy out: the next one will be different." else ""

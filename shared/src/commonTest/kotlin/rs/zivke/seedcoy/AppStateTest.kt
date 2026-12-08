@@ -83,6 +83,7 @@ class AppStateTest {
     @Test
     fun passwordFlow() {
         val s = AppState()
+        s.safetyLevel = SafetyLevel.Careful // the level that starts with a suggestion
         s.open(Screen.Mask)
         s.phrase.chooseCount(12)
         repeat(11) { s.phrase.typeWord("aban") }
@@ -95,7 +96,7 @@ class AppStateTest {
         s.toPassword()
         assertEquals(Step.Password, s.step)
         assertTrue(s.password.confirming)
-        // Masking starts with a suggested password, on screen until it's written down; the keys do nothing yet.
+        // Careful starts with a suggested password, on screen until it's written down; the keys do nothing yet.
         assertTrue(s.password.generated)
         assertEquals(8, s.password.suggestedWords().size)
         assertEquals(88, s.password.bits())
@@ -275,9 +276,46 @@ class ConfirmTest {
         assertFalse(s.holdsSecrets)
     }
 
+    /**
+     * The password step starts with what the level advises: any password of your own at Basic (and with no advice),
+     * a suggestion at Careful, words made with coins or dice from Paranoid on. Switching is always possible, and
+     * always asked; from Paranoid on the question says why a suggestion isn't the advice.
+     */
+    @Test
+    fun thePasswordStepStartsWithWhatTheLevelAdvises() {
+        fun at(level: SafetyLevel?): AppState = AppState().apply {
+            if (level == null) adviceOff = true else safetyLevel = level
+            open(Screen.Mask)
+            phrase.chooseCount(12)
+            repeat(11) { phrase.typeWord("aban") }
+            phrase.typeWord("abou")
+            toReview()
+            phrase.hidden = false
+            toPassword()
+        }
+        for (level in listOf(null, SafetyLevel.Basic, SafetyLevel.Paranoid, SafetyLevel.Maximum)) {
+            val s = at(level)
+            assertFalse(s.password.generated, "$level")
+            s.askNewPassword()
+            assertEquals(Confirm.NewPassword, s.confirm, "$level")
+            val q = question(s.confirm!!, s)
+            assertEquals(level != null && level >= SafetyLevel.Paranoid, q.danger, "$level")
+            assertEquals(level != null && level >= SafetyLevel.Paranoid, "coins or dice" in q.text, "$level")
+            s.confirmPasswordChoice()
+            assertTrue(s.password.generated, "$level")
+            s.askOwnPassword()
+            s.confirmPasswordChoice()
+            assertFalse(s.password.generated, "$level")
+        }
+        assertTrue(at(SafetyLevel.Careful).password.generated)
+        assertEquals(T.adviceAnyPasswordTitle, passwordAdvice(SafetyLevel.Basic)?.title)
+        assertEquals(T.adviceOwnWordsTitle, passwordAdvice(SafetyLevel.Paranoid)?.title)
+    }
+
     @Test
     fun backFromThePasswordKeepsTheWords() {
         val s = AppState()
+        s.safetyLevel = SafetyLevel.Careful
         s.open(Screen.Mask)
         s.phrase.chooseCount(12)
         repeat(11) { s.phrase.typeWord("aban") }

@@ -11,8 +11,10 @@ checklist there, the password step and the *Next steps* after masking follow it.
 blocks anything: what keeps your seed safe is what you do from the list. In the app the choices run from a red
 **Off** (no advice at all) through yellow (Basic) and green to blue (Maximum).
 
-Each level includes everything from the levels below it, except one thing a higher level does differently: from
-**Paranoid** on, you make your own password with coins or dice instead of taking the suggested one. The red warnings
+Each level includes everything from the levels below it, except the password, which each level starts with
+differently: at **Basic** you type any password you like, at **Careful** Seedcoy suggests 8 random words, and from
+**Paranoid** on you bring your own 8 words made with coins or dice. Whichever it starts with, the app lets you switch
+to another, after a question that says what your level advises. The red warnings
 about live problems (not offline, debugging on, another app's overlay, other apps with accessibility access) show at
 every level: a level never hides those.
 
@@ -38,7 +40,8 @@ every level: a level never hides those.
 | …which never goes online again | | | | ✓ |
 | Close Seedcoy and restart the phone afterwards | | ✓ | ✓ | ✓ |
 | **Password** | | | | |
-| The suggested 8-word password | ✓ | ✓ | | |
+| A password of your own, strong enough that nobody could guess it | ✓ | | | |
+| The suggested 8-word password | | ✓ | | |
 | Your own 8-word password, chosen with coins or dice | | | ✓ | ✓ |
 | Two written copies, never kept with the masked phrase | ✓ | ✓ | ✓ | ✓ |
 | The two copies in different places | | | ✓ | ✓ |
@@ -60,8 +63,9 @@ every level: a level never hides those.
 
 - [ ] Seedcoy installed from its official release page, not from a link someone sent you.
 - [ ] Airplane mode on; Wi-Fi and Bluetooth off (they can be on even in airplane mode).
-- [ ] Mask with the **suggested 8-word password**. Write it down twice, labelled "Seedcoy v1 password", and keep both
-      copies away from the masked phrase.
+- [ ] Mask with a **password of your own** that nobody could guess (not a quote, a name or a date; the app rates it,
+      and **Suggest a strong password instead** gives 8 random words). Write it down twice, labelled "Seedcoy v1
+      password", and keep both copies away from the masked phrase.
 - [ ] The masked words written down with **no label** (nothing that says Seedcoy or hints at a password), and
       checked with **Check what I wrote**.
 - [ ] Every copy of the real phrase you no longer need destroyed. Until you've unmasked the masked phrase once, keep
@@ -69,7 +73,9 @@ every level: a level never hides those.
 
 ## 2. Careful
 
-Everything in **Basic**, plus:
+Everything in **Basic**, plus, and with one change:
+
+- [ ] **Instead of a password of your own:** the **suggested 8-word password** (about 88 bits), written down twice.
 
 - [ ] The APK's signing certificate checked on a computer: `python3 -I -S seedcoy.py apk-cert seedcoy.apk` (or
       `apksigner verify --print-certs seedcoy.apk`) shows the SHA-256 in the README, *Signing a release*.

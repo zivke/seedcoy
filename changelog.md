@@ -99,6 +99,12 @@ First version.
   a 2x font's and a tablet's size; it fails if one throws or draws nothing. `make screenshots` keeps the 144
   pictures, light and dark, in `build/screenshots`. A test-only desktop target in `shared` (nothing of it ships),
   with Compose Hot Reload turned off so its development server stays out of the build.
+- The password step starts with what the safety level advises: a password of your own at Basic (and with no
+  advice), the suggested 8 random words at Careful, your own coin or dice words from Paranoid on. Switching is
+  always possible and always asks first; from Paranoid on, the question says why a suggestion isn't the advice.
+  SAFETY-LEVELS.md has a row for each.
+- Masking and unmasking show a spinner that turns the whole time, and the progress bar glides between Argon2id's
+  steps, so a slow phone never looks stuck.
 - Fixed: masking with your own password hung on "Masking…" after *Mask with it*. The work ran in the question's
   scope, which ended as the question closed. It now runs in the app's, and if the work is ever stopped by anything
   but Back or a wipe, the screen goes back to the password and says so instead of waiting for good.

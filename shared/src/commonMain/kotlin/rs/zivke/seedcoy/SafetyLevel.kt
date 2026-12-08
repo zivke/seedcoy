@@ -56,7 +56,8 @@ internal enum class SafetyStep(val from: SafetyLevel, val until: SafetyLevel = S
     RestartAfter(SafetyLevel.Careful),
 
     // Password
-    SuggestedPassword(SafetyLevel.Basic, SafetyLevel.Careful),
+    AnyPassword(SafetyLevel.Basic, SafetyLevel.Basic),
+    SuggestedPassword(SafetyLevel.Careful, SafetyLevel.Careful),
     OwnPassword(SafetyLevel.Paranoid),
     TwoWrittenCopies(SafetyLevel.Basic),
     CopiesApart(SafetyLevel.Paranoid),
@@ -79,6 +80,6 @@ internal enum class SafetyStep(val from: SafetyLevel, val until: SafetyLevel = S
 
     companion object {
         /** The steps a higher level does differently, and what it does instead. */
-        val REPLACED = mapOf(SuggestedPassword to OwnPassword)
+        val REPLACED = mapOf(AnyPassword to SuggestedPassword, SuggestedPassword to OwnPassword)
     }
 }

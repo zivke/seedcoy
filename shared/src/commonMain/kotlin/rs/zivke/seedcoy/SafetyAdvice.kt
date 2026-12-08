@@ -238,14 +238,11 @@ internal fun checklist(level: SafetyLevel?, canClose: Boolean): List<Advice> {
 }
 
 /** At the password step, from Paranoid on: the user's own dice password instead of the suggestion. */
-internal fun passwordAdvice(level: SafetyLevel?): Advice? =
-    if (level?.has(SafetyStep.OwnPassword) == true) {
-        Advice(
-            T.adviceOwnWordsTitle,
-            T.adviceOwnWordsText,
-            DICE_PASSWORD,
-        )
-    } else null
+internal fun passwordAdvice(level: SafetyLevel?): Advice? = when {
+    level?.has(SafetyStep.OwnPassword) == true -> Advice(T.adviceOwnWordsTitle, T.adviceOwnWordsText, DICE_PASSWORD)
+    level?.has(SafetyStep.AnyPassword) == true -> Advice(T.adviceAnyPasswordTitle, T.adviceAnyPasswordText)
+    else -> null
+}
 
 /** After masking: what's left to do at [level] (null: No advice, so nothing beyond the result's own notices). */
 internal fun nextSteps(level: SafetyLevel?, canClose: Boolean): List<Advice> {

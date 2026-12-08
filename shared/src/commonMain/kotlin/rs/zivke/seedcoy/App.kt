@@ -35,6 +35,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -366,8 +369,15 @@ private fun ColumnScope.FlowScreen(state: AppState, scope: CoroutineScope) {
             content = {
                 FlowHeader(state)
                 Spacer(Modifier.height(16.dp))
-                LinearProgressIndicator(progress = { state.progress }, modifier = Modifier.fillMaxWidth())
-                Text(state.progressLabel, style = MaterialTheme.typography.bodyMedium)
+                // The bar moves only when a part of the work is done (Argon2id reports twelve times), so on a slow
+                // phone it can sit still for seconds: it glides to each new value, and the spinner always turns, so
+                // the screen never looks stuck while the work goes on.
+                val shown by animateFloatAsState(state.progress, tween(durationMillis = 600), label = "progress")
+                LinearProgressIndicator(progress = { shown }, modifier = Modifier.fillMaxWidth())
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.5.dp)
+                    Text(state.progressLabel, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                }
                 Text(
                     T.workingNote,
                     style = MaterialTheme.typography.bodySmall,
@@ -491,6 +501,7 @@ private fun ColumnScope.SuggestedPassword(state: AppState) {
                 NoticeKind.Warning,
                 title = T.writeItDownNow,
             )
+            if (state.diceWords) Notice(T.suggestedAtDiceLevel, NoticeKind.Advice)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 TextButton(onClick = { state.askNewPassword() }) { Text(T.differentWords) }
                 TextButton(onClick = { state.askOwnPassword() }) { Text(T.typeMyOwnInstead) }

@@ -60,7 +60,7 @@ class ScreensTest {
     @Test
     fun theScenesCoverEveryStepAndScreen() {
         val names = SCENES.map { it.first }.joinToString(" ")
-        for (w in listOf("home", "phrase", "review", "password", "result", "check", "about", "licences", "question")) {
+        for (w in listOf("home", "phrase", "review", "password", "working", "result", "check", "about", "licences", "question")) {
             assertTrue(w in names, w)
         }
     }
@@ -99,8 +99,9 @@ class ScreensTest {
 
 private fun PhraseInput.typeWord(w: String) = w.forEach { type(it) }
 
-/** A 12-word phrase typed, checked, and on to the password. */
-private fun AppState.toPassword(mask: Boolean) {
+/** A 12-word phrase typed, checked, and on to the password; at Careful unless [level] says otherwise, so masking starts with a suggestion. */
+private fun AppState.toPassword(mask: Boolean, level: SafetyLevel = SafetyLevel.Careful) {
+    safetyLevel = level
     open(if (mask) Screen.Mask else Screen.Unmask)
     phrase.chooseCount(12)
     repeat(11) { phrase.typeWord("aban") }
@@ -208,4 +209,11 @@ private val SCENES: List<Pair<String, (AppController) -> Unit>> = listOf(
     "16-about" to { c -> c.close = {}; c.version = "0.1.0"; c.state.open(Screen.About) },
     "17-about-technical" to { c -> c.close = {}; c.version = "0.1.0"; c.state.open(Screen.About); c.state.technical = true },
     "18-licences" to { c -> c.close = {}; c.state.open(Screen.About); c.state.screen = Screen.Licenses },
+    "19-working" to { c -> c.close = {}; c.state.toPassword(true); c.state.step = Step.Working },
+    "20-password-basic" to { c -> c.close = {}; c.state.toPassword(true, SafetyLevel.Basic) },
+    "21-question-suggest-paranoid" to { c ->
+        c.close = {}
+        c.state.toPassword(true, SafetyLevel.Paranoid)
+        c.state.askNewPassword()
+    },
 )

@@ -136,18 +136,15 @@ internal fun question(c: Confirm, state: AppState): Question = when (c) {
         if (state.holdsSecrets) T.qLinkActionClear else T.qLinkAction,
         danger = state.holdsSecrets,
     )
-    Confirm.NewPassword -> if (state.password.generated) {
-        Question(
-            T.qNewWordsTitle,
-            T.qNewWordsText,
-            T.qNewWordsAction,
-        )
-    } else {
-        Question(
-            T.qReplaceTitle,
-            T.qReplaceText,
-            T.qReplaceAction,
-        )
+    Confirm.NewPassword -> {
+        val typed = !state.password.main.isEmpty() || !state.password.confirm.isEmpty()
+        when {
+            state.password.generated -> Question(T.qNewWordsTitle, T.qNewWordsText, T.qNewWordsAction)
+            // Paranoid on: the level advises against it, so the question says why, and it stands out.
+            state.diceWords -> Question(T.qSuggestTitle, T.qSuggestDiceText(typed), T.qSuggestAction)
+            typed -> Question(T.qReplaceTitle, T.qReplaceText, T.qReplaceAction)
+            else -> Question(T.qSuggestTitle, T.qSuggestText, T.qSuggestAction, danger = false)
+        }
     }
     Confirm.RetryPassword -> Question(
         T.qRetryTitle,
@@ -156,7 +153,7 @@ internal fun question(c: Confirm, state: AppState): Question = when (c) {
     )
     Confirm.OwnPassword -> Question(
         T.qOwnTitle,
-        T.qOwnText,
+        T.qOwnText(state.diceWords),
         T.qOwnAction,
     )
     Confirm.UsePassword -> {

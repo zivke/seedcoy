@@ -36,14 +36,16 @@ tool to do the same on any computer.
    and tap **They match** (it needs the words shown) or a word to fix it. The checksum catches most typos, but a
    wrong word that's another BIP39 word gets through about once in 16 times with 12 words (once in 256 with 24), and
    nothing after this step would notice. Unmasking has the same check of the masked words.
-2. **The password.** Seedcoy suggests 8 random BIP39 words (88 bits), shown word by word. Write them down twice,
+2. **The password.** The step starts with what your safety level advises: at Basic (and with no advice) a password of
+   your own, at Careful a suggestion, from Paranoid on your own 8 words made with coins or dice. Switching to the
+   other is a tap away, always after a question; from Paranoid on, that question says why a suggestion isn't the
+   advice. A suggestion is 8 random BIP39 words (88 bits), shown word by word. Write them down twice,
    labelled "Seedcoy v1 password" (they look like a seed phrase, and the label says which version unmasks), tap
    **I've written it down**, and type them again from the paper: the suggestion is hidden from then on (**Show
    again** brings it back and clears what you typed). **Different words** and **Type my own instead** ask first. A
    password you type yourself gets a strength meter, is refused with a space at either end or two in a row
    (invisible on paper), gets a warning if it shares words with the seed, and is always asked about before masking:
-   Seedcoy can't tell a random password from a chosen one. From the Paranoid level on, the step starts with your own
-   password (coins or dice) instead of a suggestion. When unmasking, a password that looks like list words but has
+   Seedcoy can't tell a random password from a chosen one. When unmasking, a password that looks like list words but has
    one off the list gets a hint with its position.
 3. Write the masked words down **with no label**: nothing on that paper may say Seedcoy, or that a password exists,
    or the decoy fools nobody. The version (v1) is on the password's copies and the [heir sheet](HEIR-SHEET.md).
@@ -165,7 +167,8 @@ blue (Maximum). The
 level changes only what Seedcoy advises, and how it rates a password of BIP39 words:
 
 - **The checklist** in *Before you start* gives that level's advice (*Learn more* explains each item).
-- **The password step**, from Paranoid on, recommends your own password made with coins or dice, and rates a
+- **The password step** starts with a password of your own at Basic, a suggested one at Careful, and from Paranoid
+  on recommends your own password made with coins or dice, and rates a
   password of 8 distinct BIP39 words as made that way, about 11 bits a word, since Seedcoy can't tell how the words
   were chosen. At Basic and Careful such words count as picked by hand, which is far weaker.
 - **Next steps**, after masking, lists that level's steps: checking what you wrote, unmasking once and comparing, the
