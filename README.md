@@ -87,8 +87,10 @@ offline, as fast as Argon2id allows.
 - **A BIP39 passphrase** (the "25th word") is separate; you still need it after unmasking.
 - **The phone**: malware with access to the screen or the app's memory sees what you type. Use a phone you trust:
   [Using it safely](#using-it-safely) and [Warnings: other apps on the phone](#warnings-other-apps-on-the-phone).
-  iOS doesn't let apps block screenshots: Seedcoy covers its screen while it's recorded or mirrored and in the app
-  switcher, and tells you to delete a screenshot if you take one. Leaving the app clears everything, on both.
+  iOS doesn't let apps block screenshots officially. Seedcoy draws its screen inside the layer iOS uses for password
+  fields, which screenshots and recordings leave blank (what banking apps do; Apple doesn't document it, so on an
+  iOS version where it isn't found the screen is drawn as usual). On top of that it covers its screen while it's
+  recorded or mirrored and in the app switcher, and tells you to delete a screenshot if you take one. Leaving the app clears everything, on both.
 - **What's wiped from memory.** Passwords are kept in one char array that's edited in place and zeroed after use,
   never as text. Entropy, password bytes, the derived key, the Feistel halves and Seedcoy's own Argon2id's 64 MiB
   are zeroed too. Seed words point at the app's built-in word list instead of being copied, and the letters of the

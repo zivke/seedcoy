@@ -86,6 +86,10 @@ First version.
   README says up front that iOS isn't released yet.
 - CI: the iOS job is a workflow of its own (`ios.yml`), so GitHub running short of macOS runners no longer turns
   the Android result red.
+- iOS: the screen is drawn inside a password field's canvas, which iOS leaves blank in screenshots, recordings and
+  mirroring (undocumented, as banking apps use it; if the canvas isn't found the screen is drawn as usual, and one
+  constant in `ContentView.swift` turns it off). The cover and the screenshot warning stay. Not yet tried on a
+  device.
 - Confirmations as in SeedTag: Back from the words, the password, a result or the copy being checked asks before
   clearing it; **✕** asks before closing Seedcoy; a Settings link asks if leaving would clear something; a web link
   always asks, and says the page needs the internet. They're drawn in the app's own window, not as dialogs. Behind
