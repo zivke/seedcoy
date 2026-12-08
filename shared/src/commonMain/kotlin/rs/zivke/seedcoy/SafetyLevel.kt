@@ -12,23 +12,20 @@ package rs.zivke.seedcoy
  */
 internal enum class SafetyLevel(val title: String, val summary: String) {
     Basic(
-        "Basic",
-        "Its advice guards against a found masked phrase, a forgotten password, a mistake in what you wrote and a dead " +
-            "phone. Assumes this phone and Seedcoy are trustworthy.",
+        T.levelBasic,
+        T.levelBasicText,
     ),
     Careful(
-        "Careful",
-        "Its advice also guards against snooping apps on this phone and people around you. Assumes Seedcoy is genuine.",
+        T.levelCareful,
+        T.levelCarefulText,
     ),
     Paranoid(
-        "Paranoid",
-        "Its advice also guards against a fake or tampered Seedcoy and a password the app could have rigged. Assumes " +
-            "your computer can be kept offline.",
+        T.levelParanoid,
+        T.levelParanoidText,
     ),
     Maximum(
-        "Maximum",
-        "Its advice also guards against losing a whole place (fire, flood), Seedcoy disappearing, and mistakes noticed " +
-            "only years later. Assumes you'll rehearse the recovery.",
+        T.levelMaximum,
+        T.levelMaximumText,
     );
 
     /** Whether [step] is part of this level. */

@@ -136,12 +136,12 @@ private fun BoxScope.VeilCover(veil: Veil, state: AppState) {
                     }
                     Icon(Icons.Lock, contentDescription = null, tint = c.primary, modifier = Modifier.size(36.dp))
                     Text(
-                        "Still there?",
+                        T.stillThere,
                         style = MaterialTheme.typography.headlineSmall,
                         modifier = Modifier.semantics { heading() },
                     )
                     Text(
-                        "Nothing was touched for a while, so the screen is hidden. Seedcoy clears what you entered in",
+                        T.stillThereText,
                         style = MaterialTheme.typography.bodyMedium,
                         color = c.onSurfaceVariant,
                         textAlign = TextAlign.Center,
@@ -152,25 +152,24 @@ private fun BoxScope.VeilCover(veil: Veil, state: AppState) {
                         style = MaterialTheme.typography.displaySmall.copy(fontFeatureSettings = "tnum"),
                         color = c.onSurface,
                         modifier = Modifier.clearAndSetSemantics {
-                            contentDescription = "${AppState.IDLE_GRACE_MS / 60_000} minutes"
+                            contentDescription = T.minutes((AppState.IDLE_GRACE_MS / 60_000).toInt())
                         },
                     )
-                    Button(onClick = { state.touched() }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("Keep going") }
+                    Button(onClick = { state.touched() }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(T.keepGoing) }
                     OutlinedButton(onClick = { state.wipe() }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
-                        Text("Clear now", color = c.error)
+                        Text(T.clearNow, color = c.error)
                     }
                 }
                 Veil.Paused -> {
                     Icon(Icons.EyeOff, contentDescription = null, tint = c.primary, modifier = Modifier.size(36.dp))
                     Text(
-                        "Seedcoy is in the background",
+                        T.backgroundTitle,
                         style = MaterialTheme.typography.headlineSmall,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.semantics { heading() },
                     )
                     Text(
-                        "Another window is in front of Seedcoy, so its screen is hidden. Go back to Seedcoy to " +
-                            "continue. If nothing is touched, what you entered is cleared after a few minutes.",
+                        T.backgroundText,
                         style = MaterialTheme.typography.bodyMedium,
                         color = c.onSurfaceVariant,
                         textAlign = TextAlign.Center,
@@ -198,50 +197,42 @@ internal fun Banners(state: AppState, openSettings: ((SettingsPage) -> Unit)?) {
     // Settings is another app: going there stops Seedcoy, which clears what was entered. The link says so.
     val settingsLink: @Composable (String, SettingsPage) -> Unit = { label, page ->
         if (openSettings != null) {
-            NoticeAction(if (state.holdsSecrets) "$label (clears what you entered)" else label) { openSettings(page) }
+            NoticeAction(if (state.holdsSecrets) T.clearsWhatYouEntered(label) else label) { openSettings(page) }
         }
     }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (d.overlayDetected) {
             Banner(
                 NoticeKind.Error,
-                "Another app is covering Seedcoy",
-                "Seedcoy ignores your taps while it's there. Close it, or turn off apps such as screen dimmers or chat " +
-                    "bubbles, then try again. If you don't know which app it is, don't enter your seed phrase.",
+                T.overlayTitle,
+                T.overlayText,
             )
         }
         if (d.debugging) {
             Banner(
                 NoticeKind.Error,
-                "USB or wireless debugging is on",
-                "A computer this phone was ever allowed to debug can swap Seedcoy for a look-alike, read the screen " +
-                    "as text, words included, and tap for you" +
-                    (if (d.debuggingCanMirror) "; on this Android version it can mirror the screen too" else "") +
-                    ". Don't enter a real seed phrase while it's on: in Developer options, turn off USB and Wireless " +
-                    "debugging, and tap Revoke USB debugging authorizations.",
-            ) { settingsLink("Open Developer options", SettingsPage.Developer) }
+                T.debuggingTitle,
+                T.debuggingText(d.debuggingCanMirror),
+            ) { settingsLink(T.openDeveloperOptions, SettingsPage.Developer) }
         }
         if (online != null) {
             Banner(
                 NoticeKind.Error,
-                if (!online.airplane) "Airplane mode is off" else "${online.stillOn} still on",
-                "Another app on this phone could send out what you type or see here. " +
-                    if (!online.airplane) "Turn airplane mode on before you go on." else "Turn it off before you go on.",
-            ) { NoticeAction("Hide") { d.offlineHiddenFor = online } }
+                if (!online.airplane) T.airplaneOffTitle else T.radiosStillOnTitle(online.wifi, online.bluetooth),
+                T.onlineText(online.airplane),
+            ) { NoticeAction(T.hide) { d.offlineHiddenFor = online } }
         }
         if (apps.isNotEmpty()) AccessibilityBanner(apps, d.hidesFromNonTools, { d.accessibilityHiddenFor = apps }) {
-            settingsLink("Open settings", SettingsPage.Accessibility)
+            settingsLink(T.openSettings, SettingsPage.Accessibility)
         }
         if (speaking) {
             Banner(
                 NoticeKind.Info,
-                "Accessibility is on",
-                "A screen reader or similar feature is on (TalkBack, Select to Speak, VoiceOver). It may read the " +
-                    "words, or each key of a password, aloud. If you don't need it now, turn it off before you enter a " +
-                    "seed phrase.",
+                T.accessibilityTitle,
+                T.accessibilityText,
             ) {
-                settingsLink("Open settings", SettingsPage.Accessibility)
-                NoticeAction("Hide") { d.speakingHidden = true }
+                settingsLink(T.openSettings, SettingsPage.Accessibility)
+                NoticeAction(T.hide) { d.speakingHidden = true }
             }
         }
     }
@@ -258,21 +249,14 @@ private fun AccessibilityBanner(
     hide: () -> Unit,
     settings: @Composable () -> Unit,
 ) {
-    val one = apps.size == 1
-    val names = apps.map { it.name }.distinct().joinToString(", ")
+    val names = apps.map { it.name }.distinct()
     Banner(
         NoticeKind.Error,
-        "Apps that can read your screen",
-        "$names ${if (one) "has" else "have"} accessibility access, which lets an app read the screen and see what you " +
-            "tap. " + (if (one) "It isn't part of Android, whatever its name says: it was" else "None of them is part of " +
-                "Android, whatever the names say: they were") + " installed on this phone, and malware often names " +
-            "itself after TalkBack or Google. Turn " + (if (one) "it" else "every one") + " off in Settings › " +
-            "Accessibility before you enter your seed phrase." +
-            if (hidesFromNonTools) " Seedcoy hides its screen from apps that aren't accessibility tools, but a " +
-                "malicious app can pretend to be one." else " On this Android version, Seedcoy can't hide its screen from them.",
+        T.accessAppsTitle,
+        T.accessAppsText(names, apps.size == 1, hidesFromNonTools),
     ) {
         settings()
-        NoticeAction("Hide", hide)
+        NoticeAction(T.hide, hide)
     }
 }
 

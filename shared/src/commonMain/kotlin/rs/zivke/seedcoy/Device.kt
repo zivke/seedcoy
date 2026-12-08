@@ -63,11 +63,6 @@ data class AccessApp(val name: String, val pkg: String)
 data class Radios(val airplane: Boolean = false, val wifi: Boolean = false, val bluetooth: Boolean = false) {
     /** No connection Seedcoy can see. */
     val offline: Boolean get() = airplane && !wifi && !bluetooth
-
-    /** What's on although airplane mode is on ("Wi-Fi is", "Wi-Fi and Bluetooth are"); null if nothing. */
-    val stillOn: String?
-        get() = listOfNotNull("Wi-Fi".takeIf { wifi }, "Bluetooth".takeIf { bluetooth }).takeIf { it.isNotEmpty() }
-            ?.let { it.joinToString(" and ") + if (it.size == 1) " is" else " are" }
 }
 
 /** A Settings screen the banners can open (Android only). */

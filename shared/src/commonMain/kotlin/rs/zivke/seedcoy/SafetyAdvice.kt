@@ -55,7 +55,7 @@ private fun levelColor(position: Int): Pair<Color, Color> =
 @Composable
 internal fun BeforeYouStart(state: AppState) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        SectionLabel("Before you start")
+        SectionLabel(T.beforeYouStart)
         LevelPicker(state)
         for (item in checklist(state.adviceLevel, canClose = state.closeAvailable)) AdviceItem(item)
     }
@@ -72,14 +72,14 @@ private fun LevelPicker(state: AppState) {
     val c = MaterialTheme.colorScheme
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(
-            "How careful do you want to be?",
+            T.howCareful,
             style = MaterialTheme.typography.titleSmall,
             modifier = Modifier.semantics { heading() },
         )
         Segmented(
-            listOf("Off") + SafetyLevel.entries.map { it.title },
+            listOf(T.levelOff) + SafetyLevel.entries.map { it.title },
             selected = position,
-            spoken = { if (it == 0) "No advice" else SafetyLevel.entries[it - 1].title },
+            spoken = { if (it == 0) T.noAdvice else SafetyLevel.entries[it - 1].title },
             color = { levelColor(it) },
             weight = { if (it == 0) 0.7f else 1.1f },
             small = true,
@@ -95,15 +95,9 @@ private fun LevelPicker(state: AppState) {
         ) {
             Box(Modifier.padding(top = 5.dp).size(10.dp).clip(CircleShape).background(color))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(level?.title ?: "No advice", style = MaterialTheme.typography.titleSmall, color = c.onSurface)
+                Text(level?.title ?: T.noAdvice, style = MaterialTheme.typography.titleSmall, color = c.onSurface)
                 Text(
-                    (level?.summary?.plus(" Each level includes the advice of the ones before it.")
-                        ?: "Only the warnings about what's wrong right now.") +
-                        " The level only changes the advice: Seedcoy masks and unmasks the same way at every level and " +
-                        "never blocks anything." +
-                        (if (level?.has(SafetyStep.OwnPassword) == true) " At this level it treats a password of words " +
-                            "from the list as made with coins or dice." else "") +
-                        " SAFETY-LEVELS.md in Seedcoy's repository is the printable version.",
+                    T.levelExplained(level?.summary, level?.has(SafetyStep.OwnPassword) == true),
                     style = MaterialTheme.typography.bodySmall,
                     color = c.onSurfaceVariant,
                 )
@@ -141,26 +135,17 @@ internal fun AdviceItem(item: Advice) {
                 TextButton(
                     onClick = { open = !open },
                     contentPadding = PaddingValues(horizontal = 0.dp, vertical = 4.dp),
-                ) { Text(if (open) "Less" else "Learn more") }
+                ) { Text(if (open) T.less else T.learnMore) }
             }
         }
     }
 }
 
-internal const val SPARE_PHONE_DETAILS =
-    "Every other app on a phone is a way in: one that's malware can read what you type, or send it out later. A " +
-        "factory-reset phone with nothing else installed has none of them. Copy Seedcoy over by USB or SD card and check " +
-        "it first, never connect the phone to Wi-Fi or mobile data, and factory-reset it again before you give it away."
+internal val SPARE_PHONE_DETAILS: String get() = T.adviceSparePhoneMore
 
-internal const val DICE_PASSWORD =
-    "For each of the 8 words: toss a coin 11 times (or roll a die: even counts as heads). Add up the heads' values: the " +
-        "1st toss is worth 1024, then 512, 256, 128, 64, 32, 16, 8, 4, 2 and 1. Add 1, and look up that line of the BIP39 " +
-        "English word list (print it beforehand). If a word comes up twice, toss again for it. Write the words in lower " +
-        "case with one space between them: about 88 bits, and no app had a hand in it."
+internal val DICE_PASSWORD: String get() = T.adviceDiceMore
 
-internal const val RESTART_DETAILS =
-    "Some malware doesn't survive a restart, so whatever it caught never gets out. Closing Seedcoy ends it, so even the " +
-        "copies in memory that clearing can't reach are gone."
+internal val RESTART_DETAILS: String get() = T.adviceRestartMore
 
 /** The start page's advice for [level] (null: No advice, so none). [canClose]: the platform has **✕** (Android). */
 internal fun checklist(level: SafetyLevel?, canClose: Boolean): List<Advice> {
@@ -168,48 +153,41 @@ internal fun checklist(level: SafetyLevel?, canClose: Boolean): List<Advice> {
     return buildList {
         add(
             Advice(
-                if (level.has(SafetyStep.CheckCertificate)) "Make sure your Seedcoy is genuine" else "Install Seedcoy from its official page",
+                if (level.has(SafetyStep.CheckCertificate)) T.adviceGenuineTitleHigh else T.adviceGenuineTitle,
                 when {
                     level.has(SafetyStep.ReproduceBuild) ->
-                        "Build it yourself from the release tag, or compare the app file's SHA-256 with the one from the " +
-                            "release's official build, and check its signing certificate."
+                        T.adviceGenuineBuild
                     level.has(SafetyStep.CheckCertificate) ->
-                        "Install it only from its official release page, and check its signing certificate."
-                    else -> "Install it only from its official release page, never from a link someone sent you."
+                        T.adviceGenuineCert
+                    else -> T.adviceGenuineOfficial
                 },
-                "A fake Seedcoy can look exactly like this one and send your seed phrase to someone, and nothing inside an " +
-                    "app can tell you which one you have. The README says how to check the certificate (seedcoy.py " +
-                    "apk-cert, or apksigner) and how to rebuild the app or compare it with the official build.",
+                T.adviceGenuineMore,
             ),
         )
         add(
             Advice(
-                "Go offline first",
-                "Turn on airplane mode, and check that Wi-Fi and Bluetooth go off with it: they can stay on in airplane mode.",
-                "Seedcoy itself can't go online, but other apps on this phone can. If one of them is malware, it could send " +
-                    "your seed phrase or password out the moment you type it. Offline, nothing on the phone can send " +
-                    "anything while you work.",
+                T.adviceOfflineTitle,
+                T.adviceOfflineText,
+                T.adviceOfflineMore,
             ),
         )
         when {
             level.has(SafetyStep.SparePhone) -> add(
                 Advice(
-                    "Use a spare phone",
-                    "A factory-reset phone with nothing else installed, used only for this" +
-                        if (level.has(SafetyStep.NeverOnline)) ", that never goes online again." else ".",
+                    T.adviceSparePhoneTitle,
+                    T.adviceSparePhoneText(level.has(SafetyStep.NeverOnline)),
                     SPARE_PHONE_DETAILS,
                 ),
             )
             level.has(SafetyStep.FewerApps) -> add(
-                Advice("Safest on a spare phone", "If you have one, a factory-reset spare phone is safest.", SPARE_PHONE_DETAILS),
+                Advice(T.adviceSparePhoneTitleLow, T.adviceSparePhoneLow, SPARE_PHONE_DETAILS),
             )
         }
         if (level.has(SafetyStep.OwnPassword)) {
             add(
                 Advice(
-                    "Make your password first",
-                    "Before you mask, make an 8-word password with coins or dice and write it down twice. Seedcoy asks for " +
-                        "it only after the phrase, and clears everything if left untouched for a few minutes.",
+                    T.adviceDiceTitle,
+                    T.adviceDiceText,
                     DICE_PASSWORD,
                 ),
             )
@@ -217,30 +195,25 @@ internal fun checklist(level: SafetyLevel?, canClose: Boolean): List<Advice> {
         if (level.has(SafetyStep.Private)) {
             add(
                 Advice(
-                    "Only do this in private",
-                    "When you type or show a seed phrase, make sure nobody, and no camera, can see the screen" +
-                        if (level.has(SafetyStep.FewerApps)) ", and turn off accessibility apps, screen dimmers, blue-light " +
-                            "filters and chat bubbles you don't need: they can see or cover Seedcoy's screen." else ".",
+                    T.advicePrivateTitle,
+                    T.advicePrivateText(level.has(SafetyStep.FewerApps)),
                 ),
             )
         }
         if (level.has(SafetyStep.RestartAfter)) {
             add(
                 Advice(
-                    "Restart the phone afterwards",
-                    (if (canClose) "When you're done, close Seedcoy (✕), then restart" else "When you're done, restart") +
-                        " the phone before it goes back online.",
+                    T.adviceRestartTitle,
+                    T.adviceRestartText(canClose),
                     RESTART_DETAILS,
                 ),
             )
         }
         add(
             Advice(
-                "Use at your own risk",
-                "There's no warranty, and it's up to you to make sure this phone is free of malware.",
-                "Seedcoy is free software under the GPL, provided as is. It can only guard its own window: an app with " +
-                    "control of the phone (malware with accessibility or root access, or a computer with USB debugging) can " +
-                    "still see what you type. Keep another copy of your seed phrase until you've unmasked the masked one once.",
+                T.useAtOwnRisk,
+                T.adviceRiskText,
+                T.adviceRiskMore,
             ),
         )
     }
@@ -250,9 +223,8 @@ internal fun checklist(level: SafetyLevel?, canClose: Boolean): List<Advice> {
 internal fun passwordAdvice(level: SafetyLevel?): Advice? =
     if (level?.has(SafetyStep.OwnPassword) == true) {
         Advice(
-            "Type your own 8 words",
-            "At your safety level, use the 8 words you made with coins or dice, not a suggested password: a suggestion is " +
-                "only as trustworthy as the app that made it.",
+            T.adviceOwnWordsTitle,
+            T.adviceOwnWordsText,
             DICE_PASSWORD,
         )
     } else null
@@ -263,68 +235,62 @@ internal fun nextSteps(level: SafetyLevel?, canClose: Boolean): List<Advice> {
     return buildList {
         add(
             Advice(
-                "Check what you wrote",
-                "Tap Check what I wrote and type your written copy back in: it's compared word by word.",
+                T.adviceCheckTitle,
+                T.adviceCheckText,
             ),
         )
         add(
             Advice(
-                "Keep the password apart",
-                "Write the password down twice and keep both copies away from the masked phrase" +
-                    if (level.has(SafetyStep.CopiesApart)) ", in two different places." else ".",
+                T.adviceApartTitle,
+                T.adviceApartText(level.has(SafetyStep.CopiesApart)),
             ),
         )
         if (level.has(SafetyStep.UnmaskAndCompare)) {
             add(
                 Advice(
-                    "Unmask it once",
-                    "Clear everything, then Unmask a phrase from your written copies, and compare every word with your real " +
-                        "seed phrase.",
+                    T.adviceUnmaskOnceTitle,
+                    T.adviceUnmaskOnceText,
                 ),
             )
         }
         if (level.has(SafetyStep.SeedcoyPyUnmask)) {
             add(
                 Advice(
-                    "Unmask it on a computer too",
-                    "On an offline computer, python3 -I seedcoy.py unmask must give your real seed phrase. That rules out a " +
-                        "tampered app that masked with something only it could undo.",
+                    T.adviceComputerTitle,
+                    T.adviceComputerText,
                 ),
             )
         }
         if (level.has(SafetyStep.Decoy)) {
             add(
                 Advice(
-                    "Set up the decoy",
-                    "Restore the masked phrase once in a wallet app (on another device) and send its wallet a small amount " +
-                        "you can afford to lose. If it's ever emptied, your masked phrase was found.",
+                    T.adviceDecoyTitle,
+                    T.adviceDecoyText,
                 ),
             )
         }
         if (level.has(SafetyStep.TwoMaskedCopies)) {
-            add(Advice("Two copies of the masked phrase", "Keep them in two different places, on metal if you can."))
+            add(Advice(T.adviceTwoCopiesTitle, T.adviceTwoCopiesText))
         }
         add(
             Advice(
-                "Destroy what you don't need",
-                "Destroy every copy of the real seed phrase you no longer need" +
-                    if (level.has(SafetyStep.UnmaskAndCompare)) ", but only after you've unmasked the masked one." else ".",
+                T.adviceDestroyTitle,
+                T.adviceDestroyText(level.has(SafetyStep.UnmaskAndCompare)),
             ),
         )
         if (level.has(SafetyStep.HeirSheet)) {
             add(
                 Advice(
-                    "Fill in the heir sheet",
-                    "HEIR-SHEET.md in Seedcoy's repository: what your heirs need to know to unmask the phrase, with no " +
-                        "secret on it" + if (level.has(SafetyStep.ToolOnTwoMedia)) ". Keep seedcoy.py with it, on two media." else ".",
+                    T.adviceHeirTitle,
+                    T.adviceHeirText(level.has(SafetyStep.ToolOnTwoMedia)),
                 ),
             )
         }
         if (level.has(SafetyStep.RestartAfter)) {
             add(
                 Advice(
-                    "Then restart the phone",
-                    (if (canClose) "Close Seedcoy (✕) and restart" else "Restart") + " the phone before it goes back online.",
+                    T.adviceThenRestartTitle,
+                    T.adviceThenRestartText(canClose),
                     RESTART_DETAILS,
                 ),
             )

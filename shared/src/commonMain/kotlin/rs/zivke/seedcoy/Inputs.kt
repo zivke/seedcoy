@@ -48,11 +48,11 @@ import rs.zivke.seedcoy.core.Bip39
 @Composable
 internal fun PhraseEditor(input: PhraseInput, countLocked: Boolean = false) {
     if (!countLocked) {
-        Text("How many words?", style = MaterialTheme.typography.titleSmall)
+        Text(T.howManyWords, style = MaterialTheme.typography.titleSmall)
         Segmented(
             Bip39.validWordCounts.map { "$it" },
             selected = Bip39.validWordCounts.indexOf(input.count),
-            spoken = { "${Bip39.validWordCounts[it]} words" },
+            spoken = { T.wordCount(Bip39.validWordCounts[it]) },
         ) { input.chooseCount(Bip39.validWordCounts[it]) }
     }
     // While the words are hidden, so are the letters being typed: a dot each. The suggestions below still show the
@@ -68,10 +68,10 @@ internal fun PhraseEditor(input: PhraseInput, countLocked: Boolean = false) {
         },
         spoken = { i ->
             when {
-                i == input.cursor && input.hidden -> "word ${i + 1}, typing, " + letters(input.typedLength) + ", hidden"
-                i == input.cursor -> "word ${i + 1}, typing, " + input.typedText().ifEmpty { "empty" }
-                i < input.words.size -> if (input.hidden) "word ${i + 1}, hidden" else "word ${i + 1}, ${input.words[i]}"
-                else -> "word ${i + 1}, empty"
+                i == input.cursor && input.hidden -> T.wordTypingHidden(i + 1, input.typedLength)
+                i == input.cursor -> T.wordTyping(i + 1, input.typedText())
+                i < input.words.size -> T.wordSpoken(i + 1, if (input.hidden) null else input.words[i])
+                else -> T.wordEmpty(i + 1)
             }
         },
         highlighted = input.cursor,
@@ -79,14 +79,14 @@ internal fun PhraseEditor(input: PhraseInput, countLocked: Boolean = false) {
     )
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
-            "${input.words.size} of ${input.count}",
+            T.wordsOf(input.words.size, input.count),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f),
         )
         ShowWordsButton(input.hidden) { input.hidden = !input.hidden }
     }
-    input.error()?.let { Notice("$it Tap a word to retype it.", NoticeKind.Error) }
+    input.error()?.let { Notice(T.phraseErrorRetype(it), NoticeKind.Error) }
 }
 
 /** The letter keypad with its suggestions, for [PhraseEditor]. */
@@ -99,16 +99,13 @@ internal fun PhraseKeyboard(input: PhraseInput) {
 /** What a hidden word shows: always the same length, so the dots don't tell how long the word is. */
 internal const val HIDDEN_WORD = "•••••"
 
-/** "3 letters", for a screen reader: a hidden word being typed is read by its length only. */
-internal fun letters(n: Int): String = if (n == 1) "1 letter" else "$n letters"
-
 /** A finished list of words (the result) as [WordGrid] shows it: dots for all of them while [hidden]. */
 @Composable
 internal fun WordGrid(count: Int, word: (Int) -> String, hidden: Boolean) {
     WordGrid(
         count = count,
         word = { if (hidden) HIDDEN_WORD else word(it) },
-        spoken = { if (hidden) "word ${it + 1}, hidden" else "word ${it + 1}, ${word(it)}" },
+        spoken = { T.wordSpoken(it + 1, if (hidden) null else word(it)) },
     )
 }
 
@@ -127,7 +124,7 @@ internal fun WordGrid(
     highlighted: Int = -1,
     onTap: ((Int) -> Unit)? = null,
     /** What a tap does, for a screen reader ("Double-tap to …"). */
-    tapLabel: String = "type this word",
+    tapLabel: String = T.tapTypeWord,
 ) {
     val c = MaterialTheme.colorScheme
     val measurer = rememberTextMeasurer()
@@ -211,8 +208,8 @@ internal fun SecretField(
                 .clip(RoundedCornerShape(8.dp))
                 .background(c.surfaceContainer)
                 .border(if (active) 1.5.dp else 1.dp, if (active) c.primary else c.outlineVariant, RoundedCornerShape(8.dp))
-                .semantics { if (active) stateDescription = "typing here" }
-                .clickable(onClickLabel = "type here") { password.select(field) }
+                .semantics { if (active) stateDescription = T.typingHere }
+                .clickable(onClickLabel = T.typeHere) { password.select(field) }
                 .padding(start = 14.dp, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -222,9 +219,9 @@ internal fun SecretField(
                 fontFamily = FontFamily.Monospace,
                 fontSize = 16.sp,
                 modifier = Modifier.weight(1f).padding(vertical = 12.dp)
-                    .then(if (reveal) Modifier else Modifier.clearAndSetSemantics { contentDescription = "${chars.length} characters, hidden" }),
+                    .then(if (reveal) Modifier else Modifier.clearAndSetSemantics { contentDescription = T.charactersHidden(chars.length) }),
             )
-            TextButton(onClick = { reveal = !reveal }) { Text(if (reveal) "Hide" else "Show") }
+            TextButton(onClick = { reveal = !reveal }) { Text(if (reveal) T.hide else T.show) }
         }
     }
 }
@@ -250,6 +247,6 @@ internal fun ShowWordsButton(hidden: Boolean, onClick: () -> Unit) {
     TextButton(onClick = onClick) {
         Icon(if (hidden) Icons.Eye else Icons.EyeOff, contentDescription = null, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(8.dp))
-        Text(if (hidden) "Show words" else "Hide words")
+        Text(if (hidden) T.showWords else T.hideWords)
     }
 }

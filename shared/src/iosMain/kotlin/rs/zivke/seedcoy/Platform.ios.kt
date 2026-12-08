@@ -47,3 +47,6 @@ internal actual fun KeepScreenOn(on: Boolean) {
 }
 
 internal actual val canBlur: Boolean = true
+
+internal actual fun systemLanguage(): String =
+    (platform.Foundation.NSLocale.preferredLanguages.firstOrNull() as? String)?.substringBefore('-').orEmpty()

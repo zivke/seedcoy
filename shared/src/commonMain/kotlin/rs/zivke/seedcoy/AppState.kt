@@ -375,30 +375,28 @@ internal class AppState {
         val bits = password.bits(diceWords)
         val listed = password.main.use { chars, length -> Passphrase.bip39WordCount(chars, length) } > 0
         return when {
-            password.generated -> Strength(3, "Strong", "about $bits bits, made at random")
-            bits >= STRONG_BITS && diceWords && listed -> Strength(3, "Strong", "about $bits bits, if you made the words with coins or dice")
-            bits >= STRONG_BITS -> Strength(3, "Strong", "about $bits bits at most")
-            bits >= MIN_BITS -> Strength(2, "Fair", "about $bits bits at most; 8 words made with coins or dice give 88")
+            password.generated -> Strength(3, T.strong, T.bitsRandom(bits))
+            bits >= STRONG_BITS && diceWords && listed -> Strength(3, T.strong, T.bitsDice(bits))
+            bits >= STRONG_BITS -> Strength(3, T.strong, T.bitsAtMost(bits))
+            bits >= MIN_BITS -> Strength(2, T.fair, T.bitsFair(bits))
             else -> Strength(
-                1, "Weak",
-                "about $bits bits at most. Someone who finds the masked phrase can try passwords like this by the billion.",
+                1, T.weak,
+                T.bitsWeak(bits),
             )
         }
     }
 
     /** Why masking with this password is refused, or null. Positions only, never the password's words. */
     fun passwordProblem(): String? = when {
-        password.main.isEmpty() -> "Type a password first."
+        password.main.isEmpty() -> T.problemNoPassword
         !masking -> null
-        password.generated && !password.written -> "Write the password down first, then tap I've written it down."
+        password.generated && !password.written -> T.problemNotWritten
         password.straySpaces() ->
-            "The password starts or ends with a space, or has two spaces in a row. Remove them: on paper they can't be " +
-                "seen, and the password must be typed exactly."
-        password.confirm.isEmpty() -> "Type the password again, from what you wrote."
+            T.problemStraySpaces
+        password.confirm.isEmpty() -> T.problemNoRepeat
         !password.matches() ->
-            if (password.generated) "What you typed differs from the suggested password. Check your written copy, or " +
-                "tap Show it again."
-            else "The two passwords differ."
+            if (password.generated) T.problemDiffersSuggested
+            else T.problemDiffer
         else -> null
     }
 
@@ -449,12 +447,11 @@ internal class AppState {
                 step = Step.Password
             } catch (e: IllegalStateException) {
                 // Engine's round-trip check: never expected, and nothing is shown if it happens.
-                error = "Self-check failed: the result didn't turn back into the phrase. Nothing is shown; " +
-                    "don't use Seedcoy on this device."
+                error = T.errorRoundTrip
                 step = Step.Password
             } catch (e: Throwable) {
                 // Most likely out of memory: Argon2id needs 64 MiB at once.
-                error = "Couldn't finish (${e::class.simpleName}). Close other apps to free memory and try again."
+                error = T.errorCouldntFinish(e::class.simpleName.orEmpty())
                 step = Step.Password
             } finally {
                 pw.fill('\u0000')
@@ -493,7 +490,7 @@ internal class AppState {
 }
 
 internal class SelfTestFailed : Exception(
-    "This device computed a wrong answer for Seedcoy's known test. Nothing was masked: don't use Seedcoy on it.",
+    T.errorSelfTest,
 )
 
 /** The slow part, off the main thread. */
@@ -507,22 +504,22 @@ internal object Engine {
     ): List<String> {
         var base = 0f
         if (selfTest) {
-            progress(0f, "Checking this device against a known answer…")
-            if (!Seedcoy.selfTest { progress(it / 2, "Checking this device against a known answer…") }) {
+            progress(0f, T.progressSelfTest)
+            if (!Seedcoy.selfTest { progress(it / 2, T.progressSelfTest) }) {
                 throw SelfTestFailed()
             }
             base = 0.5f
         }
         val p = passwordUtf8(password, password.size)
         val key = try {
-            Seedcoy.deriveKey(p) { progress(base + it * (1 - base), "Deriving the key from the password…") }
+            Seedcoy.deriveKey(p) { progress(base + it * (1 - base), T.progressKey) }
         } finally {
             wipe(p)
         }
         try {
             val out = if (masking) Seedcoy.mask(words, key) else Seedcoy.unmask(words, key)
             // Never expected to fail: a masked phrase that doesn't unmask must not be shown.
-            if (masking) check(Seedcoy.unmask(out, key) == words) { "round trip failed" }
+            if (masking) check(Seedcoy.unmask(out, key) == words) // caught: errorRoundTrip
             return out
         } finally {
             wipe(key)
@@ -627,7 +624,7 @@ internal class PhraseInput {
             wipe(Bip39.wordsToEntropy(words))
             null
         } catch (e: SeedcoyException) {
-            e.message
+            T.phraseError(e)
         }
     }
 

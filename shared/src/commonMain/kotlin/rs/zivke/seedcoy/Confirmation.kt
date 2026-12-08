@@ -104,7 +104,7 @@ private fun Buttons(stay: () -> Unit, action: String, danger: Boolean, onAction:
         Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
     ) {
-        TextButton(onClick = stay) { Text("Stay") }
+        TextButton(onClick = stay) { Text(T.stay) }
         TextButton(onClick = onAction) {
             Text(action, color = if (danger) MaterialTheme.colorScheme.error else Color.Unspecified)
         }
@@ -119,70 +119,60 @@ internal fun question(c: Confirm, state: AppState): Question = when (c) {
     is Confirm.Back -> backQuestion(c.step, state)
     Confirm.Close -> {
         val shown = state.result.isNotEmpty() && state.screen != Screen.Home
-        val what = if (state.masking) "masked" else "unmasked"
         Question(
-            "Close Seedcoy?",
-            "Everything you typed or saw is cleared, and Seedcoy ends." +
-                (if (shown) " The $what phrase goes too: if you need it, write it down first." else "") +
-                "\n\nThen restart the phone before it goes back online: some malware doesn't survive a restart.",
-            "Close Seedcoy",
+            T.qCloseTitle,
+            T.qCloseText(shown, state.masking),
+            T.closeSeedcoy,
             danger = shown,
         )
     }
     is Confirm.Settings -> Question(
-        "Leave Seedcoy?",
-        "Opening Settings leaves Seedcoy, which clears everything you entered" +
-            (if (state.result.isNotEmpty()) " and the result on screen" else "") + ". None of it is kept anywhere.",
-        "Clear and open Settings",
+        T.qLeaveTitle,
+        T.qSettingsText(state.result.isNotEmpty()),
+        T.qSettingsAction,
     )
     is Confirm.Link -> Question(
-        "Leave Seedcoy?",
-        "The page opens in your browser. Opening it leaves Seedcoy" +
-            (if (state.holdsSecrets) ", which clears everything you entered" else "") +
-            ". The page needs the internet: on a phone you keep offline, open ${c.url.removePrefix("https://")} on " +
-            "another device instead.",
-        if (state.holdsSecrets) "Clear and open the page" else "Open the page",
+        T.qLeaveTitle,
+        T.qLinkText(state.holdsSecrets, c.url.removePrefix("https://")),
+        if (state.holdsSecrets) T.qLinkActionClear else T.qLinkAction,
         danger = state.holdsSecrets,
     )
     Confirm.NewPassword -> if (state.password.generated) {
         Question(
-            "Different words?",
-            "The password on screen is replaced by new random words. If you've written it down, cross that copy out.",
-            "New words",
+            T.qNewWordsTitle,
+            T.qNewWordsText,
+            T.qNewWordsAction,
         )
     } else {
         Question(
-            "Replace your password?",
-            "What you typed is cleared, and Seedcoy suggests 8 random words instead.",
-            "Replace it",
+            T.qReplaceTitle,
+            T.qReplaceText,
+            T.qReplaceAction,
         )
     }
     Confirm.RetryPassword -> Question(
-        "Clear the unmasked phrase?",
-        "Trying another password clears this result; it isn't kept anywhere. The masked words stay.",
-        "Clear and retry",
+        T.qRetryTitle,
+        T.qRetryText,
+        T.qRetryAction,
     )
     Confirm.OwnPassword -> Question(
-        "Type your own password?",
-        "The suggested password is cleared: cross out any copy you wrote. Passwords people make up are easy to " +
-            "guess. If you make your own, pick 8 words with coins or dice (the Paranoid level explains how).",
-        "Type my own",
+        T.qOwnTitle,
+        T.qOwnText,
+        T.qOwnAction,
     )
     Confirm.UsePassword -> {
         val s = state.passwordStrength()
         if (s == null || s.bars == 1) {
             Question(
-                "Weak password",
-                "This password has ${s?.detail ?: "no strength at all."} The masked phrase is only as safe as the " +
-                    "password. A suggested one has 88 bits. Mask with it anyway?",
-                "Use it anyway",
+                T.qWeakTitle,
+                T.qWeakText(s?.detail),
+                T.qWeakAction,
             )
         } else {
             Question(
-                "Use your own password?",
-                "Seedcoy can't tell how you made it: only a random one (coins, dice) is as strong as the meter says. " +
-                    "Write it down twice, away from the masked phrase, before you go on.",
-                "Mask with it",
+                T.qUseOwnTitle,
+                T.qUseOwnText,
+                T.qUseOwnAction,
                 danger = false,
             )
         }
@@ -194,48 +184,32 @@ private fun backQuestion(step: Step, state: AppState): Question {
     return when (step) {
         Step.Phrase -> {
             val n = state.phrase.words.size
-            val what = when (n) {
-                0 -> "the letters you typed"
-                1 -> "the word you typed"
-                else -> "the $n words you typed"
-            }
             Question(
-                if (n == 1) "Clear the word?" else "Clear the words?",
-                "Going back to the start clears $what. " +
-                    (if (n == 1) "It isn't" else "They aren't") + " kept anywhere: to " +
-                    (if (masking) "mask your seed phrase" else "unmask the phrase") + ", you'll have to type " +
-                    (if (n == 1) "it" else "them") + " again.",
-                "Clear and leave",
+                if (n == 1) T.qClearWordTitle else T.qClearWordsTitle,
+                T.qClearWordsText(n, masking),
+                T.qClearAndLeave,
             )
         }
         Step.Password -> Question(
-            "Clear the password?",
-            "Going back to the words clears the password. It isn't kept anywhere: you'll have to type it again." +
-                if (masking && state.password.generated) {
-                    " If you've written the suggested password down, cross that copy out: the next one will be different."
-                } else {
-                    ""
-                },
-            "Clear and go back",
+            T.qClearPasswordTitle,
+            T.qClearPasswordText(masking && state.password.generated),
+            T.qClearAndGoBack,
         )
         Step.Result -> Question(
-            if (masking) "Clear the masked phrase?" else "Clear the unmasked phrase?",
+            if (masking) T.qClearMaskedTitle else T.qClearUnmaskedTitle,
             if (masking) {
-                "Going back to the start clears the masked phrase, your seed phrase and the password. Write the " +
-                    "masked words down and check them with Check what I wrote first."
+                T.qClearMaskedText
             } else {
-                "Going back to the start clears the unmasked phrase and the password. To see it again, you'll have " +
-                    "to unmask once more."
+                T.qClearUnmaskedText
             },
-            "Clear and leave",
+            T.qClearAndLeave,
         )
         Step.Check -> Question(
-            "Clear your copy?",
-            "Going back to the result clears the words of your copy typed so far. The ${if (masking) "masked" else "unmasked"} " +
-                "phrase stays.",
-            "Clear and go back",
+            T.qClearCopyTitle,
+            T.qClearCopyText(masking),
+            T.qClearAndGoBack,
         )
         // Never asked: Back there needs no question.
-        Step.Review, Step.Working -> Question("Go back?", "", "Go back", danger = false)
+        Step.Review, Step.Working -> Question(T.qGoBackTitle, "", T.qGoBackAction, danger = false)
     }
 }

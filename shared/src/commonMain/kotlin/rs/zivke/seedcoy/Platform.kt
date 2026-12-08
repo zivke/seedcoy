@@ -35,3 +35,6 @@ internal expect fun KeepScreenOn(on: Boolean)
  * covered instead ([Confirmation]), as in SeedTag.
  */
 internal expect val canBlur: Boolean
+
+/** The phone's language as a two- or three-letter code ("en", "de"), for picking a translation ([T]). */
+internal expect fun systemLanguage(): String

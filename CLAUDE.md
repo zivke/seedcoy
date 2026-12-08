@@ -21,7 +21,8 @@ Sister project of SeedTag (same owner), whose tooling, keyboards and APK checks 
   random and KeepScreenOn; actuals in `androidMain` and `iosMain`. From SeedTag: `Device.kt` (what the platform
   reports: overlays, accessibility apps, debugging, radios, paused), `Guards.kt` (idle timeout, the veil, the
   banners), `SafetyLevel.kt` and `SafetyAdvice.kt` (the advice levels), `Confirmation.kt` (SeedTag's confirmation
-  dialogs, drawn in the window: `AppState.confirm`). Tests in `androidHostTest`
+  dialogs, drawn in the window: `AppState.confirm`). `Texts.kt`: every text the app shows (`T.…`), for
+  translations; texts with numbers or choices are functions there. A new text goes there too (`TextsTest` checks). Tests in `androidHostTest`
   (`make test-shared`, on the JVM); `jvmTest`'s `ScreensTest` draws every screen at four sizes on a test-only
   desktop target (`make screenshots` keeps the pictures: look at them after a UI change).
 - `androidApp/`: `MainActivity` (FLAG_SECURE, overlays hidden, obscured touches dropped and reported,

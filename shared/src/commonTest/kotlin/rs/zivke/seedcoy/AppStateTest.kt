@@ -240,9 +240,8 @@ class GuardsTest {
     fun radiosSayWhatsStillOn() {
         assertTrue(Radios(airplane = true).offline)
         assertFalse(Radios(airplane = true, wifi = true).offline)
-        assertEquals("Wi-Fi and Bluetooth are", Radios(airplane = true, wifi = true, bluetooth = true).stillOn)
-        assertEquals("Bluetooth is", Radios(airplane = true, bluetooth = true).stillOn)
-        assertEquals(null, Radios(airplane = true).stillOn)
+        assertEquals("Wi-Fi and Bluetooth are still on", T.radiosStillOnTitle(wifi = true, bluetooth = true))
+        assertEquals("Airplane mode is on, but Bluetooth is on", T.airplaneOnBut(wifi = false, bluetooth = true))
     }
 }
 
@@ -480,8 +479,8 @@ class ConfirmTest {
         s.open(Screen.Unmask)
         "zoo wrong abandn ability".forEach { s.password.type(it) }
         assertEquals(listOf(3), s.password.offListWords())
-        assertEquals("Word 3", positions("Word", listOf(3)))
-        assertEquals("Words 1, 3 and 4", positions("Word", listOf(1, 3, 4)))
+        assertEquals("Word 3", T.positions(listOf(3)))
+        assertEquals("Words 1, 3 and 4", T.positions(listOf(1, 3, 4)))
     }
 
     @Test

@@ -235,7 +235,9 @@ implementation.
 ```
 core/          the format in plain common Kotlin (SHA-256, HMAC, BLAKE2b, Argon2id, BIP39, Feistel):
                the same code on Android and iOS, no dependencies, tests in commonTest
-shared/        the app's UI in Compose Multiplatform, for both platforms; Platform.*.kt per platform
+shared/        the app's UI in Compose Multiplatform, for both platforms; Platform.*.kt per platform;
+               Texts.kt, every text it shows (English; translations are welcome, see below)
+fastlane/      the store listing F-Droid reads
 androidApp/    the Android entry point (one hardened activity)
 iosApp/        the iOS app: SwiftUI around the shared UI; the Xcode project is generated (XcodeGen)
 tools/         seedcoy.py and its tests; check-apk.sh, check-deps.py, check-workflows.py; the release
@@ -293,6 +295,14 @@ in the browser, which Seedcoy does only for Source code and Donate after asking,
 Kotlin 2.4, AGP 9.5, Compose Multiplatform 1.13 (needs compileSdk 37.1). The core has no dependencies at all; the
 apps add only Compose, kotlinx-coroutines and androidx.activity. Every download is checked against a pinned
 checksum: [Build integrity](#build-integrity).
+
+### Translations
+
+Every text the app shows is in `shared/.../Texts.kt`, one class, so nothing else needs to change for a translation:
+a subclass of `Texts` that overrides what it translates (anything it leaves out stays English), added to
+`TRANSLATIONS` under its language code; the app picks it by the phone's language. Texts with numbers or choices
+in them are functions, so a translation writes whole sentences with its own plurals and word order. `TextsTest`
+fails if a sentence is written anywhere else. The BIP39 words stay English: the format only knows that list.
 
 ### Vectors
 

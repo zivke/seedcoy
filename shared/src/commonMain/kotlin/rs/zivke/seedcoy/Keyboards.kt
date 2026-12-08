@@ -75,7 +75,7 @@ internal fun Keypad(onLetter: (Char) -> Unit, onBackspace: () -> Boolean) = Keyb
                 r.forEach { c -> Key(c.toString(), Modifier.weight(1f)) { onLetter(c) } }
                 if (i == 1) Spacer(Modifier.weight(0.5f))
                 if (i == 2) {
-                    Key("⌫", Modifier.weight(1.5f), kind = KeyKind.Function, spoken = "Delete", onHold = onBackspace) {
+                    Key("⌫", Modifier.weight(1.5f), kind = KeyKind.Function, spoken = T.keyDelete, onHold = onBackspace) {
                         onBackspace()
                     }
                 }
@@ -213,11 +213,11 @@ internal fun TextKeyboard(onChar: (Char) -> Unit, onBackspace: () -> Boolean) = 
             if (shift == Shift.Locked) "⇪" else "⇧",
             modifier,
             kind = if (shift != Shift.Off) KeyKind.Active else KeyKind.Function,
-            spoken = "Shift",
+            spoken = T.keyShift,
             state = when (shift) {
-                Shift.Off -> "off"
-                Shift.Once -> "on, for the next letter"
-                Shift.Locked -> "caps lock"
+                Shift.Off -> T.keyShiftOff
+                Shift.Once -> T.keyShiftOnce
+                Shift.Locked -> T.keyCapsLock
             },
         ) {
             shift = when (shift) {
@@ -231,10 +231,10 @@ internal fun TextKeyboard(onChar: (Char) -> Unit, onBackspace: () -> Boolean) = 
     @Composable
     fun LayerKey(label: String, target: KeyLayer, modifier: Modifier) {
         val spoken = when (target) {
-            KeyLayer.Letters -> "Letters"
-            KeyLayer.Symbols -> "Digits and symbols"
-            KeyLayer.More -> "More symbols"
-            KeyLayer.Accents -> "Accented letters"
+            KeyLayer.Letters -> T.keyLetters
+            KeyLayer.Symbols -> T.keyDigits
+            KeyLayer.More -> T.keyMoreSymbols
+            KeyLayer.Accents -> T.keyAccents
         }
         Key(label, modifier, kind = KeyKind.Function, spoken = spoken) { layer = target }
     }
@@ -266,8 +266,8 @@ internal fun TextKeyboard(onChar: (Char) -> Unit, onBackspace: () -> Boolean) = 
             else LayerKey("ABC", KeyLayer.Letters, Modifier.weight(1.5f))
             if (layer == KeyLayer.Accents) LayerKey("?123", KeyLayer.Symbols, Modifier.weight(1.5f))
             else LayerKey("àé", KeyLayer.Accents, Modifier.weight(1.5f))
-            Key("space", Modifier.weight(5f), kind = KeyKind.Function, spoken = "Space") { onChar(' ') }
-            Key("⌫", Modifier.weight(1.5f), kind = KeyKind.Function, spoken = "Delete", onHold = onBackspace) {
+            Key(T.keySpaceLabel, Modifier.weight(5f), kind = KeyKind.Function, spoken = T.keySpace) { onChar(' ') }
+            Key("⌫", Modifier.weight(1.5f), kind = KeyKind.Function, spoken = T.keyDelete, onHold = onBackspace) {
                 onBackspace()
             }
         }

@@ -99,6 +99,9 @@ First version.
   a 2x font's and a tablet's size; it fails if one throws or draws nothing. `make screenshots` keeps the 144
   pictures, light and dark, in `build/screenshots`. A test-only desktop target in `shared` (nothing of it ships),
   with Compose Hot Reload turned off so its development server stays out of the build.
+- Every text the app shows is in one catalogue, `Texts.kt`, ready for translations: a translation overrides what it
+  translates, and the app picks it by the phone's language. Texts with numbers or choices are whole sentences, so
+  plurals and word order are the translation's own. A test keeps new sentences from being written anywhere else.
 - Confirmations as in SeedTag: Back from the words, the password, a result or the copy being checked asks before
   clearing it; **✕** asks before closing Seedcoy; a Settings link asks if leaving would clear something; a web link
   always asks, and says the page needs the internet. They're drawn in the app's own window, not as dialogs. Behind

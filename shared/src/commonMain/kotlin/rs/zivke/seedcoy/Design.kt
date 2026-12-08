@@ -417,7 +417,7 @@ internal fun SectionLabel(text: String, modifier: Modifier = Modifier) {
 internal fun StepHeader(step: Int, steps: Int, title: String) {
     val c = MaterialTheme.colorScheme
     Column(
-        Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = "Step $step of $steps: $title"; heading() },
+        Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = T.stepSpoken(step, steps, title); heading() },
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -429,7 +429,7 @@ internal fun StepHeader(step: Int, steps: Int, title: String) {
             }
         }
         Text(
-            "STEP $step OF $steps",
+            T.stepLabel(step, steps),
             style = MaterialTheme.typography.labelMedium,
             color = c.onSurfaceVariant,
         )
@@ -458,7 +458,7 @@ internal fun BoxScope.ScrollHints(state: ScrollState, background: Color) {
         SmallFloatingActionButton(
             onClick = { scope.launch { state.animateScrollTo((state.value + state.viewportSize * 3 / 4).coerceAtMost(state.maxValue)) } },
             modifier = Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = 6.dp)
-                .semantics { contentDescription = "Scroll down" },
+                .semantics { contentDescription = T.scrollDown },
             containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
             contentColor = MaterialTheme.colorScheme.onSurface,
         ) { Icon(Icons.Down, contentDescription = null, modifier = Modifier.size(18.dp)) }
@@ -618,8 +618,7 @@ internal fun MaskDiagram() {
     Column(
         Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).background(c.surfaceContainer).padding(14.dp)
             .clearAndSetSemantics {
-                contentDescription = "Your seed phrase and a password give the masked phrase: another valid seed " +
-                    "phrase, the one you store. The same password turns it back into your seed phrase."
+                contentDescription = T.diagramSpoken
             },
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -629,13 +628,13 @@ internal fun MaskDiagram() {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                PhraseTile("Your seed phrase", null, c.secondary, Modifier.weight(1.25f).fillMaxHeight())
+                PhraseTile(T.diagramSeed, null, c.secondary, Modifier.weight(1.25f).fillMaxHeight())
                 Text("+", style = MaterialTheme.typography.titleLarge, color = c.onSurfaceVariant)
                 PasswordTile(Modifier.weight(1f).fillMaxHeight())
             }
         } else {
             // A large font: side by side, "Password" would break in the middle.
-            PhraseTile("Your seed phrase", null, c.secondary, Modifier.fillMaxWidth())
+            PhraseTile(T.diagramSeed, null, c.secondary, Modifier.fillMaxWidth())
             Text(
                 "+", style = MaterialTheme.typography.titleLarge, color = c.onSurfaceVariant,
                 modifier = Modifier.align(Alignment.CenterHorizontally),
@@ -647,10 +646,10 @@ internal fun MaskDiagram() {
             horizontalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            DiagramStep(Icons.Down, "Mask", c.primary)
-            DiagramStep(Icons.Down, "Unmask", c.secondary, up = true)
+            DiagramStep(Icons.Down, T.mask, c.primary)
+            DiagramStep(Icons.Down, T.unmask, c.secondary, up = true)
         }
-        PhraseTile("Masked phrase", "Another valid seed phrase: the one you store", c.primary, Modifier.fillMaxWidth())
+        PhraseTile(T.diagramMasked, T.diagramMaskedText, c.primary, Modifier.fillMaxWidth())
     }
 }
 
@@ -705,6 +704,6 @@ private fun PasswordTile(modifier: Modifier) {
             Text("••••••", color = tone, style = MaterialTheme.typography.titleSmall, maxLines = 1)
         }
         Spacer(Modifier.weight(1f))
-        Text("Password", style = MaterialTheme.typography.labelLarge, color = c.onSurface)
+        Text(T.password, style = MaterialTheme.typography.labelLarge, color = c.onSurface)
     }
 }

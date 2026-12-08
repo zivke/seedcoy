@@ -28,3 +28,5 @@ internal actual fun KeepScreenOn(on: Boolean) {
 }
 
 internal actual val canBlur: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+
+internal actual fun systemLanguage(): String = java.util.Locale.getDefault().language
