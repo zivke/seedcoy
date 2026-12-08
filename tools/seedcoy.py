@@ -524,12 +524,46 @@ def write_vectors(root: str) -> None:
                                   ("p3-m96-len16", 1, 96, 3, 16), ("p1-m1024-t1", 1, 1024, 1, 32)):
         pw, salt = _take(g, 1 + next(g) % 40), _take(g, 16)
         rows_a.append((name, pw, salt, b"", b"", t, m, p, length, _argon2_general(pw, salt, t, m, p, length)))
+    # Random parameters and inputs, compared with the reference library: lanes, passes, memory that isn't a multiple
+    # of 4 lanes, tag lengths around H''s 64-byte step, empty and long passwords, secrets and associated data.
+    g = _stream("argon2-random")
+    for i in range(48):
+        p = 1 + next(g) % 4
+        t = 1 + next(g) % 4
+        m = 8 * p + next(g) % 120
+        length = (4, 16, 31, 32, 33, 63, 64, 65, 100, 127, 128, 129)[next(g) % 12]
+        pw, salt = _take(g, next(g) % 90), _take(g, 8 + next(g) % 40)
+        secret = _take(g, 1 + next(g) % 40) if next(g) % 3 == 0 else b""
+        ad = _take(g, 1 + next(g) % 40) if next(g) % 3 == 0 else b""
+        rows_a.append((f"random-{i:02}", pw, salt, secret, ad, t, m, p, length,
+                       _argon2_general(pw, salt, t, m, p, length, secret, ad)))
     pw = password_bytes("angry crater lizard sample orbit velvet donkey frame")
     k = _argon2_general(pw, SALT, ARGON_T, ARGON_M_KIB, ARGON_P, KEY_LEN)
     assert k == argon2id_builtin(pw, SALT, ARGON_T, ARGON_M_KIB, KEY_LEN), "built-in Argon2id disagrees"
     rows_a.append(("v1", pw, SALT, b"", b"", ARGON_T, ARGON_M_KIB, ARGON_P, KEY_LEN, k))
     for r in rows_a[1:4]:
         assert r[7] != 1 or r[9] == argon2id_builtin(r[1], r[2], r[5], r[6], r[8]), "built-in Argon2id disagrees"
+
+    # The core's own SHA-256, HMAC-SHA256 and BLAKE2b, against Python's: random lengths, and those around the block
+    # sizes (SHA-256's padding spills over at 56 bytes; HMAC hashes a key longer than 64; BLAKE2b's block is 128).
+    rows_h = []
+    g = _stream("hash")
+    edges = (0, 1, 55, 56, 63, 64, 65, 119, 120, 127, 128, 129, 255, 256, 257)
+    for algo in ("sha256", "hmac-sha256", "blake2b"):
+        for j in range(len(edges) + 15):
+            n = edges[j] if j < len(edges) else next(g) + next(g) % 64
+            data = _take(g, n)
+            key = b""
+            if algo == "hmac-sha256":
+                key = _take(g, (0, 1, 32, 63, 64, 65, 131)[j % 7] if j < 14 else next(g) % 140)
+            length = 1 + next(g) % 64 if algo == "blake2b" and j % 3 else (64 if algo == "blake2b" else 32)
+            if algo == "sha256":
+                out = hashlib.sha256(data).digest()
+            elif algo == "hmac-sha256":
+                out = hmac.new(key, data, hashlib.sha256).digest()
+            else:
+                out = hashlib.blake2b(data, digest_size=length).digest()
+            rows_h.append((f"{algo}-{j:02}", algo, key, data, length, out))
 
     # Feistel alone, every length, with edge entropies.
     g = _stream("feistel")
@@ -561,6 +595,7 @@ def write_vectors(root: str) -> None:
     os.makedirs(vec, exist_ok=True)
     tsv("argon2-vectors.tsv", ("name", "password", "salt", "secret", "ad", "t", "m_kib", "p", "length", "tag"), rows_a)
     tsv("feistel-vectors.tsv", ("name", "key", "entropy", "masked"), rows_f)
+    tsv("hash-vectors.tsv", ("name", "algorithm", "key", "data", "length", "digest"), rows_h)
     tsv("seedcoy-v1-vectors.tsv", ("name", "password", "password_nfkd_utf8", "words", "key", "masked_words"), rows_v)
     with open(os.path.join(root, KOTLIN_VECTORS), "w", encoding="ascii", newline="\n") as f:
         f.write(kotlin_vectors(root))
@@ -603,6 +638,8 @@ def kotlin_vectors(root: str) -> str:
         "internal class V1Vector(val name: String, val password: String, val passwordNfkdUtf8: String,",
         "    val words: String, val key: String, val maskedWords: String)",
         "internal class Bip39Vector(val entropy: String, val words: String)",
+        "internal class HashVector(val name: String, val algorithm: String, val key: String, val data: String,",
+        "    val length: Int, val digest: String)",
         "",
         "internal object Vectors {",
         "    val argon2 = listOf(",
@@ -616,6 +653,9 @@ def kotlin_vectors(root: str) -> str:
     lines += ["    )", "    val v1 = listOf("]
     for r in read_tsv(root, "seedcoy-v1-vectors.tsv"):
         lines.append(f"        V1Vector(\n            " + ",\n            ".join(_kt(x) for x in r) + ",\n        ),")
+    lines += ["    )", "    val hashes = listOf("]
+    for r in read_tsv(root, "hash-vectors.tsv"):
+        lines.append(f"        HashVector({', '.join(_kt(x) for x in r[:4])}, {int(r[4])}, {_kt(r[5])}),")
     lines += ["    )", "    val bip39 = listOf("]
     for e, w in read_tsv(root, "bip39-vectors.tsv"):
         lines.append(f"        Bip39Vector({_kt(e)}, {_kt(w)}),")

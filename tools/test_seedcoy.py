@@ -74,6 +74,23 @@ class Argon2(unittest.TestCase):
                 got = sm.argon2id_builtin(bytes.fromhex(r[1]), bytes.fromhex(r[2]), int(r[5]), int(r[6]), int(r[8]))
                 self.assertEqual(got.hex(), r[9])
 
+    def test_random_rows_with_argon2_cffi(self):
+        """A second reference (libargon2, the C reference code) for the rows it can compute: no secret, no ad."""
+        try:
+            from argon2.low_level import Type, hash_secret_raw
+        except ImportError:
+            self.skipTest("argon2-cffi isn't installed")
+        checked = 0
+        for r in rows("argon2-vectors.tsv"):
+            if r[3] or r[4] or len(r[2]) < 16:  # a secret or ad, or a salt shorter than libargon2's 8 bytes
+                continue
+            with self.subTest(r[0]):
+                got = hash_secret_raw(bytes.fromhex(r[1]), bytes.fromhex(r[2]), time_cost=int(r[5]),
+                                      memory_cost=int(r[6]), parallelism=int(r[7]), hash_len=int(r[8]), type=Type.ID)
+                self.assertEqual(got.hex(), r[9])
+                checked += 1
+        self.assertGreater(checked, 20)
+
     @unittest.skipUnless(SLOW, "SEEDCOY_SLOW=1")
     def test_builtin_v1(self):
         r = next(r for r in rows("argon2-vectors.tsv") if r[0] == "v1")
@@ -91,6 +108,23 @@ class Argon2(unittest.TestCase):
                 pass
         self.assertIn("cryptography", keys)
         self.assertEqual(len(set(keys.values())), 1, keys.keys())
+
+
+class Hashes(unittest.TestCase):
+    def test_vectors(self):
+        """hash-vectors.tsv is what Python's hashlib and hmac give (the Kotlin core is checked against the same file)."""
+        import hmac
+        for name, algo, key, data, length, digest in rows("hash-vectors.tsv"):
+            key, data, length = bytes.fromhex(key), bytes.fromhex(data), int(length)
+            with self.subTest(name):
+                if algo == "sha256":
+                    got = hashlib.sha256(data).digest()
+                elif algo == "hmac-sha256":
+                    got = hmac.new(key, data, hashlib.sha256).digest()
+                else:
+                    self.assertEqual(algo, "blake2b")
+                    got = hashlib.blake2b(data, digest_size=length).digest()
+                self.assertEqual(got.hex(), digest)
 
 
 class Feistel(unittest.TestCase):

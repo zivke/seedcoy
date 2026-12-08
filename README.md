@@ -282,6 +282,9 @@ checksum: [Build integrity](#build-integrity).
 
 `python3 tools/seedcoy.py vectors` (from the repository root) rewrites `vectors/*.tsv` and
 `core/src/commonTest/.../Vectors.kt`; it needs `cryptography` ≥ 44 and checks its Argon2id against RFC 9106 first.
+The core's hand-written SHA-256, HMAC, BLAKE2b and Argon2id are checked against reference code on many random inputs
+this way (Python's `hashlib`, OpenSSL's Argon2id through `cryptography`, and libargon2 through `argon2-cffi`), not
+only against a few published answers.
 The tests check that the Kotlin file matches the TSVs, so the two implementations can't drift apart.
 
 ## Build integrity

@@ -55,8 +55,28 @@ class CryptoTest {
     }
 
     @Test
+    fun hashVectors() {
+        // Python's hashlib and hmac made these (vectors/hash-vectors.tsv): lengths around every block boundary.
+        for (algorithm in listOf("sha256", "hmac-sha256", "blake2b")) {
+            assertTrue(Vectors.hashes.count { it.algorithm == algorithm } >= 30, algorithm)
+        }
+        for (v in Vectors.hashes) {
+            val data = v.data.hexToBytes()
+            val got = when (v.algorithm) {
+                "sha256" -> Sha256.digest(data)
+                "hmac-sha256" -> Sha256.hmac(v.key.hexToBytes(), data)
+                "blake2b" -> Blake2b.digest(v.length, data)
+                else -> error("unknown algorithm ${v.algorithm}")
+            }
+            assertEquals(v.digest, got.toHex(), v.name)
+        }
+    }
+
+    @Test
     fun argon2idVectors() {
+        // RFC 9106, the v1 parameters, and parameters and inputs at random, all from a reference library.
         assertTrue(Vectors.argon2.any { it.name == "rfc9106" } && Vectors.argon2.any { it.name == "v1" })
+        assertTrue(Vectors.argon2.count { it.name.startsWith("random-") } >= 40)
         for (v in Vectors.argon2) {
             val tag = Argon2id.hash(
                 v.password.hexToBytes(), v.salt.hexToBytes(), v.t, v.mKib, v.p, v.length,

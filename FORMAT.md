@@ -84,8 +84,11 @@ masked words: a label there would tell whoever finds them that they're masked, a
 ## 7. Vectors
 
 - `vectors/bip39-vectors.tsv`: entropy and words, from the BIP39 reference vectors (Trezor's `vectors.json`).
-- `vectors/argon2-vectors.tsv`: Argon2id at small and at v1 parameters, including RFC 9106 section 5.3, for
-  implementations that bring their own Argon2id.
+- `vectors/argon2-vectors.tsv`: Argon2id at small and at v1 parameters, including RFC 9106 section 5.3, and 48
+  rows of random parameters and inputs (lanes, passes, odd memory sizes, tag lengths, secrets, associated data),
+  for implementations that bring their own Argon2id.
+- `vectors/hash-vectors.tsv`: SHA-256, HMAC-SHA256 and BLAKE2b at lengths around every block boundary, for
+  implementations that bring their own hashes.
 - `vectors/feistel-vectors.tsv`: K, E and M for every length, no Argon2id (fast).
 - `vectors/seedcoy-v1-vectors.tsv`: password (as typed, before NFKD), words, K and masked words.
 
