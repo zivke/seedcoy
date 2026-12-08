@@ -1,0 +1,24 @@
+Seedcoy turns a BIP39 seed phrase into another valid BIP39 seed phrase of the same length, using a password. The same password turns it back.
+
+You store the masked phrase instead of the real one. Whoever finds it sees an ordinary seed phrase, and its wallet can hold a small decoy amount. Without the password, nothing points to the real wallet.
+
+<b>Beta.</b> Seedcoy is still in development. Before relying on a masked phrase, unmask it once (with seedcoy.py on a computer, if you can) and keep another copy of your seed until you have.
+
+<b>How it works</b>
+<ul>
+<li>Argon2id (64 MiB, t = 3) of the password keys a 4-round HMAC-SHA256 Feistel network over the phrase's entropy. The format is documented (FORMAT.md) and versioned.</li>
+<li>Nothing is stored anywhere: no salt, no file, no account. The words are all there is.</li>
+<li>seedcoy.py, one file of Python under 0BSD, does the same on any computer, so a phrase can be unmasked without the app.</li>
+</ul>
+
+<b>Safety</b>
+<ul>
+<li>No network permission, no analytics, no ads. No text fields: the app's own keyboards, so no keyboard app, clipboard or autofill sees a word.</li>
+<li>No screenshots or screen recording; other apps' overlays hidden; taps through another app's window ignored.</li>
+<li>Warnings when airplane mode is off, debugging is on, or apps with accessibility access are installed.</li>
+<li>Everything is cleared when you leave the app, and after a few minutes without a touch.</li>
+<li>The suggested password is 8 random words (88 bits). Check what I wrote compares your written copy word by word.</li>
+<li>Safety advice in four levels, from Basic to Maximum, with a printable checklist.</li>
+</ul>
+
+English BIP39 phrases only (not Electrum, SLIP-39 or Monero seeds).

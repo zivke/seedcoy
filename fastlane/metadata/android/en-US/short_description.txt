@@ -1,0 +1,1 @@
+Turns a BIP39 seed phrase into another valid one with a password. Offline.

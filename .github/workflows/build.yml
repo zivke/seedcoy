@@ -5,6 +5,10 @@
 # pinned base image, Android SDK and JDK), on a machine that has nothing to do with the dev container. Its SHA-256,
 # in the run summary, is the independent build that tools/sign-release.sh --expect compares against before signing
 # (RELEASING.md). No secrets: nothing here can sign anything.
+#
+# A second job builds the same commit on another runner image (another Ubuntu, so another kernel and Docker), and
+# the run fails unless both APKs are byte-identical: a check, on every tag, that the build is reproducible, which is
+# what lets anyone (or F-Droid) rebuild a release and compare.
 name: build
 
 on:
@@ -19,6 +23,8 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    outputs:
+      sha256: ${{ steps.sum.outputs.sha256 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -36,8 +42,10 @@ jobs:
         run: git diff --exit-code -- gradle/ gradle.properties
 
       - name: SHA-256
+        id: sum
         run: |
           sum="$(sha256sum seedcoy-unsigned.apk | cut -d' ' -f1)"
+          echo "sha256=$sum" >> "$GITHUB_OUTPUT"
           echo "$sum  seedcoy-unsigned.apk" | tee seedcoy-unsigned.apk.sha256
           {
             echo "### seedcoy-unsigned.apk"
@@ -56,3 +64,43 @@ jobs:
             seedcoy-unsigned.apk
             seedcoy-unsigned.apk.sha256
           if-no-files-found: error
+
+  rebuild:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    outputs:
+      sha256: ${{ steps.sum.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build the dev container image
+        run: docker build -t seedcoy-dev .devcontainer
+
+      - name: The unsigned release APK, again
+        run: |
+          chmod -R a+rwX .
+          docker run --rm -v "$PWD:/src" -w /src seedcoy-dev make build
+
+      - name: SHA-256
+        id: sum
+        run: echo "sha256=$(sha256sum seedcoy-unsigned.apk | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+
+  reproducible:
+    needs: [build, rebuild]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Both builds are byte-identical
+        env:
+          FIRST: ${{ needs.build.outputs.sha256 }}
+          SECOND: ${{ needs.rebuild.outputs.sha256 }}
+        run: |
+          echo "ubuntu-24.04: $FIRST"
+          echo "ubuntu-22.04: $SECOND"
+          if [ -z "$FIRST" ] || [ "$FIRST" != "$SECOND" ]; then
+            echo "::error::the two builds differ: the release build isn't reproducible. Don't sign; find out why."
+            exit 1
+          fi
+          echo "### Reproducible: two runner images built the same APK" >> "$GITHUB_STEP_SUMMARY"

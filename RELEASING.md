@@ -12,7 +12,7 @@ part of this flow.
 | Where | What happens there |
 |---|---|
 | Dev container | Changelog, version, release commit, `make build`, test builds for the phone. Push `main` with VS Code. **No tags, no signing keys.** |
-| GitHub Actions | Builds the unsigned APK of `main` (by hand) and of every pushed `v*` tag, and shows its SHA-256 (`build.yml`). Runs the tests on every branch push but docs-only ones, and weekly on `main` (`test.yml`, Android's debug build; `ios.yml`, the iOS simulator tests and build). |
+| GitHub Actions | Builds the unsigned APK of `main` (by hand) and of every pushed `v*` tag, twice on two runner images, fails unless both are identical, and shows its SHA-256 (`build.yml`). Runs the tests on every branch push but docs-only ones, and weekly on `main` (`test.yml`, Android's debug build; `ios.yml`, the iOS simulator tests and build). |
 | Release clone on the host (`~/seedcoy-release`) | Review, signed tag, push of the tag, signing the CI-built APK, publishing. Cloned once; after that, never `git pull` there: `release-tag.sh` fetches `main` itself and shows it to you before anything is checked out. Never opened in a container. |
 | Your phone | Release-candidate test, then the signed APK over the previous release. |
 
@@ -263,7 +263,15 @@ There is no earlier release, signed or not, so there is nothing to review agains
 - **Google Play:** Play expects an Android App Bundle, and with Play App Signing Google signs what users install, so
   the certificate differs from the pinned one. A Play install and a GitHub APK can then never update each other.
 - **F-Droid:** it builds from source and normally signs with its own key: the same split. Because the release build
-  is reproducible, F-Droid can instead check its build against the APK signed here and ship that one.
+  is reproducible, F-Droid can instead check its build against the APK signed here and ship that one, which also
+  makes F-Droid a second builder that has nothing to do with GitHub. What it reads is ready:
+  `fastlane/metadata/android/en-US/` (title, descriptions, icon, a changelog per `versionCode` and phone
+  screenshots from `make screenshots`). To submit, after the first signed release (the maintainer, not from the
+  container): a merge request to `fdroiddata` with `metadata/rs.zivke.seedcoy.yml` building the tag's
+  `androidApp` with `make build`, `Binaries:` pointing at the GitHub release's `seedcoy-<version>.apk`, and
+  `AllowedAPKSigningKeys:` set to `tools/release-cert.sha256`. F-Droid then publishes only if its own build
+  matches the signed APK byte for byte.
+  Add `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt` (500 characters at most) with each release.
 
 Whatever the channel, the APK must come out of this flow (tag, CI, `sign-release.sh`) or an independent build of the
 same tag, never out of the dev container.
