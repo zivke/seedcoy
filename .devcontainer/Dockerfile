@@ -13,7 +13,9 @@ ARG DEBIAN_FRONTEND=noninteractive
 # Python + argon2: tools/seedcoy.py and its tests. Ubuntu's python3-cryptography (41)
 # has no Argon2id, so seedcoy.py uses python3-argon2 (argon2-cffi): same algorithm,
 # same bytes. python3-yaml: tools/check-workflows.py. (`make test-py` needs cryptography >= 44 for the Argon2 vectors with
-# several lanes; the image installs it with pip below.)
+# several lanes; the image installs it with pip below.) libgl1, libfontconfig1 and fonts-dejavu-core:
+# ScreensTest (`make test-shared`, `make screenshots`) draws the screens with Skia, whose native library links
+# libGL and fontconfig even when drawing off screen, and needs a font for the text.
 # Not pinned: the digest above fixes only what's already in the base
 # image; these come from Ubuntu's archive as it is on the day the image is built, so two builds can
 # get a different JDK or Python update. apt checks Ubuntu's signatures, so they're genuine. To fix them
@@ -21,6 +23,7 @@ ARG DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y --no-install-recommends \
       openjdk-21-jdk-headless python3 python3-pip python3-argon2 python3-yaml \
       make unzip zip \
+      libgl1 libfontconfig1 fonts-dejavu-core \
     && rm -rf /var/lib/apt/lists/*
 
 # Android SDK. No login is needed, so it lives in the image rather than a

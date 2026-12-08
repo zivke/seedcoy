@@ -55,6 +55,8 @@ kotlin {
 // `make screenshots`: ScreensTest also writes the pictures, to the folder given.
 tasks.named<Test>("jvmTest") {
     providers.gradleProperty("screenshots").orNull?.let { systemProperty("seedcoy.screenshots", it) }
+    // ScreensTest lists every screen that failed, and why, in its message: show it in the build's log (CI's too).
+    testLogging { exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
 }
 
 // The licence texts the app shows (About › Licences), generated from LICENSES/ at build time, so the two can't
