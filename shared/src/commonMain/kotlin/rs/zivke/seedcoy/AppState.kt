@@ -513,7 +513,7 @@ internal object Engine {
             }
             base = 0.5f
         }
-        val p = nfkdUtf8(password, password.size)
+        val p = passwordUtf8(password, password.size)
         val key = try {
             Seedcoy.deriveKey(p) { progress(base + it * (1 - base), "Deriving the key from the password…") }
         } finally {

@@ -68,6 +68,8 @@ First version.
   password") and the heir sheet instead.
 - Back, a wipe or leaving the app during *Working* stops Argon2id at its next segment (a twelfth of the work) and
   zeroes its memory, instead of letting it run to the end in the background.
+- An all-ASCII password (the suggested one, and most typed ones) goes to Argon2id straight from its char array:
+  NFKD leaves ASCII as it is, so no String copy of it is made, which nothing could zero.
 - Confirmations as in SeedTag: Back from the words, the password, a result or the copy being checked asks before
   clearing it; **✕** asks before closing Seedcoy; a Settings link asks if leaving would clear something; a web link
   always asks, and says the page needs the internet. They're drawn in the app's own window, not as dialogs. Behind

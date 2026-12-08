@@ -5,8 +5,20 @@ package rs.zivke.seedcoy
 
 import androidx.compose.runtime.Composable
 
-/** P of FORMAT.md: `chars[0 until length]`, NFKD-normalised, as UTF-8 (java.text.Normalizer, NSString). */
+/**
+ * P of FORMAT.md: `chars[0 until length]`, NFKD-normalised, as UTF-8 (java.text.Normalizer, NSString). Both platforms
+ * make a String of the password on the way, which can't be zeroed: [passwordUtf8] avoids that when it can.
+ */
 internal expect fun nfkdUtf8(chars: CharArray, length: Int): ByteArray
+
+/**
+ * P of FORMAT.md, as [nfkdUtf8] gives it, without a String copy of the password when it's all ASCII (the suggested
+ * password, and most typed ones): NFKD leaves ASCII as it is, and each char is one UTF-8 byte. The caller zeroes it.
+ */
+internal fun passwordUtf8(chars: CharArray, length: Int): ByteArray {
+    for (i in 0 until length) if (chars[i].code >= 0x80) return nfkdUtf8(chars, length)
+    return ByteArray(length) { chars[it].code.toByte() }
+}
 
 /** A uniformly random Int in 0 until [bound], from the platform's secure generator. */
 internal expect fun secureRandomBelow(bound: Int): Int

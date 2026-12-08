@@ -88,8 +88,8 @@ offline, as fast as Argon2id allows.
   never as text. Entropy, password bytes, the derived key, the Feistel halves and Seedcoy's own Argon2id's 64 MiB
   are zeroed too. Seed words point at the app's built-in word list instead of being copied, and the letters of the
   word being typed are kept in a zeroed char array. Some copies can't be wiped:
-  - the password as text while **Show** is on, the suggested password while it's on screen, and the password for a
-    moment while it's normalised (NFKD);
+  - the password as text while **Show** is on, the suggested password while it's on screen, and a password with
+    characters beyond ASCII (accents, €) for a moment while it's normalised (NFKD); an all-ASCII one skips that;
   - the letters of the word being typed, as text, while **Show words** is on (while the words are hidden, as they
     are by default, those letters are dots too);
   - text the UI has already drawn on screen.

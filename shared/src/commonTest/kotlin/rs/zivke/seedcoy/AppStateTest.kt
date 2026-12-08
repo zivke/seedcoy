@@ -25,6 +25,10 @@ class AppStateTest {
         assertEquals(nfkd(composed), nfkd(decomposed))
         assertEquals("6669766520312041", nfkd("\ufb01ve \u2460 \uff21"))
         assertEquals("78", nfkd("x"))
+        // The ASCII shortcut gives exactly what NFKD gives, and anything else still goes through NFKD.
+        for (pw in listOf("angry crater lizard", "P@ss w0rd!~`|\\{}", "", composed, decomposed, "\ufb01ve \u2460 \uff21")) {
+            assertEquals(nfkd(pw), hex(passwordUtf8(pw.toCharArray(), pw.length)), pw)
+        }
     }
 
     @Test
