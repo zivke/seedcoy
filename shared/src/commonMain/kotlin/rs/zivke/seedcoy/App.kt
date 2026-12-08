@@ -6,6 +6,7 @@ package rs.zivke.seedcoy
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -26,7 +27,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -35,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -64,12 +65,17 @@ fun App(controller: AppController) {
         Surface(Modifier.fillMaxSize().countTouches(state), color = MaterialTheme.colorScheme.background) {
             IdleWatch(state)
             Veiled(state) {
-                Column(Modifier.fillMaxSize().safeDrawingPadding()) {
-                    when (state.screen) {
-                        Screen.Home -> HomeScreen(state)
-                        Screen.About -> AboutScreen(state)
-                        Screen.Mask, Screen.Unmask -> FlowScreen(state)
+                Box(Modifier.fillMaxSize()) {
+                    // Under an open question, the screen is out of a screen reader's reach: only the question is read.
+                    val asking = state.confirm != null
+                    Column(Modifier.fillMaxSize().safeDrawingPadding().then(if (asking) Modifier.clearAndSetSemantics {} else Modifier)) {
+                        when (state.screen) {
+                            Screen.Home -> HomeScreen(state)
+                            Screen.About -> AboutScreen(state)
+                            Screen.Mask, Screen.Unmask -> FlowScreen(state)
+                        }
                     }
+                    Confirmation(state)
                 }
             }
         }
@@ -82,14 +88,14 @@ private fun TopBar(state: AppState, title: String, onBack: (() -> Unit)?) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         if (onBack != null) TextButton(onClick = onBack) { Text("‹ Back") } else Spacer(Modifier.padding(8.dp))
         Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 4.dp).weight(1f))
-        state.close?.let { close ->
-            // Ends Seedcoy: clears everything, takes it out of Recents and ends its process (MainActivity).
-            TextButton(onClick = close, modifier = Modifier.semantics { contentDescription = "Close Seedcoy" }) {
+        if (state.closeAvailable) {
+            // Asks, then ends Seedcoy: clears everything, takes it out of Recents and ends its process (MainActivity).
+            TextButton(onClick = { state.askClose() }, modifier = Modifier.semantics { contentDescription = "Close Seedcoy" }) {
                 Text("✕", style = MaterialTheme.typography.titleLarge)
             }
         }
     }
-    Banners(state, state.openSettings)
+    Banners(state, state.openSettings?.let { { page: SettingsPage -> state.askSettings(page) } })
 }
 
 /** Scrolling content above, the keyboard and buttons pinned below. */
@@ -345,7 +351,7 @@ private fun ColumnScope.CheckStep(state: AppState) {
         },
         bottom = {
             if (state.check.complete) {
-                Button(onClick = { state.back() }, Modifier.fillMaxWidth().height(48.dp)) { Text("Back to the result") }
+                Button(onClick = { state.finishCheck() }, Modifier.fillMaxWidth().height(48.dp)) { Text("Back to the result") }
             } else {
                 PhraseKeyboard(state.check)
             }
@@ -423,10 +429,9 @@ private fun ColumnScope.AboutScreen(state: AppState) {
                 "Seedcoy is free and has no ads. If you've found it useful, you can support its development with a " +
                     "donation.",
             )
-            val uri = LocalUriHandler.current
-            // Opened in the browser, only when tapped. Leaving Seedcoy clears what was entered (MainActivity.onStop,
-            // ContentView on iOS); a phone without a browser gets nothing rather than a crash.
-            TextButton(onClick = { runCatching { uri.openUri(DONATE_URL) } }) { Text("Donate") }
+            // Opened in the browser, only when tapped and confirmed (Confirmation). Leaving Seedcoy clears what was
+            // entered (MainActivity.onStop, ContentView on iOS).
+            TextButton(onClick = { state.askLink(DONATE_URL) }) { Text("Donate") }
             Text(
                 "The link opens in your browser. Leaving Seedcoy clears what you've typed in it.",
                 style = MaterialTheme.typography.bodySmall,

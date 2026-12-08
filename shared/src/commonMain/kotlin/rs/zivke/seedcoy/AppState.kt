@@ -46,7 +46,10 @@ class AppController {
         get() = state.openSettings
         set(value) { state.openSettings = value }
 
-    /** The system's Back: true if the app handled it, false if it's at the start page (leave the app). */
+    /**
+     * The system's Back: true if the app handled it (went back, asked first, or closed the question being asked),
+     * false if it's at the start page (leave the app).
+     */
     fun back(): Boolean = state.back()
 
     /** Drops every phrase and password and returns to the start page. */
@@ -59,6 +62,24 @@ class AppController {
 enum class Screen { Home, Mask, Unmask, About }
 
 enum class Step { Phrase, Password, Working, Result, Check }
+
+/**
+ * A question before leaving a screen or the app loses something (from SeedTag's confirmation dialogs). Drawn in the
+ * app's own window ([Confirmation]), never as a dialog: on Android a dialog is a window of its own.
+ */
+internal sealed interface Confirm {
+    /** Back from [step] would clear what was typed or shown there. */
+    data class Back(val step: Step) : Confirm
+
+    /** **✕**: clear everything and end Seedcoy. */
+    data object Close : Confirm
+
+    /** A banner's Settings link, while something would be cleared by leaving. */
+    data class Settings(val page: SettingsPage) : Confirm
+
+    /** A link to a web page: it leaves Seedcoy, and needs the internet. */
+    data class Link(val url: String) : Confirm
+}
 
 /** All of the UI's state. Secrets live in char arrays and lists that [wipe] clears, never in saved state. */
 internal class AppState {
@@ -83,6 +104,8 @@ internal class AppState {
     var error by mutableStateOf<String?>(null)
     /** The password is weak and the user is being asked whether to use it anyway. */
     var askWeak by mutableStateOf(false)
+    /** The question being asked before leaving a screen or the app, if any. */
+    var confirm by mutableStateOf<Confirm?>(null)
 
     /** Touches so far; [IdleWatch] restarts the idle timeout whenever it changes. */
     var touches by mutableIntStateOf(0)
@@ -149,9 +172,63 @@ internal class AppState {
         idleCleared = true
     }
 
+    /** Back would clear something: the words, the password, the result or the copy being checked. */
+    val backLoses: Boolean
+        get() = inFlow && when (step) {
+            Step.Phrase -> phrase.holdsAny
+            Step.Password -> !password.main.isEmpty() || !password.confirm.isEmpty()
+            Step.Result -> result.isNotEmpty()
+            Step.Check -> check.holdsAny
+            Step.Working -> false // Back cancels the work and returns to the password, which is kept
+        }
+
+    /** ‹ Back, or the system's: closes an open question, asks first if going back would clear something, else goes back. */
     fun back(): Boolean {
         when {
+            confirm != null -> confirm = null
             screen == Screen.Home -> return false
+            backLoses -> confirm = Confirm.Back(step)
+            else -> goBack()
+        }
+        return true
+    }
+
+    /** *Clear and go back* (or *Clear and leave*). */
+    fun confirmBack() {
+        val asked = confirm as? Confirm.Back ?: return
+        confirm = null
+        if (asked.step == step) goBack()
+    }
+
+    /** **✕**: always asked, as in SeedTag; closing ends the app. */
+    fun askClose() {
+        if (close != null) confirm = Confirm.Close
+    }
+
+    fun confirmClose() {
+        confirm = null
+        close?.invoke()
+    }
+
+    /** A banner's Settings link: Settings is another app, so going there clears what was entered. Asks first if it would. */
+    fun askSettings(page: SettingsPage) {
+        if (holdsSecrets) confirm = Confirm.Settings(page) else openSettings?.invoke(page)
+    }
+
+    fun confirmSettings() {
+        val page = (confirm as? Confirm.Settings)?.page ?: return
+        confirm = null
+        openSettings?.invoke(page)
+    }
+
+    /** A link to a web page: always asked, since the page needs the internet (and leaving clears what was entered). */
+    fun askLink(url: String) {
+        confirm = Confirm.Link(url)
+    }
+
+    private fun goBack() {
+        when {
+            screen == Screen.Home -> {}
             screen == Screen.About -> screen = Screen.Home
             step == Step.Check -> {
                 check.clear()
@@ -169,7 +246,6 @@ internal class AppState {
             }
             else -> wipe() // the phrase step, or leaving a result
         }
-        return true
     }
 
     fun wipe() {
@@ -183,6 +259,7 @@ internal class AppState {
         progress = 0f
         error = null
         askWeak = false
+        confirm = null
         idleWarning = false
         screen = Screen.Home
         step = Step.Phrase
@@ -258,6 +335,12 @@ internal class AppState {
                 pw.fill('\u0000')
             }
         }
+    }
+
+    /** *Back to the result* once the copy is checked: nothing is asked, the check has done its job. */
+    fun finishCheck() {
+        check.clear()
+        step = Step.Result
     }
 
     fun startCheck() {

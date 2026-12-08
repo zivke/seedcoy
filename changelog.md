@@ -38,6 +38,9 @@ First version.
   guards the verification settings before every Gradle run); `tools/check-workflows.py` (actions pinned by commit
   SHA, read-only permissions, GitHub's own runners); `make check`; a weekly CI run and `seedcoy.py` on the newest
   Python. iOS-only downloads are verified leniently until `make deps-metadata-ios` records them on a Mac.
+- Confirmations as in SeedTag: Back from the words, the password, a result or the copy being checked asks before
+  clearing it; **✕** asks before closing Seedcoy; a Settings link asks if leaving would clear something; a web link
+  always asks, and says the page needs the internet. They're drawn in the app's own window, not as dialogs.
 - Seedcoy says it's beta software: on the start page, in the footer, on the About page (with the disclaimer, as in
   SeedTag) and in the README. The About page and the README link to the donation page (opened in the browser, only
   when tapped).

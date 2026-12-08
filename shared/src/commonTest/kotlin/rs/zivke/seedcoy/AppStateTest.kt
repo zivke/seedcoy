@@ -224,3 +224,138 @@ class GuardsTest {
         assertEquals(null, Radios(airplane = true).stillOn)
     }
 }
+
+/** SeedTag's confirmations, asked in the app's own window: before Back, ✕, Settings or a link loses something. */
+class ConfirmTest {
+    private fun PhraseInput.typeWord(w: String) = w.forEach { type(it) }
+
+    @Test
+    fun backAsksOnlyWhenSomethingWouldBeCleared() {
+        val s = AppState()
+        assertFalse(s.back()) // the start page: the platform leaves the app
+        s.open(Screen.Mask)
+        assertTrue(s.back()) // nothing typed: straight back
+        assertEquals(Screen.Home, s.screen)
+        assertNull(s.confirm)
+
+        s.open(Screen.Mask)
+        s.phrase.chooseCount(12)
+        s.phrase.typeWord("aban")
+        assertTrue(s.back())
+        assertEquals(Confirm.Back(Step.Phrase), s.confirm)
+        assertEquals(Screen.Mask, s.screen) // nothing cleared yet
+        assertEquals("Clear the word?", question(s.confirm!!, s).title)
+        assertTrue(s.back()) // Back again is Stay
+        assertNull(s.confirm)
+        assertEquals(1, s.phrase.words.size)
+        s.back()
+        s.confirmBack()
+        assertNull(s.confirm)
+        assertEquals(Screen.Home, s.screen)
+        assertFalse(s.holdsSecrets)
+    }
+
+    @Test
+    fun backFromThePasswordKeepsTheWords() {
+        val s = AppState()
+        s.open(Screen.Mask)
+        s.phrase.chooseCount(12)
+        repeat(11) { s.phrase.typeWord("aban") }
+        s.phrase.typeWord("abou")
+        s.toPassword()
+        s.back() // no password typed yet: back to the words, no question
+        assertEquals(Step.Phrase, s.step)
+        assertNull(s.confirm)
+        s.toPassword()
+        s.password.generate(s.phrase.words.toSet())
+        s.back()
+        assertEquals(Confirm.Back(Step.Password), s.confirm)
+        assertTrue("cross that copy out" in question(s.confirm!!, s).text)
+        s.confirmBack()
+        assertEquals(Step.Phrase, s.step)
+        assertTrue(s.password.main.isEmpty())
+        assertEquals(12, s.phrase.words.size)
+    }
+
+    @Test
+    fun aQuestionAskedOnOneStepDoesNothingOnAnother() {
+        val s = AppState()
+        s.open(Screen.Unmask)
+        s.phrase.type('a')
+        s.back()
+        s.step = Step.Check // e.g. moved on meanwhile
+        s.confirmBack()
+        assertEquals(Step.Check, s.step)
+        assertTrue(s.phrase.holdsAny)
+    }
+
+    @Test
+    fun theCheckedCopyIsLeftWithoutAQuestion() {
+        val s = AppState()
+        s.open(Screen.Mask)
+        s.step = Step.Check
+        s.check.chooseCount(12)
+        s.check.typeWord("aban")
+        s.back()
+        assertEquals(Confirm.Back(Step.Check), s.confirm)
+        assertEquals("Clear your copy?", question(s.confirm!!, s).title)
+        s.confirm = null
+        s.finishCheck() // Back to the result, once the copy is complete
+        assertEquals(Step.Result, s.step)
+        assertNull(s.confirm)
+        assertFalse(s.check.holdsAny)
+    }
+
+    @Test
+    fun closeIsAlwaysAskedWhereItExists() {
+        val s = AppState()
+        s.askClose()
+        assertNull(s.confirm) // iOS: no ✕
+        var closed = 0
+        s.close = { closed++ }
+        s.askClose()
+        assertEquals(Confirm.Close, s.confirm)
+        assertEquals(0, closed)
+        s.confirmClose()
+        assertEquals(1, closed)
+        assertNull(s.confirm)
+    }
+
+    @Test
+    fun settingsAskOnlyWhenLeavingClearsSomething() {
+        val s = AppState()
+        val opened = mutableListOf<SettingsPage>()
+        s.openSettings = { opened += it }
+        s.askSettings(SettingsPage.Developer)
+        assertEquals(listOf(SettingsPage.Developer), opened)
+        assertNull(s.confirm)
+        s.open(Screen.Unmask)
+        s.password.type('x')
+        s.askSettings(SettingsPage.Accessibility)
+        assertEquals(Confirm.Settings(SettingsPage.Accessibility), s.confirm)
+        assertEquals(1, opened.size)
+        s.confirmSettings()
+        assertEquals(SettingsPage.Accessibility, opened.last())
+    }
+
+    @Test
+    fun linksAlwaysAskAndSayTheyNeedTheInternet() {
+        val s = AppState()
+        s.askLink("https://example.org/page")
+        val q = question(s.confirm!!, s)
+        assertEquals("Open the page", q.action)
+        assertTrue("example.org/page on another device" in q.text)
+        assertFalse("clears" in q.text)
+    }
+
+    @Test
+    fun aWipeClosesTheQuestion() {
+        val s = AppState()
+        s.open(Screen.Mask)
+        s.phrase.type('a')
+        s.back()
+        s.idleWarn()
+        s.idleTimeout()
+        assertNull(s.confirm)
+    }
+}

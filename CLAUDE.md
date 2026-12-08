@@ -20,7 +20,8 @@ Sister project of SeedTag (same owner), whose tooling, keyboards and APK checks 
   `App.kt` the screens, `Inputs.kt` and `Keyboards.kt` the components. `Platform.kt` expects NFKD, secure
   random and KeepScreenOn; actuals in `androidMain` and `iosMain`. From SeedTag: `Device.kt` (what the platform
   reports: overlays, accessibility apps, debugging, radios, paused), `Guards.kt` (idle timeout, the veil, the
-  banners), `SafetyLevel.kt` and `SafetyAdvice.kt` (the advice levels). Tests in `androidHostTest`
+  banners), `SafetyLevel.kt` and `SafetyAdvice.kt` (the advice levels), `Confirmation.kt` (SeedTag's confirmation
+  dialogs, drawn in the window: `AppState.confirm`). Tests in `androidHostTest`
   (`make test-shared`, on the JVM).
 - `androidApp/`: `MainActivity` (FLAG_SECURE, overlays hidden, obscured touches dropped and reported,
   accessibility data sensitive, autofill and content capture off, no Recents snapshot, settings and accessibility
@@ -46,7 +47,9 @@ Sister project of SeedTag (same owner), whose tooling, keyboards and APK checks 
   container, and never run `tools/release-tag.sh` or `tools/sign-release.sh` here: they run on the host, in the
   release clone (RELEASING.md). `tools/release-cert.sha256` and `RELEASE_CERT_SHA256` in `seedcoy.py` change
   together (a test checks), and only with the maintainer's certificate.
-- No dialogs, so overlays on the app (*Still there?*, the paused cover) are drawn in the window itself. Every
+- No dialogs, so overlays on the app (*Still there?*, the paused cover, the confirmations) are drawn in the window
+  itself. Anything that leaves a screen or the app and clears what was typed or shown asks first, through
+  `AppState.confirm`. Every
   secret-holding screen needs the guards: idle timeout, the veil, the banners. Banners about live problems show at
   every safety level; a level only changes advice.
 - Dependencies are verified strictly (`gradle/verification-metadata.xml`). Never hand-edit checksums: `make
