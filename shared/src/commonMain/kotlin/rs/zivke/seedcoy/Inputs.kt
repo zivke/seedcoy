@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -78,7 +80,7 @@ internal fun PhraseEditor(input: PhraseInput, countLocked: Boolean = false) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f),
         )
-        TextButton(onClick = { input.hidden = !input.hidden }) { Text(if (input.hidden) "Show words" else "Hide words") }
+        ShowWordsButton(input.hidden) { input.hidden = !input.hidden }
     }
     input.error()?.let { Notice("$it Tap a word to retype it.", NoticeKind.Error) }
 }
@@ -216,4 +218,14 @@ internal fun PasswordKeyboard(password: PasswordInput) {
 @Composable
 internal fun Notice(text: String, kind: NoticeKind = NoticeKind.Info, title: String? = null) {
     NoticeCard(kind, title, text)
+}
+
+/** *Show words* / *Hide words*, with an eye. */
+@Composable
+internal fun ShowWordsButton(hidden: Boolean, onClick: () -> Unit) {
+    TextButton(onClick = onClick) {
+        Icon(if (hidden) Icons.Eye else Icons.EyeOff, contentDescription = null, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(8.dp))
+        Text(if (hidden) "Show words" else "Hide words")
+    }
 }

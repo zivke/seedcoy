@@ -318,12 +318,13 @@ private fun ColumnScope.FlowScreen(state: AppState) {
             },
             bottom = {
                 if (state.phrase.complete && state.phrase.error() == null) {
-                    Button(onClick = { state.toPassword() }, Modifier.fillMaxWidth().height(48.dp)) { Text("Continue") }
+                    Button(onClick = { state.toReview() }, Modifier.fillMaxWidth().height(52.dp)) { Text("Check the words") }
                 } else {
                     PhraseKeyboard(state.phrase)
                 }
             },
         )
+        Step.Review -> ReviewStep(state)
         Step.Password -> PasswordStep(state, onSubmit = { state.submit(scope, it) })
         Step.Working -> StepLayout(
             content = {
@@ -347,14 +348,16 @@ private fun ColumnScope.FlowScreen(state: AppState) {
 /** The steps of a task, in order; Working is part of the password step, Check part of the result. */
 internal fun stepNumber(step: Step): Int = when (step) {
     Step.Phrase -> 1
-    Step.Password, Step.Working -> 2
-    Step.Result, Step.Check -> 3
+    Step.Review -> 2
+    Step.Password, Step.Working -> 3
+    Step.Result, Step.Check -> 4
 }
 
-internal const val FLOW_STEPS = 3
+internal const val FLOW_STEPS = 4
 
 internal fun stepTitle(step: Step, masking: Boolean): String = when (step) {
     Step.Phrase -> if (masking) "Type your seed phrase" else "Type the masked phrase"
+    Step.Review -> "Check the words"
     Step.Password -> if (masking) "Set a password" else "Type the password"
     Step.Working -> if (masking) "Masking…" else "Unmasking…"
     Step.Result -> if (masking) "Your masked phrase" else "Your unmasked phrase"
@@ -365,6 +368,58 @@ internal fun stepTitle(step: Step, masking: Boolean): String = when (step) {
 @Composable
 private fun FlowHeader(state: AppState) {
     StepHeader(stepNumber(state.step), FLOW_STEPS, stepTitle(state.step, state.masking))
+}
+
+/**
+ * The whole phrase, to compare with the written one, word by word, before the password (from SeedTag): the checksum
+ * lets a wrong word that's another BIP39 word through about once in 2^(words / 3) times, and nothing later notices.
+ * *They match* needs the words shown. A word tapped goes back to fix it.
+ */
+@Composable
+private fun ColumnScope.ReviewStep(state: AppState) {
+    val masking = state.masking
+    val p = state.phrase
+    val odds = 1 shl (p.count / 3)
+    StepLayout(
+        content = {
+            FlowHeader(state)
+            Text(
+                if (masking) "Compare every word with your written seed phrase, in order. Tap a word to fix it."
+                else "Compare every word with your written masked phrase, in order. Tap a word to fix it.",
+                style = MaterialTheme.typography.bodyLarge,
+            )
+            WordGrid(
+                count = p.words.size,
+                word = { if (p.hidden) HIDDEN_WORD else p.words[it] },
+                spoken = { if (p.hidden) "word ${it + 1}, hidden" else "word ${it + 1}, ${p.words[it]}" },
+                onTap = { state.fixWord(it) },
+            )
+            ShowWordsButton(p.hidden) { p.hidden = !p.hidden }
+            Notice(
+                "The checksum catches most typos, but a wrong word that's another valid word gets through about once in " +
+                    "$odds times with ${p.count} words, and nothing after this step would notice: " +
+                    (if (masking) "the masked phrase would hide the wrong seed." else "you'd get a wrong phrase, with no error."),
+                NoticeKind.Advice,
+                title = "Why check",
+            )
+        },
+        bottom = {
+            if (p.hidden) {
+                Text(
+                    "Show the words to compare them.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.align(Alignment.CenterHorizontally),
+                )
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedButton(onClick = { state.fixWord() }, Modifier.weight(1f).height(52.dp)) { Text("Fix a word") }
+                Button(onClick = { state.toPassword() }, enabled = !p.hidden, modifier = Modifier.weight(1f).height(52.dp)) {
+                    Text("They match")
+                }
+            }
+        },
+    )
 }
 
 @Composable
@@ -444,9 +499,7 @@ private fun ColumnScope.ResultStep(state: AppState) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             WordGrid(state.result.size, { state.result[it] }, hidden = state.resultHidden)
-            TextButton(onClick = { state.resultHidden = !state.resultHidden }) {
-                Text(if (state.resultHidden) "Show words" else "Hide words")
-            }
+            ShowWordsButton(state.resultHidden) { state.resultHidden = !state.resultHidden }
             if (masking) {
                 Notice(
                     "Write these words down, with \"Seedcoy ${Seedcoy.FORMAT}\". They are a valid seed phrase of a " +

@@ -82,6 +82,11 @@ class AppStateTest {
         s.phrase.chooseCount(12)
         repeat(11) { s.phrase.typeWord("aban") }
         s.phrase.typeWord("abou")
+        s.toReview()
+        assertEquals(Step.Review, s.step)
+        s.toPassword() // the words are still hidden: they can't have been compared
+        assertEquals(Step.Review, s.step)
+        s.phrase.hidden = false
         s.toPassword()
         assertEquals(Step.Password, s.step)
         assertTrue(s.password.confirming)
@@ -262,9 +267,11 @@ class ConfirmTest {
         s.phrase.chooseCount(12)
         repeat(11) { s.phrase.typeWord("aban") }
         s.phrase.typeWord("abou")
+        s.toReview()
+        s.phrase.hidden = false
         s.toPassword()
-        s.back() // no password typed yet: back to the words, no question
-        assertEquals(Step.Phrase, s.step)
+        s.back() // no password typed yet: back to the review, no question
+        assertEquals(Step.Review, s.step)
         assertNull(s.confirm)
         s.toPassword()
         s.password.generate(s.phrase.words.toSet())
@@ -272,7 +279,7 @@ class ConfirmTest {
         assertEquals(Confirm.Back(Step.Password), s.confirm)
         assertTrue("cross that copy out" in question(s.confirm!!, s).text)
         s.confirmBack()
-        assertEquals(Step.Phrase, s.step)
+        assertEquals(Step.Review, s.step)
         assertTrue(s.password.main.isEmpty())
         assertEquals(12, s.phrase.words.size)
     }
@@ -346,6 +353,28 @@ class ConfirmTest {
         assertEquals("Open the page", q.action)
         assertTrue("example.org/page on another device" in q.text)
         assertFalse("clears" in q.text)
+    }
+
+    @Test
+    fun reviewComesBeforeThePasswordAndFixesAWord() {
+        val s = AppState()
+        s.open(Screen.Unmask)
+        s.phrase.chooseCount(12)
+        s.toReview() // not complete: stays
+        assertEquals(Step.Phrase, s.step)
+        repeat(11) { s.phrase.typeWord("aban") }
+        s.phrase.typeWord("abou")
+        s.toReview()
+        assertEquals(Step.Review, s.step)
+        assertTrue(s.wordsOnScreen)
+        assertTrue(s.back()) // back to the words, no question: they're kept
+        assertNull(s.confirm)
+        assertEquals(Step.Phrase, s.step)
+        assertEquals(12, s.phrase.words.size)
+        s.toReview()
+        s.fixWord(4)
+        assertEquals(Step.Phrase, s.step)
+        assertEquals(4, s.phrase.cursor)
     }
 
     @Test

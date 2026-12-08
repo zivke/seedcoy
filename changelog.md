@@ -38,6 +38,9 @@ First version.
   guards the verification settings before every Gradle run); `tools/check-workflows.py` (actions pinned by commit
   SHA, read-only permissions, GitHub's own runners); `make check`; a weekly CI run and `seedcoy.py` on the newest
   Python. iOS-only downloads are verified leniently until `make deps-metadata-ios` records them on a Mac.
+- *Check the words* before the password, in both tasks (from SeedTag): the whole phrase, to compare word by word
+  with the written one; **They match** needs the words shown, and a tapped word goes back to fix it. The checksum
+  lets a wrong but valid word through about once in 16 times with 12 words.
 - A new look: one palette from the icon (navy ink, the coin's orange as the only accent; red, amber and green only
   for what's wrong, advice and a good result), notices with icons, big task cards and two promises (*No internet*,
   *Nothing saved*) on the start page, a step bar in each task, segmented pickers for the word count and the safety

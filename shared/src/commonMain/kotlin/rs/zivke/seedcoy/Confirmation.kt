@@ -189,6 +189,7 @@ private fun backQuestion(step: Step, state: AppState): Question {
                 "phrase stays.",
             "Clear and go back",
         )
-        Step.Working -> Question("Stop?", "", "Stop", danger = false) // never asked: Back there needs no question
+        // Never asked: Back there needs no question.
+        Step.Review, Step.Working -> Question("Go back?", "", "Go back", danger = false)
     }
 }

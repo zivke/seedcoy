@@ -61,7 +61,7 @@ class AppController {
 
 enum class Screen { Home, Mask, Unmask, About }
 
-enum class Step { Phrase, Password, Working, Result, Check }
+enum class Step { Phrase, Review, Password, Working, Result, Check }
 
 /**
  * A question before leaving a screen or the app loses something (from SeedTag's confirmation dialogs). Drawn in the
@@ -152,7 +152,7 @@ internal class AppState {
         }
 
     /** Words are typed or shown: the phrase, the result, or the copy being checked. */
-    val wordsOnScreen: Boolean get() = inFlow && step in setOf(Step.Phrase, Step.Result, Step.Check)
+    val wordsOnScreen: Boolean get() = inFlow && step in setOf(Step.Phrase, Step.Review, Step.Result, Step.Check)
 
     /** Words or a password are typed or shown here: where the offline and accessibility notices matter. */
     val secretsOnScreen: Boolean get() = wordsOnScreen || (inFlow && step == Step.Password)
@@ -183,6 +183,7 @@ internal class AppState {
     val backLoses: Boolean
         get() = inFlow && when (step) {
             Step.Phrase -> phrase.holdsAny
+            Step.Review -> false // back to the words, which are kept
             Step.Password -> !password.main.isEmpty() || !password.confirm.isEmpty()
             Step.Result -> result.isNotEmpty()
             Step.Check -> check.holdsAny
@@ -249,8 +250,9 @@ internal class AppState {
                 password.clear()
                 error = null
                 askWeak = false
-                step = Step.Phrase
+                step = Step.Review
             }
+            step == Step.Review -> step = Step.Phrase
             else -> wipe() // the phrase step, or leaving a result
         }
     }
@@ -272,7 +274,21 @@ internal class AppState {
         step = Step.Phrase
     }
 
+    /** *Check the words*: the whole phrase, to compare with the written one before anything else. */
+    fun toReview() {
+        if (phrase.error() == null && phrase.complete) step = Step.Review
+    }
+
+    /** *Fix a word* (or a word tapped in the review): back to the words, at [position] if given. */
+    fun fixWord(position: Int? = null) {
+        if (step != Step.Review) return
+        position?.let { phrase.select(it) }
+        step = Step.Phrase
+    }
+
+    /** *They match*: on to the password. Only once the words were shown: hidden dots can't be compared. */
     fun toPassword() {
+        if (step == Step.Review && phrase.hidden) return
         if (phrase.error() == null && phrase.complete) {
             password.clear()
             password.confirming = masking

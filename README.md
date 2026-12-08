@@ -27,7 +27,11 @@ tool to do the same on any computer.
 ## How to use it
 
 1. **Mask a seed phrase**: type your phrase on the app's keypad (the last word only offers the checksum-valid
-   choices), then a password. Take the suggested one (8 random BIP39 words, 88 bits) unless you have a better one.
+   choices). **Check the words** then shows the whole phrase: compare every word with your written seed, in order,
+   and tap **They match** (it needs the words shown) or a word to fix it. The checksum catches most typos, but a
+   wrong word that's another BIP39 word gets through about once in 16 times with 12 words (once in 256 with 24), and
+   nothing after this step would notice. Then a password: take the suggested one (8 random BIP39 words, 88 bits)
+   unless you have a better one. Unmasking has the same check of the masked words.
 2. Write the masked words down, labelled "Seedcoy v1". **Check what I wrote** compares your copy word by word.
 3. Keep the password somewhere else, never with the masked phrase. Destroy copies of the real phrase you don't
    need.
