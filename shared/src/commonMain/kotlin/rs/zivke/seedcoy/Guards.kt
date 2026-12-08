@@ -214,12 +214,11 @@ internal fun Banners(state: AppState, openSettings: ((SettingsPage) -> Unit)?) {
             Banner(
                 NoticeKind.Error,
                 "USB or wireless debugging is on",
-                "A computer this phone was ever allowed to debug can silently replace Seedcoy with a look-alike, read " +
-                    "everything on the screen as text (the words included), tap for you, or turn on an accessibility " +
-                    "service" + (if (d.debuggingCanMirror) ", and on this Android version it can also mirror the screen, " +
-                        "Seedcoy's included" else "") + ". Don't use this phone for a real seed phrase while debugging is " +
-                    "on. In Developer options, turn off USB debugging and Wireless debugging, and tap Revoke USB " +
-                    "debugging authorizations.",
+                "A computer this phone was ever allowed to debug can swap Seedcoy for a look-alike, read the screen " +
+                    "as text, words included, and tap for you" +
+                    (if (d.debuggingCanMirror) "; on this Android version it can mirror the screen too" else "") +
+                    ". Don't enter a real seed phrase while it's on: in Developer options, turn off USB and Wireless " +
+                    "debugging, and tap Revoke USB debugging authorizations.",
             ) { settingsLink("Open Developer options", SettingsPage.Developer) }
         }
         if (online != null) {
@@ -237,9 +236,9 @@ internal fun Banners(state: AppState, openSettings: ((SettingsPage) -> Unit)?) {
             Banner(
                 NoticeKind.Info,
                 "Accessibility is on",
-                "A screen reader or another accessibility feature of this phone is on (TalkBack, Select to Speak or " +
-                    "VoiceOver, say). It may read aloud the words, or each key of a password, and pass what it reads to " +
-                    "a text-to-speech app. If you don't need it now, turn it off before you enter a seed phrase.",
+                "A screen reader or similar feature is on (TalkBack, Select to Speak, VoiceOver). It may read the " +
+                    "words, or each key of a password, aloud. If you don't need it now, turn it off before you enter a " +
+                    "seed phrase.",
             ) {
                 settingsLink("Open settings", SettingsPage.Accessibility)
                 NoticeAction("Hide") { d.speakingHidden = true }

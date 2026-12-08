@@ -164,9 +164,8 @@ internal fun question(c: Confirm, state: AppState): Question = when (c) {
     )
     Confirm.OwnPassword -> Question(
         "Type your own password?",
-        "The suggested password is cleared; if you've written it down, cross that copy out. A password you make up is " +
-            "usually far weaker than random words: someone who finds the masked phrase can try billions of guesses. " +
-            "If you make your own, make it 8 words with coins or dice (Before you start, Paranoid level).",
+        "The suggested password is cleared: cross out any copy you wrote. Passwords people make up are easy to " +
+            "guess. If you make your own, pick 8 words with coins or dice (the Paranoid level explains how).",
         "Type my own",
     )
     Confirm.UsePassword -> {
@@ -181,9 +180,8 @@ internal fun question(c: Confirm, state: AppState): Question = when (c) {
         } else {
             Question(
                 "Use your own password?",
-                "Seedcoy can't tell how you made it: words you picked yourself are far easier to guess than they look. " +
-                    "Only if it's random (coins, dice) is it as strong as the meter says. Write it down twice, apart from " +
-                    "the masked phrase, before you go on.",
+                "Seedcoy can't tell how you made it: only a random one (coins, dice) is as strong as the meter says. " +
+                    "Write it down twice, away from the masked phrase, before you go on.",
                 "Mask with it",
                 danger = false,
             )
@@ -223,12 +221,11 @@ private fun backQuestion(step: Step, state: AppState): Question {
         Step.Result -> Question(
             if (masking) "Clear the masked phrase?" else "Clear the unmasked phrase?",
             if (masking) {
-                "Going back to the start clears the masked phrase, your seed phrase and the password: none of it is " +
-                    "kept anywhere. Make sure you've written the masked words down, with no label, and checked them " +
-                    "with Check what I wrote."
+                "Going back to the start clears the masked phrase, your seed phrase and the password. Write the " +
+                    "masked words down and check them with Check what I wrote first."
             } else {
-                "Going back to the start clears the unmasked phrase and the password: neither is kept anywhere. To see " +
-                    "it again, you'll have to unmask once more."
+                "Going back to the start clears the unmasked phrase and the password. To see it again, you'll have " +
+                    "to unmask once more."
             },
             "Clear and leave",
         )

@@ -485,9 +485,8 @@ private fun ColumnScope.SuggestedPassword(state: AppState) {
             WordGrid(words.size, { words[it] }, { "password word ${it + 1}, ${words[it]}" })
             state.passwordStrength()?.let { StrengthMeter(it) }
             Notice(
-                "On paper, twice, labelled \"Seedcoy ${Seedcoy.FORMAT} password\", and never kept with the masked " +
-                    "phrase. It's made of the same kind of words as a seed phrase: the label keeps anyone, you " +
-                    "included, from taking it for one, and says which version to unmask with. Nobody can recover it, " +
+                "On paper, twice, labelled \"Seedcoy ${Seedcoy.FORMAT} password\", away from the masked phrase. " +
+                    "The label stops anyone, you included, from taking it for a seed phrase. Nobody can recover it, " +
                     "not even Seedcoy.",
                 NoticeKind.Warning,
                 title = "Write it down now",
@@ -705,10 +704,9 @@ private fun ColumnScope.ResultStep(state: AppState) {
             }
             if (masking) {
                 Notice(
-                    "On paper or metal, with no label: nothing that says Seedcoy, or that a password exists. Then " +
-                        "it's the seed phrase of another wallet to anyone else, with nothing in it unless you put a " +
-                        "decoy there. The version, ${Seedcoy.FORMAT}, goes on the password's copies and the heir " +
-                        "sheet. Never keep it with the password.",
+                    "On paper or metal, away from the password, with no label: nothing that says Seedcoy or hints " +
+                        "at a password. To anyone else it's an ordinary wallet's seed phrase. The version " +
+                        "(${Seedcoy.FORMAT}) goes on the password's copies and the heir sheet instead.",
                     NoticeKind.Success,
                     title = "Write these words down",
                 )
@@ -1093,9 +1091,8 @@ private fun OfflineStatus(radios: Radios?, canClose: Boolean) {
         else -> Banner(
             NoticeKind.Error,
             "Airplane mode is off",
-            "Seedcoy itself can't go online, but other apps on this phone can. If one of them is malware, it could send " +
-                "your seed phrase or password out the moment you type it. Turn on airplane mode before you start, and " +
-                "check that Wi-Fi and Bluetooth go off with it.",
+            "Seedcoy can't go online, but other apps on this phone can: malware could send out what you type. Turn on " +
+                "airplane mode before you start, and check that Wi-Fi and Bluetooth go off too.",
         )
     }
 }
