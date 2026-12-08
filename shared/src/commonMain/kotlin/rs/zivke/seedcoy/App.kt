@@ -195,6 +195,7 @@ private fun ColumnScope.HomeScreen(state: AppState) {
                 "Get the real phrase back from the masked words and the password",
             ) { state.open(Screen.Unmask) }
             SectionLabel("Good to know")
+            MaskDiagram()
             InfoCard(
                 listOf(
                     InfoRow(
@@ -836,6 +837,7 @@ private fun ColumnScope.AboutScreen(state: AppState) {
             }
 
             SectionLabel("How it works")
+            MaskDiagram()
             Section(
                 "What Seedcoy does",
                 "Your seed phrase's 128 to 256 bits go through a 4-round Feistel network keyed by Argon2id of your " +

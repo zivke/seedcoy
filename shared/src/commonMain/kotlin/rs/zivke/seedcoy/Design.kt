@@ -72,6 +72,10 @@ import androidx.compose.material3.Button
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.ui.draw.rotate
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
 
 // ============================================================== theme ===
 //
@@ -600,5 +604,107 @@ internal fun ButtonPair(
                 first(Modifier.fillMaxWidth())
             }
         }
+    }
+}
+
+/**
+ * The idea in one picture, for the start page and About: your seed phrase and a password give the masked phrase,
+ * another valid seed phrase, which is what you store; the same password turns it back. Words are drawn as bars, never
+ * as words. A screen reader hears it as one sentence.
+ */
+@Composable
+internal fun MaskDiagram() {
+    val c = MaterialTheme.colorScheme
+    Column(
+        Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).background(c.surfaceContainer).padding(14.dp)
+            .clearAndSetSemantics {
+                contentDescription = "Your seed phrase and a password give the masked phrase: another valid seed " +
+                    "phrase, the one you store. The same password turns it back into your seed phrase."
+            },
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        if (LocalDensity.current.fontScale <= 1.3f) {
+            Row(
+                Modifier.height(IntrinsicSize.Min),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                PhraseTile("Your seed phrase", null, c.secondary, Modifier.weight(1.25f).fillMaxHeight())
+                Text("+", style = MaterialTheme.typography.titleLarge, color = c.onSurfaceVariant)
+                PasswordTile(Modifier.weight(1f).fillMaxHeight())
+            }
+        } else {
+            // A large font: side by side, "Password" would break in the middle.
+            PhraseTile("Your seed phrase", null, c.secondary, Modifier.fillMaxWidth())
+            Text(
+                "+", style = MaterialTheme.typography.titleLarge, color = c.onSurfaceVariant,
+                modifier = Modifier.align(Alignment.CenterHorizontally),
+            )
+            PasswordTile(Modifier.fillMaxWidth())
+        }
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            DiagramStep(Icons.Down, "Mask", c.primary)
+            DiagramStep(Icons.Down, "Unmask", c.secondary, up = true)
+        }
+        PhraseTile("Masked phrase", "Another valid seed phrase: the one you store", c.primary, Modifier.fillMaxWidth())
+    }
+}
+
+/** An arrow and a word between the tiles of [MaskDiagram]. */
+@Composable
+private fun DiagramStep(icon: ImageVector, label: String, color: Color, up: Boolean = false) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(18.dp).rotate(if (up) 180f else 0f))
+        Text(label, style = MaterialTheme.typography.labelLarge, color = color)
+    }
+}
+
+/** A phrase as rows of word-shaped bars, in [tone], with its [label]. */
+@Composable
+private fun PhraseTile(label: String, sub: String?, tone: Color, modifier: Modifier) {
+    val shape = RoundedCornerShape(12.dp)
+    Column(
+        modifier.clip(shape).background(tone.copy(alpha = 0.08f)).border(1.dp, tone.copy(alpha = 0.35f), shape)
+            .padding(10.dp),
+        verticalArrangement = Arrangement.spacedBy(5.dp),
+    ) {
+        // Bars of word-like lengths, the same pattern every time.
+        val rows = listOf(listOf(1f, 0.7f, 0.9f, 0.6f), listOf(0.6f, 1f, 0.75f, 0.85f), listOf(0.85f, 0.6f, 1f, 0.7f))
+        for (r in rows) {
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                for (w in r) {
+                    Box(Modifier.weight(1f)) {
+                        Box(Modifier.fillMaxWidth(w).height(6.dp).clip(CircleShape).background(tone.copy(alpha = 0.65f)))
+                    }
+                }
+            }
+        }
+        Spacer(Modifier.height(1.dp))
+        Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
+        if (sub != null) Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/** The password: a lock and dots. */
+@Composable
+private fun PasswordTile(modifier: Modifier) {
+    val c = MaterialTheme.colorScheme
+    val tone = c.onSurfaceVariant
+    val shape = RoundedCornerShape(12.dp)
+    Column(
+        modifier.clip(shape).background(tone.copy(alpha = 0.06f)).border(1.dp, tone.copy(alpha = 0.3f), shape)
+            .padding(10.dp),
+        verticalArrangement = Arrangement.spacedBy(5.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Icon(Icons.Lock, contentDescription = null, tint = tone, modifier = Modifier.size(18.dp))
+            Text("••••••", color = tone, style = MaterialTheme.typography.titleSmall, maxLines = 1)
+        }
+        Spacer(Modifier.weight(1f))
+        Text("Password", style = MaterialTheme.typography.labelLarge, color = c.onSurface)
     }
 }

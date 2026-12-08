@@ -90,6 +90,8 @@ First version.
   mirroring (undocumented, as banking apps use it; if the canvas isn't found the screen is drawn as usual, and one
   constant in `ContentView.swift` turns it off). The cover and the screenshot warning stay. Not yet tried on a
   device.
+- The idea in one picture, on the start page and in About: your seed phrase + a password ⇄ the masked phrase,
+  another valid seed phrase, the one you store. Words are drawn as bars; a screen reader hears one sentence.
 - Confirmations as in SeedTag: Back from the words, the password, a result or the copy being checked asks before
   clearing it; **✕** asks before closing Seedcoy; a Settings link asks if leaving would clear something; a web link
   always asks, and says the page needs the internet. They're drawn in the app's own window, not as dialogs. Behind
