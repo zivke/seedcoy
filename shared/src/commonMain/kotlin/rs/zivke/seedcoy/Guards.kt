@@ -3,6 +3,18 @@
 
 package rs.zivke.seedcoy
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Icon
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -97,6 +109,9 @@ internal fun Veiled(state: AppState, content: @Composable () -> Unit) {
 @Composable
 private fun BoxScope.VeilCover(veil: Veil, state: AppState) {
     val c = MaterialTheme.colorScheme
+    val haptic = LocalHapticFeedback.current
+    // A buzz when Still there? comes up: the phone may be lying face down. Needs no permission.
+    LaunchedEffect(veil) { if (veil == Veil.StillThere) haptic.performHapticFeedback(HapticFeedbackType.LongPress) }
     Box(
         Modifier.matchParentSize()
             .background(c.background)
@@ -104,26 +119,60 @@ private fun BoxScope.VeilCover(veil: Veil, state: AppState) {
         contentAlignment = Alignment.Center,
     ) {
         Column(
-            Modifier.padding(24.dp).clip(RoundedCornerShape(16.dp)).background(c.surfaceContainerHigh).padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            Modifier.safeDrawingPadding().padding(24.dp).widthIn(max = 480.dp).fillMaxWidth()
+                .clip(RoundedCornerShape(24.dp)).background(c.surfaceContainerHigh).padding(24.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             when (veil) {
                 Veil.StillThere -> {
-                    val minutes = AppState.IDLE_GRACE_MS / 60_000
-                    Text("Still there?", style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+                    var left by remember { mutableStateOf(AppState.IDLE_GRACE_MS / 1000) }
+                    LaunchedEffect(Unit) {
+                        while (left > 0) {
+                            delay(1000)
+                            left--
+                        }
+                    }
+                    Icon(Icons.Lock, contentDescription = null, tint = c.primary, modifier = Modifier.size(36.dp))
                     Text(
-                        "Nothing was touched for a while, so the screen is hidden. If nothing is touched in the next " +
-                            "$minutes minute${if (minutes == 1L) "" else "s"}, Seedcoy clears what you entered.",
-                        style = MaterialTheme.typography.bodyMedium,
+                        "Still there?",
+                        style = MaterialTheme.typography.headlineSmall,
+                        modifier = Modifier.semantics { heading() },
                     )
-                    Button(onClick = { state.touched() }, Modifier.fillMaxWidth()) { Text("I'm still here") }
+                    Text(
+                        "Nothing was touched for a while, so the screen is hidden. Seedcoy clears what you entered in",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = c.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                    )
+                    // Read once, not every second: a screen reader would otherwise talk over everything.
+                    Text(
+                        "${left / 60}:${(left % 60).toString().padStart(2, '0')}",
+                        style = MaterialTheme.typography.displaySmall.copy(fontFeatureSettings = "tnum"),
+                        color = c.onSurface,
+                        modifier = Modifier.clearAndSetSemantics {
+                            contentDescription = "${AppState.IDLE_GRACE_MS / 60_000} minutes"
+                        },
+                    )
+                    Button(onClick = { state.touched() }, Modifier.fillMaxWidth().height(52.dp)) { Text("Keep going") }
+                    OutlinedButton(onClick = { state.wipe() }, Modifier.fillMaxWidth().height(52.dp)) {
+                        Text("Clear now", color = c.error)
+                    }
                 }
                 Veil.Paused -> {
-                    Text("Seedcoy is in the background", style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+                    Icon(Icons.EyeOff, contentDescription = null, tint = c.primary, modifier = Modifier.size(36.dp))
+                    Text(
+                        "Seedcoy is in the background",
+                        style = MaterialTheme.typography.headlineSmall,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.semantics { heading() },
+                    )
                     Text(
                         "Another window is in front of Seedcoy, so its screen is hidden. Go back to Seedcoy to " +
                             "continue. If nothing is touched, what you entered is cleared after a few minutes.",
                         style = MaterialTheme.typography.bodyMedium,
+                        color = c.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
                     )
                 }
             }
@@ -148,12 +197,10 @@ internal fun Banners(state: AppState, openSettings: ((SettingsPage) -> Unit)?) {
     // Settings is another app: going there stops Seedcoy, which clears what was entered. The link says so.
     val settingsLink: @Composable (String, SettingsPage) -> Unit = { label, page ->
         if (openSettings != null) {
-            TextButton(onClick = { openSettings(page) }) {
-                Text(if (state.holdsSecrets) "$label (clears what you entered)" else label)
-            }
+            NoticeAction(if (state.holdsSecrets) "$label (clears what you entered)" else label) { openSettings(page) }
         }
     }
-    Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (d.overlayDetected) {
             Banner(
                 NoticeKind.Error,
@@ -180,7 +227,7 @@ internal fun Banners(state: AppState, openSettings: ((SettingsPage) -> Unit)?) {
                 if (!online.airplane) "Airplane mode is off" else "${online.stillOn} still on",
                 "Another app on this phone could send out what you type or see here. " +
                     if (!online.airplane) "Turn airplane mode on before you go on." else "Turn it off before you go on.",
-            ) { TextButton(onClick = { d.offlineHiddenFor = online }) { Text("Hide") } }
+            ) { NoticeAction("Hide") { d.offlineHiddenFor = online } }
         }
         if (apps.isNotEmpty()) AccessibilityBanner(apps, d.hidesFromNonTools, { d.accessibilityHiddenFor = apps }) {
             settingsLink("Open settings", SettingsPage.Accessibility)
@@ -193,10 +240,8 @@ internal fun Banners(state: AppState, openSettings: ((SettingsPage) -> Unit)?) {
                     "VoiceOver, say). It may read aloud the words, or each key of a password, and pass what it reads to " +
                     "a text-to-speech app. If you don't need it now, turn it off before you enter a seed phrase.",
             ) {
-                Row {
-                    settingsLink("Open settings", SettingsPage.Accessibility)
-                    TextButton(onClick = { d.speakingHidden = true }) { Text("Hide") }
-                }
+                settingsLink("Open settings", SettingsPage.Accessibility)
+                NoticeAction("Hide") { d.speakingHidden = true }
             }
         }
     }
@@ -226,10 +271,8 @@ private fun AccessibilityBanner(
             if (hidesFromNonTools) " Seedcoy hides its screen from apps that aren't accessibility tools, but a " +
                 "malicious app can pretend to be one." else " On this Android version, Seedcoy can't hide its screen from them.",
     ) {
-        Row {
-            settings()
-            TextButton(onClick = hide) { Text("Hide") }
-        }
+        settings()
+        NoticeAction("Hide", hide)
     }
 }
 

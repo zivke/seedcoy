@@ -1,8 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 zivke
 
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
 package rs.zivke.seedcoy
 
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.graphics.takeOrElse
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -352,9 +360,27 @@ internal fun NoticeCard(
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             if (title != null) Text(title, color = fg, style = MaterialTheme.typography.titleSmall)
             Text(text, color = fg, style = MaterialTheme.typography.bodyMedium)
-            if (actions != null) Box(Modifier.padding(top = 2.dp)) { actions() }
+            if (actions != null) {
+                CompositionLocalProvider(LocalNoticeAccent provides noticeAccent(kind)) {
+                    FlowRow(Modifier.padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) { actions() }
+                }
+            }
         }
     }
+}
+
+private val LocalNoticeAccent = staticCompositionLocalOf { Color.Unspecified }
+
+/** A link-like button in a notice: flush with its text, in the notice's accent colour. */
+@Composable
+internal fun NoticeAction(label: String, onClick: () -> Unit) {
+    TextButton(
+        onClick = onClick,
+        // A min width above zero turns off the button's own 58 dp minimum, which would centre a short label.
+        modifier = Modifier.widthIn(min = 1.dp),
+        contentPadding = PaddingValues(horizontal = 0.dp, vertical = 8.dp),
+        colors = ButtonDefaults.textButtonColors(contentColor = LocalNoticeAccent.current.takeOrElse { MaterialTheme.colorScheme.primary }),
+    ) { Text(label, style = MaterialTheme.typography.labelLarge) }
 }
 
 // ============================================================ layout ===

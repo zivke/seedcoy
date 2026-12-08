@@ -90,7 +90,8 @@ offline, as fast as Argon2id allows.
   - text the UI has already drawn on screen.
 
   Leaving the app (home, Recents, screen off) drops every phrase and password and returns to the start, and after 3
-  minutes without a touch *Still there?* covers the screen and a minute later clears it. But the phone usually keeps
+  minutes without a touch *Still there?* covers the screen (with a buzz) and counts down a minute to clearing it;
+  *Clear now* doesn't wait. But the phone usually keeps
   the app's process in memory for a while, and the copies above stay in it until they're overwritten; only root
   access, a debugger or a forensic memory dump can read them. On Android, **✕** (Close Seedcoy, top right) ends
   the process, and they go with it. What no app can clear is outside its process, such as the screen's graphics

@@ -38,6 +38,9 @@ First version.
   guards the verification settings before every Gradle run); `tools/check-workflows.py` (actions pinned by commit
   SHA, read-only permissions, GitHub's own runners); `make check`; a weekly CI run and `seedcoy.py` on the newest
   Python. iOS-only downloads are verified leniently until `make deps-metadata-ios` records them on a Mac.
+- *Still there?*, as in SeedTag: a countdown to the clearing, *Keep going* and *Clear now*, and a buzz when it comes
+  up (the phone may be face down). A buzz too on a result, and on a checked copy (a different one for a mismatch).
+  Haptics need no permission.
 - The password step, as in SeedTag: the suggested password shown word by word, then hidden once you've written it
   down and typed again from the paper (*Show again* clears what you typed); *Different words* and *Type my own
   instead* ask first. A typed password gets a three-bar strength meter, is refused with stray spaces, gets a warning

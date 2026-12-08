@@ -3,6 +3,9 @@
 
 package rs.zivke.seedcoy
 
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -623,6 +626,8 @@ private fun MaskButton(state: AppState, onSubmit: () -> Unit) {
 @Composable
 private fun ColumnScope.ResultStep(state: AppState) {
     val masking = state.masking
+    val haptic = LocalHapticFeedback.current
+    LaunchedEffect(Unit) { haptic.performHapticFeedback(HapticFeedbackType.Confirm) }
     StepLayout(
         content = {
             FlowHeader(state)
@@ -681,6 +686,10 @@ private fun ColumnScope.CheckStep(state: AppState) {
             PhraseEditor(state.check, countLocked = true)
             if (state.check.complete) {
                 val wrong = state.checkMismatches()
+                val haptic = LocalHapticFeedback.current
+                LaunchedEffect(wrong) {
+                    haptic.performHapticFeedback(if (wrong.isEmpty()) HapticFeedbackType.Confirm else HapticFeedbackType.Reject)
+                }
                 if (wrong.isEmpty()) Notice("✓ Your copy matches.", NoticeKind.Success)
                 else Notice("Your copy differs at word ${wrong.joinToString(", ")}. Correct it.", NoticeKind.Error)
             }
