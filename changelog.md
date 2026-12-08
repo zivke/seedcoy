@@ -99,6 +99,8 @@ First version.
   a 2x font's and a tablet's size; it fails if one throws or draws nothing. `make screenshots` keeps the 144
   pictures, light and dark, in `build/screenshots`. A test-only desktop target in `shared` (nothing of it ships),
   with Compose Hot Reload turned off so its development server stays out of the build.
+- Advice cards: the start page's checklist and the next steps are numbered, in the order to do them; the empty ring
+  beside every card, which looked like a radio button, is gone.
 - Every text the app shows is in one catalogue, `Texts.kt`, ready for translations: a translation overrides what it
   translates, and the app picks it by the phone's language. Texts with numbers or choices are whole sentences, so
   plurals and word order are the translation's own. A test keeps new sentences from being written anywhere else.

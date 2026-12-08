@@ -710,7 +710,7 @@ private fun ColumnScope.ResultStep(state: AppState) {
                     )
                 } else {
                     SectionLabel(T.nextSteps(state.adviceLevel?.title.orEmpty()))
-                    for (step in steps) AdviceItem(step)
+                    steps.forEachIndexed { i, step -> AdviceItem(step, i + 1) }
                 }
             } else {
                 Notice(

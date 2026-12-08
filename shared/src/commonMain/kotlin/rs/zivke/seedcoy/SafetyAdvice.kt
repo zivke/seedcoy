@@ -4,7 +4,6 @@
 package rs.zivke.seedcoy
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -24,7 +23,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -57,7 +58,7 @@ internal fun BeforeYouStart(state: AppState) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         SectionLabel(T.beforeYouStart)
         LevelPicker(state)
-        for (item in checklist(state.adviceLevel, canClose = state.closeAvailable)) AdviceItem(item)
+        checklist(state.adviceLevel, canClose = state.closeAvailable).forEachIndexed { i, item -> AdviceItem(item, i + 1) }
     }
 }
 
@@ -109,8 +110,13 @@ private fun LevelPicker(state: AppState) {
 /** One piece of advice: a title, a line on what to do, and why, behind *Learn more*. */
 internal class Advice(val title: String, val text: String, val details: String? = null)
 
+/**
+ * [number]: its place in an ordered list (the checklist, the next steps), drawn as a numbered badge. Null for advice
+ * that isn't a step in a sequence (the password step's, the wallet checks): no marker, since an empty ring would look
+ * like a radio button or a checkbox, and nothing here can be ticked.
+ */
 @Composable
-internal fun AdviceItem(item: Advice) {
+internal fun AdviceItem(item: Advice, number: Int? = null) {
     var open by remember(item.title) { mutableStateOf(false) }
     val c = MaterialTheme.colorScheme
     Row(
@@ -118,8 +124,20 @@ internal fun AdviceItem(item: Advice) {
             .padding(start = 14.dp, end = 14.dp, top = 14.dp, bottom = if (item.details != null) 4.dp else 14.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        // A ring, as on a printed checklist: the advice is for ticking off, not a status.
-        Box(Modifier.padding(top = 2.dp).size(18.dp).border(2.dp, c.primary, CircleShape))
+        if (number != null) {
+            Box(
+                Modifier.size(22.dp).clip(CircleShape).background(c.primaryContainer),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    "$number",
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = c.onPrimaryContainer,
+                    maxLines = 1,
+                )
+            }
+        }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(item.title, style = MaterialTheme.typography.titleSmall, color = c.onSurface)
             Text(item.text, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
