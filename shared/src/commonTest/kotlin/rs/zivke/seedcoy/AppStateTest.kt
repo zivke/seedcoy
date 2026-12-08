@@ -427,6 +427,19 @@ class ConfirmTest {
     }
 
     @Test
+    fun everyLicenceIsShownWithWhatItCovers() {
+        // LicenseTexts is generated from LICENSES/: a licence file added there must be listed in the app too.
+        assertEquals(LicenseTexts.byId.keys, LICENSE_USES.map { it.first }.toSet())
+        assertTrue(LicenseTexts.byId.getValue("GPL-3.0-or-later").startsWith("GNU GENERAL PUBLIC LICENSE") ||
+            "GNU GENERAL PUBLIC LICENSE" in LicenseTexts.byId.getValue("GPL-3.0-or-later"))
+        val s = AppState()
+        s.open(Screen.About)
+        s.screen = Screen.Licenses
+        assertTrue(s.back())
+        assertEquals(Screen.About, s.screen)
+    }
+
+    @Test
     fun unmaskingHintsAtWordsOffTheList() {
         val s = AppState()
         s.open(Screen.Unmask)

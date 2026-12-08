@@ -55,11 +55,16 @@ class AppController {
     /** Drops every phrase and password and returns to the start page. */
     fun wipe() = state.wipe()
 
+    /** The app's version (versionName, CFBundleShortVersionString), for About; set by the platform. */
+    var version: String?
+        get() = state.version
+        set(value) { state.version = value }
+
     /** Someone is there (a touch, or a screen reader's touch exploration): restarts the idle timeout. */
     fun touched() = state.touched()
 }
 
-enum class Screen { Home, Mask, Unmask, About }
+enum class Screen { Home, Mask, Unmask, About, Licenses }
 
 enum class Step { Phrase, Review, Password, Working, Result, Check }
 
@@ -106,6 +111,7 @@ internal class AppState {
     /** [AppController.close] and [AppController.openSettings]: set by the platform before the UI is shown. */
     var close: (() -> Unit)? = null
     var openSettings: ((SettingsPage) -> Unit)? = null
+    var version: String? = null
     val closeAvailable: Boolean get() = close != null
     var screen by mutableStateOf(Screen.Home)
     var step by mutableStateOf(Step.Phrase)
@@ -252,6 +258,7 @@ internal class AppState {
         when {
             screen == Screen.Home -> {}
             screen == Screen.About -> screen = Screen.Home
+            screen == Screen.Licenses -> screen = Screen.About
             step == Step.Check -> {
                 check.clear()
                 step = Step.Result

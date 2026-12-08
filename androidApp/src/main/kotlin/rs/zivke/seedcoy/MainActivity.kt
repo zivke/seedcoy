@@ -63,6 +63,7 @@ class MainActivity : ComponentActivity() {
         })
         controller.close = ::closeSeedcoy
         controller.openSettings = ::openSettings
+        controller.version = runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull()
         device.hidesFromNonTools = Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE
         device.debuggingCanMirror = Build.VERSION.SDK_INT <= Build.VERSION_CODES.R
         setContent { App(controller) }

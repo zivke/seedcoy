@@ -48,7 +48,7 @@ tool to do the same on any computer.
    password** keeps the masked words. English BIP39 phrases only: not Electrum, SLIP-39 or Monero seeds.
 
 Before anything clears what you typed or what's on screen, Seedcoy asks: Back from the words, the password, a result
-or the copy being checked; **✕** (Close Seedcoy, Android); a banner's link to Settings; the Donate link. The question
+or the copy being checked; **✕** (Close Seedcoy, Android); a banner's link to Settings; the Source code and Donate links. The question
 says what would be lost, and *Stay* (or Back, or a tap beside it) keeps everything. Behind every question but
 *Close Seedcoy?* (which says to write down what's on screen first), the screen is blurred, or covered on Android
 8–11, where blur doesn't work: words or a password may be on it. It's drawn in Seedcoy's own window, not as a
@@ -372,7 +372,7 @@ if the phone is compromised, so may be your seed. The app says so on its start p
 
 Seedcoy is free and has no ads. If you've found it useful, you can support its development with a
 [donation](https://github.com/zivke/.github/blob/main/DONATE.md). The About page (*How it works*) has the same link;
-it's the app's only link, and opens in the browser only when tapped.
+it and **Source code** are the app's only links, and open in the browser only when tapped (and confirmed).
 
 ## License
 

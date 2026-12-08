@@ -38,6 +38,9 @@ First version.
   guards the verification settings before every Gradle run); `tools/check-workflows.py` (actions pinned by commit
   SHA, read-only permissions, GitHub's own runners); `make check`; a weekly CI run and `seedcoy.py` on the newest
   Python. iOS-only downloads are verified leniently until `make deps-metadata-ios` records them on a Mac.
+- About, as in SeedTag: the version, grouped sections (How it works, Safety, Privacy, Open source), Closing
+  Seedcoy, a Source code link (asked first, like Donate) and a Licences page with the full texts, generated from
+  `LICENSES/` at build time.
 - Results, as in SeedTag: a screen reader announces the result (never the words); after unmasking, what to check
   if the wallet looks empty (a BIP39 passphrase, another account or address type, a typo) and *Try another
   password*, which keeps the masked words; *When you're done* with Close Seedcoy (Android) and the restart advice.

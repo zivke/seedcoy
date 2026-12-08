@@ -3,6 +3,13 @@
 
 package rs.zivke.seedcoy
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.runtime.LaunchedEffect
@@ -81,6 +88,7 @@ fun App(controller: AppController) {
                         when (state.screen) {
                             Screen.Home -> HomeScreen(state)
                             Screen.About -> AboutScreen(state)
+                            Screen.Licenses -> LicensesScreen(state)
                             Screen.Mask, Screen.Unmask -> FlowScreen(state)
                         }
                     }
@@ -765,9 +773,29 @@ private fun ColumnScope.CheckStep(state: AppState) {
 
 @Composable
 private fun ColumnScope.AboutScreen(state: AppState) {
+    val c = MaterialTheme.colorScheme
     TopBar(state, "How it works", onBack = { state.back() })
     StepLayout(
         content = {
+            Row(
+                Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).background(c.surfaceContainer).padding(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Image(MaskedCoin, contentDescription = null, modifier = Modifier.size(56.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text("Seedcoy", style = MaterialTheme.typography.titleLarge)
+                    Text(
+                        listOfNotNull(state.version?.let { "Version $it" }, "beta", "format ${Seedcoy.FORMAT}")
+                            .joinToString(" · "),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = c.onSurfaceVariant,
+                    )
+                    Text("Free and open source, GPL-3.0", style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
+                }
+            }
+
+            SectionLabel("How it works")
             Section(
                 "What Seedcoy does",
                 "Your seed phrase's 128 to 256 bits go through a 4-round Feistel network keyed by Argon2id of your " +
@@ -794,10 +822,17 @@ private fun ColumnScope.AboutScreen(state: AppState) {
                     "Check an unmasked phrase by its wallet: restored in your wallet app, it must show your addresses.",
             )
             Section(
+                "BIP39 passphrase",
+                "If your wallet also uses a BIP39 passphrase (a \"25th word\"), that's separate: you still need it " +
+                    "after unmasking. Seedcoy works with English BIP39 phrases only: not Electrum, SLIP-39 or Monero seeds.",
+            )
+            Section(
                 "Without this app",
                 "FORMAT.md describes the method precisely, and seedcoy.py (one file of Python, free to use for any " +
                     "purpose) masks and unmasks on any computer, offline. Both are in Seedcoy's repository.",
             )
+
+            SectionLabel("Safety")
             Section(
                 "What it protects, and what it doesn't",
                 "No network permission, no text fields (its own keyboards), no clipboard, no backups; on Android, " +
@@ -823,30 +858,113 @@ private fun ColumnScope.AboutScreen(state: AppState) {
                     "HEIR-SHEET.md what your heirs need to know.",
             )
             Section(
-                "BIP39 passphrase",
-                "If your wallet also uses a BIP39 passphrase (a \"25th word\"), that's separate: you still need it " +
-                    "after unmasking.",
+                "Closing Seedcoy",
+                if (state.closeAvailable) {
+                    "✕ at the top right clears everything and ends Seedcoy, so even the copies in memory that clearing " +
+                        "can't reach go with it. Then restart the phone before it goes back online."
+                } else {
+                    "Leaving Seedcoy clears everything. To end it too, swipe it away in the app switcher, then restart " +
+                        "the phone before it goes back online."
+                },
             )
-            Section("Use at your own risk", DISCLAIMER)
+
+            SectionLabel("Privacy")
             Section(
-                "Support Seedcoy",
+                "Nothing leaves the phone",
+                "Seedcoy has no network permission, no analytics, no crash reports, no account and no ads. It saves " +
+                    "nothing: not your phrases, not your password, not your settings. The safety level resets each time " +
+                    "it opens. The two links below open in your browser, only when you tap them.",
+            )
+
+            SectionLabel("Open source")
+            Section(
+                "Read it, build it, check it",
+                "Seedcoy's code, FORMAT.md, seedcoy.py and the test vectors are public: GPL-3.0-or-later, and 0BSD for " +
+                    "the format, seedcoy.py and the vectors, so anyone can recover a phrase without this app.",
+            )
+            LinkRow(Icons.Eye, "Source code", REPO_URL.removePrefix("https://")) { state.askLink(REPO_URL) }
+            LinkRow(Icons.Info, "Licences", "The full texts of the licences Seedcoy and its parts use") {
+                state.screen = Screen.Licenses
+            }
+
+            SectionLabel("Use at your own risk")
+            Text(DISCLAIMER, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
+
+            SectionLabel("Support Seedcoy")
+            Text(
                 "Seedcoy is free and has no ads. If you've found it useful, you can support its development with a " +
-                    "donation.",
+                    "donation. The page opens in your browser; leaving Seedcoy clears what you've typed in it.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = c.onSurfaceVariant,
             )
             // Opened in the browser, only when tapped and confirmed (Confirmation). Leaving Seedcoy clears what was
             // entered (MainActivity.onStop, ContentView on iOS).
-            TextButton(onClick = { state.askLink(DONATE_URL) }) { Text("Donate") }
-            Text(
-                "The link opens in your browser. Leaving Seedcoy clears what you've typed in it.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            OutlinedButton(onClick = { state.askLink(DONATE_URL) }, Modifier.fillMaxWidth().height(48.dp)) { Text("Donate") }
         },
         bottom = {},
     )
 }
 
-/** Where to donate (as in SeedTag). The app's only link: opened in the browser, only when tapped. */
+/** A tappable row: an icon, a title and a line, and a chevron. */
+@Composable
+private fun LinkRow(icon: ImageVector, title: String, subtitle: String, onClick: () -> Unit) {
+    val c = MaterialTheme.colorScheme
+    Row(
+        Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).background(c.surfaceContainer)
+            .clickable(role = Role.Button, onClick = onClick).padding(14.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icon, contentDescription = null, tint = c.primary, modifier = Modifier.size(22.dp))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(title, style = MaterialTheme.typography.titleSmall)
+            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
+        }
+        Icon(Icons.Forward, contentDescription = null, tint = c.onSurfaceVariant, modifier = Modifier.size(18.dp))
+    }
+}
+
+/** What each licence covers, in the order shown; the texts come from LICENSES/ (LicenseTexts, generated). */
+internal val LICENSE_USES = listOf(
+    "GPL-3.0-or-later" to "Seedcoy itself",
+    "0BSD" to "FORMAT.md, seedcoy.py and the test vectors",
+    "MIT" to "The BIP39 English word list (BIP-0039's authors)",
+    "Apache-2.0" to "Kotlin, kotlinx.coroutines, Compose Multiplatform and AndroidX",
+)
+
+@Composable
+private fun ColumnScope.LicensesScreen(state: AppState) {
+    TopBar(state, "Licences", onBack = { state.back() })
+    StepLayout(
+        content = {
+            for ((id, uses) in LICENSE_USES) {
+                var open by remember(id) { mutableStateOf(false) }
+                val c = MaterialTheme.colorScheme
+                Column(
+                    Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).background(c.surfaceContainer)
+                        .padding(start = 14.dp, end = 14.dp, top = 14.dp, bottom = 4.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Text(id, style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
+                    Text(uses, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
+                    if (open) {
+                        Text(
+                            LicenseTexts.byId.getValue(id),
+                            style = MaterialTheme.typography.bodySmall,
+                            fontFamily = FontFamily.Monospace,
+                            modifier = Modifier.padding(top = 8.dp),
+                        )
+                    }
+                    NoticeAction(if (open) "Hide the text" else "Show the text") { open = !open }
+                }
+            }
+        },
+        bottom = {},
+    )
+}
+
+/** The app's two links, both in About: opened in the browser, only when tapped and confirmed (as in SeedTag). */
+private const val REPO_URL = "https://github.com/zivke/seedcoy"
 private const val DONATE_URL = "https://github.com/zivke/.github/blob/main/DONATE.md"
 
 /** On the start page, at every safety level. */

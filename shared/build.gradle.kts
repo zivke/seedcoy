@@ -44,3 +44,28 @@ kotlin {
         }
     }
 }
+
+// The licence texts the app shows (About › Licences), generated from LICENSES/ at build time, so the two can't
+// drift apart: one Kotlin object, LicenseTexts, with each text under its SPDX id.
+val generateLicenseTexts by tasks.registering {
+    val inDir = rootProject.layout.projectDirectory.dir("LICENSES").asFile
+    val outDir = layout.buildDirectory.dir("generated/licenses/kotlin").get().asFile
+    inputs.dir(inDir)
+    outputs.dir(outDir)
+    doLast {
+        val files = inDir.listFiles { f -> f.name.endsWith(".txt") }!!.sortedBy { it.name }
+        val body = files.joinToString("") { f ->
+            val text = f.readText()
+            require('$' !in text && "\"\"\"" !in text) { "${f.name}: can't go into a raw string" }
+            "        \"${f.name.removeSuffix(".txt")}\" to \"\"\"$text\"\"\",\n"
+        }
+        val out = File(outDir, "rs/zivke/seedcoy/LicenseTexts.kt")
+        out.parentFile.mkdirs()
+        out.writeText(
+            "// Generated from LICENSES/ by :shared:generateLicenseTexts. Don't edit.\n\n" +
+                "package rs.zivke.seedcoy\n\n" +
+                "internal object LicenseTexts {\n    val byId: Map<String, String> = linkedMapOf(\n$body    )\n}\n",
+        )
+    }
+}
+kotlin.sourceSets.commonMain { kotlin.srcDir(generateLicenseTexts) }
