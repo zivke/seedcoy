@@ -20,6 +20,9 @@ kotlin {
         withHostTest {}
         compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
     }
+    // The desktop JVM, for tests only: every screen rendered at a phone's, a narrow phone's, a large font's and a
+    // tablet's size (ScreensTest; `make screenshots` keeps the pictures). Nothing built for it ships.
+    jvm()
     listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
         target.binaries.framework {
             baseName = "Shared"
@@ -42,7 +45,16 @@ kotlin {
         commonTest.dependencies {
             implementation(kotlin("test"))
         }
+        // Skia for Linux x64, to draw off screen: the dev container's and CI's machine.
+        jvmTest.dependencies {
+            implementation(libs.compose.desktop.linux)
+        }
     }
+}
+
+// `make screenshots`: ScreensTest also writes the pictures, to the folder given.
+tasks.named<Test>("jvmTest") {
+    providers.gradleProperty("screenshots").orNull?.let { systemProperty("seedcoy.screenshots", it) }
 }
 
 // The licence texts the app shows (About › Licences), generated from LICENSES/ at build time, so the two can't

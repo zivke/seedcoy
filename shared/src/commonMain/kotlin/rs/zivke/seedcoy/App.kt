@@ -67,6 +67,8 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import rs.zivke.seedcoy.core.Seedcoy
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.foundation.layout.RowScope
 
 /** The whole app, on Android and iOS alike. */
 @Composable
@@ -517,12 +519,7 @@ private fun ColumnScope.RepeatSuggested(state: AppState, onSubmit: () -> Unit) {
             )
             // The suggestion itself, hidden for good: not even its length is drawn.
             val c = MaterialTheme.colorScheme
-            Row(
-                Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).background(c.surfaceContainer)
-                    .padding(start = 14.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
+            val label: @Composable RowScope.() -> Unit = {
                 Icon(Icons.Lock, contentDescription = null, tint = c.onSurfaceVariant, modifier = Modifier.size(20.dp))
                 Text(
                     "Suggested password · ${pw.suggestedWords().size} words, hidden",
@@ -530,7 +527,22 @@ private fun ColumnScope.RepeatSuggested(state: AppState, onSubmit: () -> Unit) {
                     color = c.onSurfaceVariant,
                     modifier = Modifier.weight(1f),
                 )
-                TextButton(onClick = { state.showPasswordAgain() }) { Text("Show again") }
+            }
+            val box = Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).background(c.surfaceContainer)
+                .padding(start = 14.dp, end = 4.dp, top = 4.dp, bottom = 4.dp)
+            if (LocalDensity.current.fontScale <= 1.3f) {
+                Row(box, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    label()
+                    TextButton(onClick = { state.showPasswordAgain() }) { Text("Show again") }
+                }
+            } else {
+                // A large font: beside the button, the text would get a few letters' width.
+                Column(box.padding(top = 8.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        label()
+                    }
+                    TextButton(onClick = { state.showPasswordAgain() }, Modifier.align(Alignment.End)) { Text("Show again") }
+                }
             }
             SecretField("Typed from your copy", pw, PwField.Confirm, revealDefault = false)
             MatchLine(state)

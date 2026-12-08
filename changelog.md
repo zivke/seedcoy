@@ -92,6 +92,13 @@ First version.
   device.
 - The idea in one picture, on the start page and in About: your seed phrase + a password ⇄ the masked phrase,
   another valid seed phrase, the one you store. Words are drawn as bars; a screen reader hears one sentence.
+- Every tag's APK is built twice in CI, on two runner images, and the run fails unless both are byte-identical.
+  F-Droid's metadata is ready (`fastlane/`), so F-Droid can become a second, independent builder after the first
+  signed release (RELEASING.md).
+- `ScreensTest` (in `make test-shared`, so in CI): every screen drawn off screen at a phone's, a 360 dp phone's,
+  a 2x font's and a tablet's size; it fails if one throws or draws nothing. `make screenshots` keeps the 144
+  pictures, light and dark, in `build/screenshots`. A test-only desktop target in `shared` (nothing of it ships),
+  with Compose Hot Reload turned off so its development server stays out of the build.
 - Confirmations as in SeedTag: Back from the words, the password, a result or the copy being checked asks before
   clearing it; **✕** asks before closing Seedcoy; a Settings link asks if leaving would clear something; a web link
   always asks, and says the page needs the internet. They're drawn in the app's own window, not as dialogs. Behind

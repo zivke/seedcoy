@@ -28,7 +28,7 @@ OUT        := androidApp/build/outputs/apk
 
 .DEFAULT_GOAL := help
 .PHONY: help test test-core test-shared test-py test-slow build build-test debug install-debug run-debug connect \
-        ios-test ios-project ios-build ios-check ios-pinned deps-metadata deps-metadata-ios check-deps wrapper-check check \
+        screenshots ios-test ios-project ios-build ios-check ios-pinned deps-metadata deps-metadata-ios check-deps wrapper-check check \
         check-shell check-workflows clean
 
 ## help: list the targets
@@ -50,9 +50,15 @@ test: test-core test-shared test-py
 test-core: wrapper-check
 	$(GRADLE) :core:jvmTest
 
-## test-shared: the UI state, the guards and the safety levels (against SAFETY-LEVELS.md) on the JVM
+## test-shared: the UI state, the guards, the safety levels (against SAFETY-LEVELS.md), and every screen drawn at four sizes
 test-shared: wrapper-check
-	$(GRADLE) :shared:testAndroidHostTest
+	$(GRADLE) :shared:testAndroidHostTest :shared:jvmTest
+
+## screenshots: every screen at a phone's, a narrow phone's, a 2x font's and a tablet's size, light and dark, in build/screenshots
+screenshots: wrapper-check
+	rm -rf build/screenshots
+	$(GRADLE) :shared:jvmTest --rerun -Pscreenshots=$(CURDIR)/build/screenshots
+	@echo ">> build/screenshots: $$(ls build/screenshots | wc -l) pictures"
 
 ## test-py: seedcoy.py against vectors/, and the Kotlin vectors in sync with them
 test-py:
@@ -137,7 +143,7 @@ ios-check:
 deps-metadata: wrapper-check
 	@home="$$(mktemp -d)"; trap 'rm -rf "$$home"' EXIT; \
 	GRADLE_USER_HOME="$$home" $(GRADLE_RUN) --no-daemon --write-verification-metadata sha256 \
-		help :core:jvmTest :shared:testAndroidHostTest :androidApp:assembleDebug :androidApp:assembleRelease && \
+		help :core:jvmTest :shared:testAndroidHostTest :shared:jvmTest :androidApp:assembleDebug :androidApp:assembleRelease && \
 	GRADLE_USER_HOME="$$home" python3 tools/check-deps.py
 
 ## deps-metadata-ios: (Mac) add the iOS builds' files (klibs, Kotlin/Native for macOS) to the same file, then cross-check

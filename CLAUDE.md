@@ -22,7 +22,8 @@ Sister project of SeedTag (same owner), whose tooling, keyboards and APK checks 
   reports: overlays, accessibility apps, debugging, radios, paused), `Guards.kt` (idle timeout, the veil, the
   banners), `SafetyLevel.kt` and `SafetyAdvice.kt` (the advice levels), `Confirmation.kt` (SeedTag's confirmation
   dialogs, drawn in the window: `AppState.confirm`). Tests in `androidHostTest`
-  (`make test-shared`, on the JVM).
+  (`make test-shared`, on the JVM); `jvmTest`'s `ScreensTest` draws every screen at four sizes on a test-only
+  desktop target (`make screenshots` keeps the pictures: look at them after a UI change).
 - `androidApp/`: `MainActivity` (FLAG_SECURE, overlays hidden, obscured touches dropped and reported,
   accessibility data sensitive, autofill and content capture off, no Recents snapshot, settings and accessibility
   read into `DeviceState`, wipe on stop, ✕ ends the process).

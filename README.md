@@ -264,7 +264,8 @@ native code.
 
 Release APKs are unsigned; they're signed outside the container, so no signing key is ever where build scripts and
 dependencies run ([Signing a release](#signing-a-release)). `make check` runs the tests plus the workflow and shell
-checks; `make build-test` signs the release build with the debug key, to try R8's output on a phone.
+checks; `make screenshots` draws every screen at a phone's, a narrow phone's, a 2x font's and a tablet's size, light
+and dark, into `build/screenshots` (the same drawing runs in `make test-shared`, which fails if a screen breaks); `make build-test` signs the release build with the debug key, to try R8's output on a phone.
 
 ### iOS (a Mac with Xcode 16+ and JDK 17+)
 
@@ -330,7 +331,8 @@ Everything the build downloads is checked against a pinned checksum, so a tamper
   Python. `ios.yml` does the iOS side on macOS (the simulator tests, the app's build and `check-ios.sh`), on the
   same pushes; it's a workflow of its own because GitHub's macOS runners are sometimes short, and a job no runner
   picked up shouldn't make the Android result look red. Re-run it from the Actions tab.
-- **Independent build:** the release build is reproducible. Two clones of the same commit build byte-identical
+- **Independent build:** the release build is reproducible, and `build.yml` checks it on every tag: two runner
+  images (Ubuntu 24.04 and 22.04) build the APK, and the run fails unless they're byte-identical. Two clones of the same commit build byte-identical
   unsigned APKs in the dev container's image (its JDK, Android SDK and pinned aapt2 are part of what makes the
   bytes; `.gitattributes` keeps line endings LF). `.github/workflows/build.yml` runs `make test build` for every
   pushed `v*` tag, or when started by hand, in an image built from the same Dockerfile, and shows the APK's SHA-256
