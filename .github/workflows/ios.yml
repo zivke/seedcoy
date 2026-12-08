@@ -1,0 +1,47 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 zivke
+#
+# The same pushes as test.yml, on macOS: the core and the UI state on the iOS simulator, then the iOS app's build
+# and tools/check-ios.sh on it (no networking framework or API, nothing extra in Info.plist). A workflow of its own:
+# GitHub's macOS runners are sometimes short ("The job was not acquired by Runner"), and that shouldn't make the
+# Android result look red. Re-run it from the Actions tab, or run it by hand (workflow_dispatch).
+name: ios
+
+on:
+  push:
+    branches: ['**']
+    paths:
+      - '**'
+      - '!**.md'
+      - 'SAFETY-LEVELS.md'
+  schedule:
+    - cron: '47 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The runner's preinstalled JDK 21 (GitHub's macOS images set JAVA_HOME_21_arm64).
+      - name: Core and UI state on the iOS simulator
+        run: |
+          export JAVA_HOME="$JAVA_HOME_21_arm64"
+          make ios-test
+
+      - name: iOS app (simulator, unsigned), then check-ios.sh on it
+        run: |
+          export JAVA_HOME="$JAVA_HOME_21_arm64"
+          brew install xcodegen
+          make ios-build

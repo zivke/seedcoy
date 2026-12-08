@@ -325,7 +325,9 @@ Everything the build downloads is checked against a pinned checksum, so a tamper
   `make check-workflows` (part of `make check`) enforces it. `test.yml` runs the tests on every branch push that
   changes more than Markdown (SAFETY-LEVELS.md counts, since a test reads it), and weekly on `main`, so a pinned
   download that stops matching shows up before a release needs it; it also runs `seedcoy.py`'s tests on the newest
-  Python.
+  Python. `ios.yml` does the iOS side on macOS (the simulator tests, the app's build and `check-ios.sh`), on the
+  same pushes; it's a workflow of its own because GitHub's macOS runners are sometimes short, and a job no runner
+  picked up shouldn't make the Android result look red. Re-run it from the Actions tab.
 - **Independent build:** the release build is reproducible. Two clones of the same commit build byte-identical
   unsigned APKs in the dev container's image (its JDK, Android SDK and pinned aapt2 are part of what makes the
   bytes; `.gitattributes` keeps line endings LF). `.github/workflows/build.yml` runs `make test build` for every

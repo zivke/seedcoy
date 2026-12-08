@@ -84,6 +84,8 @@ First version.
   network permission to leave out, so it reads the built app: no networking or web framework linked, no
   networking API used (URL sessions, sockets, DNS, Network.framework, web views), nothing extra in Info.plist. The
   README says up front that iOS isn't released yet.
+- CI: the iOS job is a workflow of its own (`ios.yml`), so GitHub running short of macOS runners no longer turns
+  the Android result red.
 - Confirmations as in SeedTag: Back from the words, the password, a result or the copy being checked asks before
   clearing it; **✕** asks before closing Seedcoy; a Settings link asks if leaving would clear something; a web link
   always asks, and says the page needs the internet. They're drawn in the app's own window, not as dialogs. Behind

@@ -2,8 +2,8 @@
 # Copyright (C) 2026 zivke
 #
 # Every push that changes more than docs: make check (the tests, the workflow, shell and verification-settings
-# checks) and a debug APK through tools/check-apk.sh in the dev container's image, seedcoy.py on the newest Python,
-# and on macOS the core and the UI state on the iOS simulator and the iOS app's build. A push of only Markdown can't
+# checks) and a debug APK through tools/check-apk.sh in the dev container's image, and seedcoy.py on the newest
+# Python. iOS is in ios.yml, so a macOS runner GitHub can't provide doesn't turn this one red. A push of only Markdown can't
 # change a result (SAFETY-LEVELS.md excepted: SafetyLevelTest reads its table).
 # Also once a week on the default branch, so a pinned download that stops matching (the base image, an SDK file, a
 # dependency) shows up in a quiet week too, not first at a release.
@@ -67,23 +67,3 @@ jobs:
       # The build changed nothing Gradle verifies against (no metadata rewritten, no property added).
       - name: Verification settings unchanged
         run: git diff --exit-code -- gradle/ gradle.properties
-
-  ios:
-    runs-on: macos-15
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      # The runner's preinstalled JDK 21 (GitHub's macOS images set JAVA_HOME_21_arm64).
-      - name: Core and UI state on the iOS simulator
-        run: |
-          export JAVA_HOME="$JAVA_HOME_21_arm64"
-          make ios-test
-
-      - name: iOS app (simulator, unsigned)
-        run: |
-          export JAVA_HOME="$JAVA_HOME_21_arm64"
-          brew install xcodegen
-          make ios-build
