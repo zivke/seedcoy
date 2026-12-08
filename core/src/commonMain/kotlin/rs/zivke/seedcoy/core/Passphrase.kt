@@ -73,6 +73,72 @@ object Passphrase {
         return seen.size
     }
 
+    /**
+     * True if [chars] starts or ends with a space or has two in a row: invisible on paper, and easy to get wrong
+     * when it's typed again years later. Masking refuses it.
+     */
+    fun hasStraySpaces(chars: CharArray, length: Int): Boolean {
+        if (length == 0) return false
+        if (chars[0] == ' ' || chars[length - 1] == ' ') return true
+        for (i in 1 until length) if (chars[i] == ' ' && chars[i - 1] == ' ') return true
+        return false
+    }
+
+    /** The 1-based positions of the password's words that are also words of [phrase] (the phrase being masked). */
+    fun sharedWordPositions(chars: CharArray, length: Int, phrase: Collection<String>): List<Int> {
+        if (phrase.isEmpty()) return emptyList()
+        val out = ArrayList<Int>()
+        tokens(chars, length) { n, from, to ->
+            val w = Bip39.wordOf(chars, from, to)
+            if (w != null && w in phrase) out += n
+        }
+        return out
+    }
+
+    /**
+     * Whether the password looks like one of words from the list (a suggested one, or one made with dice): at least
+     * two words of lower-case letters only, at least half of them BIP39 words. Then [nonWordPositions] is worth a
+     * hint when unmasking: a word off the list is likely a typo.
+     */
+    fun isWordPassphrase(chars: CharArray, length: Int): Boolean {
+        var words = 0
+        var listed = 0
+        var letters = true
+        tokens(chars, length) { _, from, to ->
+            words++
+            for (i in from until to) if (chars[i] !in 'a'..'z') letters = false
+            if (Bip39.wordOf(chars, from, to) != null) listed++
+        }
+        return letters && words >= 2 && listed * 2 >= words
+    }
+
+    /** The 1-based positions of the password's words that aren't BIP39 words. */
+    fun nonWordPositions(chars: CharArray, length: Int): List<Int> {
+        val out = ArrayList<Int>()
+        tokens(chars, length) { n, from, to -> if (Bip39.wordOf(chars, from, to) == null) out += n }
+        return out
+    }
+
+    /** The password's words as the wordlist's own Strings (no copy of its letters), or null if one isn't listed. */
+    fun listWords(chars: CharArray, length: Int): List<String>? {
+        val out = ArrayList<String>()
+        tokens(chars, length) { _, from, to -> out += Bip39.wordOf(chars, from, to) ?: return null }
+        return out
+    }
+
+    /** Calls [each] with the number (from 1), start and end of every run of non-spaces; no Strings made. */
+    private inline fun tokens(chars: CharArray, length: Int, each: (Int, Int, Int) -> Unit) {
+        var n = 0
+        var i = 0
+        while (i < length) {
+            while (i < length && chars[i] == ' ') i++
+            if (i == length) break
+            val from = i
+            while (i < length && chars[i] != ' ') i++
+            each(++n, from, i)
+        }
+    }
+
     private fun chosenBits(chars: CharArray, length: Int): Int {
         if (length == 0) return 0
         var lower = false; var upper = false; var digit = false; var other = false

@@ -22,6 +22,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -44,6 +45,7 @@ import rs.zivke.seedcoy.core.Seedcoy
 internal fun Confirmation(state: AppState) {
     val c = state.confirm ?: return
     val uri = LocalUriHandler.current
+    val scope = rememberCoroutineScope()
     val q = question(c, state)
     Box(
         Modifier.fillMaxSize()
@@ -85,6 +87,8 @@ internal fun Confirmation(state: AppState) {
                             state.confirm = null
                             runCatching { uri.openUri(c.url) } // no browser installed: nothing happens
                         }
+                        Confirm.NewPassword, Confirm.OwnPassword -> state.confirmPasswordChoice()
+                        Confirm.UsePassword -> state.submit(scope, ownConfirmed = true)
                     }
                 },
             )
@@ -140,6 +144,46 @@ internal fun question(c: Confirm, state: AppState): Question = when (c) {
         if (state.holdsSecrets) "Clear and open the page" else "Open the page",
         danger = state.holdsSecrets,
     )
+    Confirm.NewPassword -> if (state.password.generated) {
+        Question(
+            "Different words?",
+            "The password on screen is replaced by new random words. If you've written it down, cross that copy out.",
+            "New words",
+        )
+    } else {
+        Question(
+            "Replace your password?",
+            "What you typed is cleared, and Seedcoy suggests 8 random words instead.",
+            "Replace it",
+        )
+    }
+    Confirm.OwnPassword -> Question(
+        "Type your own password?",
+        "The suggested password is cleared; if you've written it down, cross that copy out. A password you make up is " +
+            "usually far weaker than random words: someone who finds the masked phrase can try billions of guesses. " +
+            "If you make your own, make it 8 words with coins or dice (Before you start, Paranoid level).",
+        "Type my own",
+    )
+    Confirm.UsePassword -> {
+        val s = state.passwordStrength()
+        if (s == null || s.bars == 1) {
+            Question(
+                "Weak password",
+                "This password has ${s?.detail ?: "no strength at all."} The masked phrase is only as safe as the " +
+                    "password. A suggested one has 88 bits. Mask with it anyway?",
+                "Use it anyway",
+            )
+        } else {
+            Question(
+                "Use your own password?",
+                "Seedcoy can't tell how you made it: words you picked yourself are far easier to guess than they look. " +
+                    "Only if it's random (coins, dice) is it as strong as the meter says. Write it down twice, apart from " +
+                    "the masked phrase, before you go on.",
+                "Mask with it",
+                danger = false,
+            )
+        }
+    }
 }
 
 private fun backQuestion(step: Step, state: AppState): Question {

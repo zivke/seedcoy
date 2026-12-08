@@ -38,6 +38,11 @@ First version.
   guards the verification settings before every Gradle run); `tools/check-workflows.py` (actions pinned by commit
   SHA, read-only permissions, GitHub's own runners); `make check`; a weekly CI run and `seedcoy.py` on the newest
   Python. iOS-only downloads are verified leniently until `make deps-metadata-ios` records them on a Mac.
+- The password step, as in SeedTag: the suggested password shown word by word, then hidden once you've written it
+  down and typed again from the paper (*Show again* clears what you typed); *Different words* and *Type my own
+  instead* ask first. A typed password gets a three-bar strength meter, is refused with stray spaces, gets a warning
+  when it shares words with the seed (by position), and is always asked about before masking. From Paranoid on the
+  step starts with your own password. Unmasking hints at password words off the BIP39 list, by position.
 - *Check the words* before the password, in both tasks (from SeedTag): the whole phrase, to compare word by word
   with the written one; **They match** needs the words shown, and a tapped word goes back to fix it. The checksum
   lets a wrong but valid word through about once in 16 times with 12 words.

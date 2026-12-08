@@ -325,7 +325,7 @@ private fun ColumnScope.FlowScreen(state: AppState) {
             },
         )
         Step.Review -> ReviewStep(state)
-        Step.Password -> PasswordStep(state, onSubmit = { state.submit(scope, it) })
+        Step.Password -> PasswordStep(state, onSubmit = { state.submit(scope) })
         Step.Working -> StepLayout(
             content = {
                 FlowHeader(state)
@@ -423,68 +423,201 @@ private fun ColumnScope.ReviewStep(state: AppState) {
 }
 
 @Composable
-private fun ColumnScope.PasswordStep(state: AppState, onSubmit: (weakConfirmed: Boolean) -> Unit) {
+private fun ColumnScope.PasswordStep(state: AppState, onSubmit: () -> Unit) {
     val pw = state.password
-    val masking = state.masking
     @Suppress("UNUSED_VARIABLE")
     val redraw = pw.version
+    when {
+        !state.masking -> UnmaskPassword(state, onSubmit)
+        pw.generated && !pw.written -> SuggestedPassword(state)
+        pw.generated -> RepeatSuggested(state, onSubmit)
+        else -> OwnPassword(state, onSubmit)
+    }
+}
+
+/**
+ * The suggested password on screen, word by word, to write down (from SeedTag). No keys: nothing to type yet. Once
+ * written down it's hidden for good and typed again from the paper.
+ */
+@Composable
+private fun ColumnScope.SuggestedPassword(state: AppState) {
+    val pw = state.password
+    val words = pw.suggestedWords()
     StepLayout(
         content = {
             FlowHeader(state)
-            SecretField("Password", pw, PwField.Main, revealDefault = pw.generated)
-            if (masking) {
-                SecretField("Password again", pw, PwField.Confirm, revealDefault = false)
-                if (pw.generated) {
-                    Notice(
-                        "Write this password down now, apart from the masked phrase. Then type it again above, " +
-                            "from what you wrote.",
-                        NoticeKind.Warning,
-                    )
-                } else {
-                    passwordAdvice(state.adviceLevel)?.let { AdviceItem(it) }
-                    TextButton(onClick = { pw.generate(state.phrase.words.toSet()) }) {
-                        Text("Suggest a strong password (8 random words)")
-                    }
-                }
-                val bits = pw.bits(state.diceWords)
-                if (!pw.main.isEmpty()) {
-                    Text(
-                        if (bits >= AppState.MIN_BITS) "Strength: about $bits bits."
-                        else "Weak: about $bits bits. Anyone holding the masked phrase could try passwords like this.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = if (bits >= AppState.MIN_BITS) MaterialTheme.colorScheme.onSurfaceVariant
-                        else MaterialTheme.colorScheme.error,
-                    )
-                }
-            } else {
-                Text(
-                    "Any password gives a valid phrase. A typo gives the wrong one, without an error.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            state.error?.let { Notice(it, NoticeKind.Error) }
-            if (state.askWeak) {
-                Notice(
-                    "This password is weak. The masked phrase is only as safe as the password: someone who finds " +
-                        "it can try millions of guesses. Use it anyway?",
-                    NoticeKind.Warning,
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { state.askWeak = false }) { Text("Change it") }
-                    Button(onClick = { onSubmit(true) }) { Text("Use it anyway") }
-                }
+            Text(
+                "Seedcoy picked ${words.size} words at random. They're the password: the only way back to your seed.",
+                style = MaterialTheme.typography.bodyLarge,
+            )
+            WordGrid(words.size, { words[it] }, { "password word ${it + 1}, ${words[it]}" })
+            state.passwordStrength()?.let { StrengthMeter(it) }
+            Notice(
+                "On paper, twice, labelled \"Seedcoy password\", and never kept with the masked phrase. It's made of " +
+                    "the same kind of words as a seed phrase: the label keeps anyone, you included, from taking it for " +
+                    "one. Nobody can recover it, not even Seedcoy.",
+                NoticeKind.Warning,
+                title = "Write it down now",
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                TextButton(onClick = { state.askNewPassword() }) { Text("Different words") }
+                TextButton(onClick = { state.askOwnPassword() }) { Text("Type my own instead") }
             }
         },
         bottom = {
-            if (!state.askWeak) {
-                Button(onClick = { onSubmit(false) }, Modifier.fillMaxWidth().height(48.dp)) {
-                    Text(if (masking) "Mask" else "Unmask")
-                }
+            Button(onClick = { state.passwordWritten() }, Modifier.fillMaxWidth().height(52.dp)) {
+                Text("I've written it down")
             }
+        },
+    )
+}
+
+@Composable
+private fun ColumnScope.RepeatSuggested(state: AppState, onSubmit: () -> Unit) {
+    val pw = state.password
+    StepLayout(
+        content = {
+            FlowHeader(state)
+            Text(
+                "Now type the password again, from what you wrote: that's how you know your copy is right.",
+                style = MaterialTheme.typography.bodyLarge,
+            )
+            // The suggestion itself, hidden for good: not even its length is drawn.
+            val c = MaterialTheme.colorScheme
+            Row(
+                Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).background(c.surfaceContainer)
+                    .padding(start = 14.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Icon(Icons.Lock, contentDescription = null, tint = c.onSurfaceVariant, modifier = Modifier.size(20.dp))
+                Text(
+                    "Suggested password · ${pw.suggestedWords().size} words, hidden",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = c.onSurfaceVariant,
+                    modifier = Modifier.weight(1f),
+                )
+                TextButton(onClick = { state.showPasswordAgain() }) { Text("Show again") }
+            }
+            SecretField("Typed from your copy", pw, PwField.Confirm, revealDefault = false)
+            MatchLine(state)
+            state.error?.let { Notice(it, NoticeKind.Error) }
+        },
+        bottom = {
+            MaskButton(state, onSubmit)
             PasswordKeyboard(pw)
         },
     )
+}
+
+@Composable
+private fun ColumnScope.OwnPassword(state: AppState, onSubmit: () -> Unit) {
+    val pw = state.password
+    StepLayout(
+        content = {
+            FlowHeader(state)
+            passwordAdvice(state.adviceLevel)?.let { AdviceItem(it) }
+            SecretField("Password", pw, PwField.Main, revealDefault = false)
+            state.passwordStrength()?.let { StrengthMeter(it) }
+            SecretField("Password again", pw, PwField.Confirm, revealDefault = false)
+            MatchLine(state)
+            if (pw.straySpaces()) {
+                Notice(
+                    "It starts or ends with a space, or has two spaces in a row. On paper they can't be seen, and the " +
+                        "password must be typed exactly: remove them.",
+                    NoticeKind.Error,
+                )
+            }
+            val shared = pw.sharedWith(state.phrase.words)
+            if (shared.isNotEmpty()) {
+                Notice(
+                    "${positions("Word", shared)} of the password ${if (shared.size == 1) "is" else "are"} also in your " +
+                        "seed phrase. Whoever guesses the password is helped by every word they can see: pick other words.",
+                    NoticeKind.Advice,
+                )
+            }
+            state.error?.let { Notice(it, NoticeKind.Error) }
+            TextButton(onClick = { state.askNewPassword() }) { Text("Suggest a strong password instead") }
+        },
+        bottom = {
+            MaskButton(state, onSubmit)
+            PasswordKeyboard(pw)
+        },
+    )
+}
+
+@Composable
+private fun ColumnScope.UnmaskPassword(state: AppState, onSubmit: () -> Unit) {
+    val pw = state.password
+    StepLayout(
+        content = {
+            FlowHeader(state)
+            Text(
+                "Type it exactly as written: capitals and spaces count.",
+                style = MaterialTheme.typography.bodyLarge,
+            )
+            SecretField("Password", pw, PwField.Main, revealDefault = false)
+            val off = pw.offListWords()
+            if (off.isNotEmpty()) {
+                Notice(
+                    "${positions("Word", off)} ${if (off.size == 1) "isn't a word" else "aren't words"} from the BIP39 " +
+                        "list. A suggested password is made only of list words: check against your copy.",
+                    NoticeKind.Advice,
+                )
+            }
+            if (pw.straySpaces()) {
+                Notice(
+                    "It starts or ends with a space, or has two in a row. If your copy doesn't, remove them.",
+                    NoticeKind.Advice,
+                )
+            }
+            Notice(
+                "Any password gives a valid phrase: a typo gives the wrong one, without an error.",
+                NoticeKind.Info,
+            )
+            state.error?.let { Notice(it, NoticeKind.Error) }
+        },
+        bottom = {
+            MaskButton(state, onSubmit)
+            PasswordKeyboard(pw)
+        },
+    )
+}
+
+/** "Word 3", "Words 2 and 5", "Words 1, 4 and 6": positions only, never the words. */
+internal fun positions(noun: String, at: List<Int>): String = when (at.size) {
+    1 -> "$noun ${at[0]}"
+    else -> "${noun}s ${at.dropLast(1).joinToString(", ")} and ${at.last()}"
+}
+
+/** Under the repeated password: whether it matches so far. */
+@Composable
+private fun MatchLine(state: AppState) {
+    val pw = state.password
+    if (pw.confirm.isEmpty()) return
+    val ok = pw.matches()
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(
+            if (ok) Icons.Check else Icons.Info,
+            contentDescription = null,
+            tint = if (ok) LocalExtra.current.success else MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(18.dp),
+        )
+        Text(
+            if (ok) "The passwords match." else "Doesn't match yet.",
+            style = MaterialTheme.typography.bodySmall,
+            color = if (ok) LocalExtra.current.success else MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun MaskButton(state: AppState, onSubmit: () -> Unit) {
+    Button(onClick = onSubmit, Modifier.fillMaxWidth().height(52.dp)) {
+        Icon(if (state.masking) Icons.Lock else Icons.Unlock, contentDescription = null, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(10.dp))
+        Text(if (state.masking) "Mask" else "Unmask")
+    }
 }
 
 @Composable

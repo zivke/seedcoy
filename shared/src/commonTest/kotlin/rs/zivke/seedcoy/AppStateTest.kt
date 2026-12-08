@@ -6,6 +6,7 @@ package rs.zivke.seedcoy
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -90,12 +91,23 @@ class AppStateTest {
         s.toPassword()
         assertEquals(Step.Password, s.step)
         assertTrue(s.password.confirming)
-        s.password.generate(s.phrase.words.toSet())
-        assertEquals(PwField.Confirm, s.password.active)
+        // Masking starts with a suggested password, on screen until it's written down; the keys do nothing yet.
+        assertTrue(s.password.generated)
+        assertEquals(8, s.password.suggestedWords().size)
         assertEquals(88, s.password.bits())
-        assertFalse(s.password.matches())
+        s.password.type('a')
+        assertTrue(s.password.confirm.isEmpty())
+        assertNotNull(s.passwordProblem())
+        s.passwordWritten()
+        assertEquals(PwField.Confirm, s.password.active)
+        s.password.select(PwField.Main) // the suggestion itself can't be edited
+        assertEquals(PwField.Confirm, s.password.active)
         s.password.main.use { chars, n -> for (i in 0 until n) s.password.type(chars[i]) }
         assertTrue(s.password.matches())
+        assertNull(s.passwordProblem())
+        s.showPasswordAgain() // clears what was typed again
+        assertFalse(s.password.written)
+        assertTrue(s.password.confirm.isEmpty())
         s.wipe()
         assertEquals(Screen.Home, s.screen)
         assertTrue(s.phrase.words.isEmpty() && s.password.main.isEmpty())
@@ -270,12 +282,8 @@ class ConfirmTest {
         s.toReview()
         s.phrase.hidden = false
         s.toPassword()
-        s.back() // no password typed yet: back to the review, no question
-        assertEquals(Step.Review, s.step)
-        assertNull(s.confirm)
-        s.toPassword()
-        s.password.generate(s.phrase.words.toSet())
-        s.back()
+        s.back() // the suggested password is on screen: it may be written down already
+        assertEquals(Confirm.Back(Step.Password), s.confirm)
         assertEquals(Confirm.Back(Step.Password), s.confirm)
         assertTrue("cross that copy out" in question(s.confirm!!, s).text)
         s.confirmBack()
@@ -353,6 +361,56 @@ class ConfirmTest {
         assertEquals("Open the page", q.action)
         assertTrue("example.org/page on another device" in q.text)
         assertFalse("clears" in q.text)
+    }
+
+    @Test
+    fun aTypedPasswordIsCheckedAndAlwaysAskedAbout() {
+        val s = AppState()
+        s.open(Screen.Mask)
+        s.phrase.chooseCount(12)
+        repeat(11) { s.phrase.typeWord("aban") }
+        s.phrase.typeWord("abou")
+        s.toReview()
+        s.phrase.hidden = false
+        s.toPassword()
+        s.askOwnPassword()
+        assertEquals(Confirm.OwnPassword, s.confirm)
+        s.confirmPasswordChoice()
+        assertFalse(s.password.generated)
+        assertTrue(s.password.main.isEmpty())
+        assertEquals(PwField.Main, s.password.active)
+        fun typeBoth(p: String) {
+            s.password.clear()
+            p.forEach { s.password.type(it) }
+            s.password.select(PwField.Confirm)
+            p.forEach { s.password.type(it) }
+        }
+        typeBoth("zoo  wrong")
+        assertTrue(s.passwordProblem()!!.contains("two spaces"))
+        typeBoth("abandon zoo about")
+        assertEquals(listOf(1, 3), s.password.sharedWith(s.phrase.words))
+        assertEquals(1, s.passwordStrength()!!.bars)
+        val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Unconfined)
+        s.submit(scope)
+        assertEquals(Confirm.UsePassword, s.confirm) // asked, weak or not
+        assertEquals("Weak password", question(s.confirm!!, s).title)
+        assertEquals(Step.Password, s.step)
+        s.confirm = null
+        s.askNewPassword() // over a typed password: asks
+        assertEquals(Confirm.NewPassword, s.confirm)
+        s.confirmPasswordChoice()
+        assertTrue(s.password.generated)
+        assertEquals(3, s.passwordStrength()!!.bars)
+    }
+
+    @Test
+    fun unmaskingHintsAtWordsOffTheList() {
+        val s = AppState()
+        s.open(Screen.Unmask)
+        "zoo wrong abandn ability".forEach { s.password.type(it) }
+        assertEquals(listOf(3), s.password.offListWords())
+        assertEquals("Word 3", positions("Word", listOf(3)))
+        assertEquals("Words 1, 3 and 4", positions("Word", listOf(1, 3, 4)))
     }
 
     @Test

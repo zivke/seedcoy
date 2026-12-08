@@ -49,6 +49,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
@@ -460,5 +463,45 @@ internal fun Segmented(
                 )
             }
         }
+    }
+}
+
+/** How a password rates: [bars] of three, and what to say. */
+internal class Strength(val bars: Int, val label: String, val detail: String)
+
+/**
+ * The password's strength: three bars (red weak, amber fair, green strong) and a line. Rough on purpose: a typed
+ * password gets an upper bound, never a promise.
+ */
+@Composable
+internal fun StrengthMeter(s: Strength) {
+    val c = MaterialTheme.colorScheme
+    val x = LocalExtra.current
+    val color = when (s.bars) {
+        1 -> c.error
+        2 -> x.fair
+        else -> x.success
+    }
+    Column(
+        Modifier.fillMaxWidth().semantics(mergeDescendants = true) { },
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            for (i in 1..3) {
+                Box(
+                    Modifier.weight(1f).height(6.dp).clip(CircleShape)
+                        .background(if (i <= s.bars) color else c.surfaceContainerHighest),
+                )
+            }
+        }
+        Text(
+            buildAnnotatedString {
+                withStyle(SpanStyle(color = color, fontWeight = FontWeight.SemiBold)) { append(s.label) }
+                append(" · ")
+                append(s.detail)
+            },
+            style = MaterialTheme.typography.bodySmall,
+            color = c.onSurfaceVariant,
+        )
     }
 }

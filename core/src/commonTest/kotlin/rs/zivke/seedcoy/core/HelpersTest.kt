@@ -47,6 +47,31 @@ class HelpersTest {
     }
 
     @Test
+    fun passwordChecksNamePositionsOnly() {
+        fun c(s: String) = s.toCharArray()
+        fun stray(s: String) = Passphrase.hasStraySpaces(c(s), s.length)
+        assertTrue(stray(" zoo"))
+        assertTrue(stray("zoo "))
+        assertTrue(stray("zoo  wrong"))
+        assertFalse(stray("zoo wrong"))
+        assertFalse(stray(""))
+        fun shared(s: String) = Passphrase.sharedWordPositions(c(s), s.length, listOf("abandon", "about"))
+        assertEquals(listOf(2, 4), shared("zoo abandon wrong about"))
+        assertEquals(emptyList(), shared("zoo wrong"))
+        assertEquals(emptyList(), shared("abandonx"))
+        fun wordy(s: String) = Passphrase.isWordPassphrase(c(s), s.length)
+        assertTrue(wordy("zoo wrong abandn ability"))
+        assertTrue(wordy("zoo wrongg"))
+        assertFalse(wordy("zoo")) // one word
+        assertFalse(wordy("Zoo wrong")) // a capital: not a word password
+        assertFalse(wordy("xyz qqq zoo")) // mostly not on the list
+        assertFalse(wordy("correct horse battery st4ple"))
+        fun off(s: String) = Passphrase.nonWordPositions(c(s), s.length)
+        assertEquals(listOf(3), off("zoo wrong abandn ability"))
+        assertEquals(listOf(2), off("  zoo  wrongg ")) // stray spaces don't shift the count
+    }
+
+    @Test
     fun secretCharsEditsInPlace() {
         val s = SecretChars(8)
         "abc".forEach { s.type(it) }

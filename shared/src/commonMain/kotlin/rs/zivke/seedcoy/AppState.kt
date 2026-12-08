@@ -80,6 +80,15 @@ internal sealed interface Confirm {
     /** A link to a web page: it leaves Seedcoy, and needs the internet. */
     data class Link(val url: String) : Confirm
 
+    /** *Generate a different one*, or *Suggest a strong password* over a typed one: replaces the password. */
+    data object NewPassword : Confirm
+
+    /** *Type my own password instead*: drops the suggested one. */
+    data object OwnPassword : Confirm
+
+    /** Mask with a password the user typed (always asked, as in SeedTag: Seedcoy can't tell how it was made). */
+    data object UsePassword : Confirm
+
     /**
      * What's behind the question is hidden (blurred, or covered where blur doesn't work), as in SeedTag: words or a
      * password may be on screen while nobody is looking at it. Not behind *Close Seedcoy?*, which says to write down
@@ -110,7 +119,6 @@ internal class AppState {
         private set
     var error by mutableStateOf<String?>(null)
     /** The password is weak and the user is being asked whether to use it anyway. */
-    var askWeak by mutableStateOf(false)
     /** The question being asked before leaving a screen or the app, if any. */
     var confirm by mutableStateOf<Confirm?>(null)
 
@@ -184,6 +192,7 @@ internal class AppState {
         get() = inFlow && when (step) {
             Step.Phrase -> phrase.holdsAny
             Step.Review -> false // back to the words, which are kept
+            // A suggested password counts as soon as it's shown: it may be written down already.
             Step.Password -> !password.main.isEmpty() || !password.confirm.isEmpty()
             Step.Result -> result.isNotEmpty()
             Step.Check -> check.holdsAny
@@ -249,7 +258,6 @@ internal class AppState {
             step == Step.Password -> {
                 password.clear()
                 error = null
-                askWeak = false
                 step = Step.Review
             }
             step == Step.Review -> step = Step.Phrase
@@ -267,7 +275,6 @@ internal class AppState {
         resultHidden = false
         progress = 0f
         error = null
-        askWeak = false
         confirm = null
         idleWarning = false
         screen = Screen.Home
@@ -292,28 +299,90 @@ internal class AppState {
         if (phrase.error() == null && phrase.complete) {
             password.clear()
             password.confirming = masking
+            error = null
+            // Masking starts with a suggested password, unless the level says to bring one made with coins or dice.
+            if (masking && !diceWords) password.generate(phrase.words.toSet())
             step = Step.Password
         }
     }
 
-    /** The Mask or Unmask button. Masking checks the confirmation and the strength first. */
-    fun submit(scope: CoroutineScope, weakConfirmed: Boolean = false) {
+    /** *I've written it down*: the suggested password is hidden for good, and typed again from the paper. */
+    fun passwordWritten() = password.markWritten()
+
+    /** *Show it again*: back to the suggested password on screen; what was typed again is cleared. */
+    fun showPasswordAgain() = password.showAgain()
+
+    /** *Generate a different one* / *Suggest a strong password*: asks if it would replace something. */
+    fun askNewPassword() {
+        if (password.main.isEmpty() && password.confirm.isEmpty()) newPassword() else confirm = Confirm.NewPassword
+    }
+
+    /** *Type my own password instead*. */
+    fun askOwnPassword() {
+        confirm = Confirm.OwnPassword
+    }
+
+    fun confirmPasswordChoice() {
+        when (confirm) {
+            Confirm.NewPassword -> newPassword()
+            Confirm.OwnPassword -> {
+                password.clear()
+                error = null
+            }
+            else -> return
+        }
+        confirm = null
+    }
+
+    private fun newPassword() {
+        if (step != Step.Password || !masking) return
         error = null
-        if (password.main.isEmpty()) {
-            error = "Type a password first."
+        password.generate(phrase.words.toSet())
+    }
+
+    /** The meter's reading for the password being set, or null if there's nothing to rate. */
+    fun passwordStrength(): Strength? {
+        if (password.main.isEmpty()) return null
+        val bits = password.bits(diceWords)
+        val listed = password.main.use { chars, length -> Passphrase.bip39WordCount(chars, length) } > 0
+        return when {
+            password.generated -> Strength(3, "Strong", "about $bits bits, made at random")
+            bits >= STRONG_BITS && diceWords && listed -> Strength(3, "Strong", "about $bits bits, if you made the words with coins or dice")
+            bits >= STRONG_BITS -> Strength(3, "Strong", "about $bits bits at most")
+            bits >= MIN_BITS -> Strength(2, "Fair", "about $bits bits at most; 8 words made with coins or dice give 88")
+            else -> Strength(
+                1, "Weak",
+                "about $bits bits at most. Someone who finds the masked phrase can try passwords like this by the billion.",
+            )
+        }
+    }
+
+    /** Why masking with this password is refused, or null. Positions only, never the password's words. */
+    fun passwordProblem(): String? = when {
+        password.main.isEmpty() -> "Type a password first."
+        !masking -> null
+        password.generated && !password.written -> "Write the password down first, then tap I've written it down."
+        password.straySpaces() ->
+            "The password starts or ends with a space, or has two spaces in a row. Remove them: on paper they can't be " +
+                "seen, and the password must be typed exactly."
+        password.confirm.isEmpty() -> "Type the password again, from what you wrote."
+        !password.matches() ->
+            if (password.generated) "What you typed differs from the suggested password. Check your written copy, or " +
+                "tap Show it again."
+            else "The two passwords differ."
+        else -> null
+    }
+
+    /** The Mask or Unmask button. Masking checks the confirmation and the strength first. */
+    fun submit(scope: CoroutineScope, ownConfirmed: Boolean = false) {
+        error = passwordProblem()
+        if (error != null) return
+        // A password the user typed is always asked about: weak or not, Seedcoy can't tell how it was made.
+        if (masking && !password.generated && !ownConfirmed) {
+            confirm = Confirm.UsePassword
             return
         }
-        if (masking) {
-            if (!password.matches()) {
-                error = "The two passwords differ."
-                return
-            }
-            if (!weakConfirmed && password.bits(diceWords) < MIN_BITS) {
-                askWeak = true
-                return
-            }
-        }
-        askWeak = false
+        confirm = null
         run(scope)
     }
 
@@ -379,6 +448,8 @@ internal class AppState {
     companion object {
         /** Below this estimate, masking asks before going on (8 random words are 88). */
         const val MIN_BITS = 60
+        /** From here a password counts as strong: about 7 random list words. */
+        const val STRONG_BITS = 77
 
         /** Untouched this long while secrets are in memory: *Still there?* */
         const val IDLE_WARN_MS = 3 * 60_000L
@@ -557,30 +628,40 @@ internal class PasswordInput {
         private set
     var active by mutableStateOf(PwField.Main)
     var confirming by mutableStateOf(false)
-    /** The password in [main] is the app's suggestion, unchanged. */
+    /** The password in [main] is the app's suggestion: it can't be edited, only replaced or dropped. */
     var generated by mutableStateOf(false)
+        private set
+    /** The suggestion was written down: it's hidden for good and typed again in [confirm]. */
+    var written by mutableStateOf(false)
         private set
 
     fun field(f: PwField): SecretChars = if (f == PwField.Main) main else confirm
 
+    /** Whether the keys type into the active field: not into a suggested password, nor before it's written down. */
+    val typing: Boolean get() = !generated || (written && active == PwField.Confirm)
+
     fun type(c: Char) {
-        if (field(active).type(c)) edited()
+        if (typing && field(active).type(c)) edited()
     }
 
     fun backspace(): Boolean {
         val f = field(active)
-        if (f.isEmpty()) return false
+        if (!typing || f.isEmpty()) return false
         f.removeLast()
         edited()
         return true
     }
 
     fun complete(word: String) {
-        if (field(active).completeWord(word)) edited()
+        if (typing && field(active).completeWord(word)) edited()
+    }
+
+    /** Tapping a field: a suggested password's own field can't take the keys. */
+    fun select(f: PwField) {
+        if (!generated || f == PwField.Confirm) active = f
     }
 
     private fun edited() {
-        if (active == PwField.Main) generated = false
         version++
     }
 
@@ -598,8 +679,40 @@ internal class PasswordInput {
         g.fill('\u0000')
         confirm.clear()
         generated = true
+        written = false
         active = PwField.Confirm
         version++
+    }
+
+    fun markWritten() {
+        if (!generated) return
+        written = true
+        confirm.clear()
+        active = PwField.Confirm
+        version++
+    }
+
+    fun showAgain() {
+        if (!generated) return
+        written = false
+        confirm.clear()
+        version++
+    }
+
+    /** The suggested password's words, the wordlist's own Strings, to show it in a numbered grid. */
+    fun suggestedWords(): List<String> = if (!generated) emptyList() else main.use { chars, length ->
+        Passphrase.listWords(chars, length) ?: emptyList()
+    }
+
+    fun straySpaces(): Boolean = main.use { chars, length -> Passphrase.hasStraySpaces(chars, length) }
+
+    /** Positions of the password's words that are also in [phrase]. */
+    fun sharedWith(phrase: Collection<String>): List<Int> =
+        main.use { chars, length -> Passphrase.sharedWordPositions(chars, length, phrase) }
+
+    /** For unmasking: positions of words off the list, if the password looks like one of list words. */
+    fun offListWords(): List<Int> = main.use { chars, length ->
+        if (Passphrase.isWordPassphrase(chars, length)) Passphrase.nonWordPositions(chars, length) else emptyList()
     }
 
     fun matches(): Boolean = main.contentEquals(confirm)
@@ -614,6 +727,7 @@ internal class PasswordInput {
         main.clear()
         confirm.clear()
         generated = false
+        written = false
         active = PwField.Main
         version++
     }

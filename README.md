@@ -30,13 +30,20 @@ tool to do the same on any computer.
    choices). **Check the words** then shows the whole phrase: compare every word with your written seed, in order,
    and tap **They match** (it needs the words shown) or a word to fix it. The checksum catches most typos, but a
    wrong word that's another BIP39 word gets through about once in 16 times with 12 words (once in 256 with 24), and
-   nothing after this step would notice. Then a password: take the suggested one (8 random BIP39 words, 88 bits)
-   unless you have a better one. Unmasking has the same check of the masked words.
-2. Write the masked words down, labelled "Seedcoy v1". **Check what I wrote** compares your copy word by word.
-3. Keep the password somewhere else, never with the masked phrase. Destroy copies of the real phrase you don't
+   nothing after this step would notice. Unmasking has the same check of the masked words.
+2. **The password.** Seedcoy suggests 8 random BIP39 words (88 bits), shown word by word. Write them down twice,
+   labelled "Seedcoy password" (they look like a seed phrase), tap **I've written it down**, and type them again
+   from the paper: the suggestion is hidden from then on (**Show again** brings it back and clears what you typed).
+   **Different words** and **Type my own instead** ask first. A password you type yourself gets a strength meter,
+   is refused with a space at either end or two in a row (invisible on paper), gets a warning if it shares words
+   with the seed, and is always asked about before masking: Seedcoy can't tell a random password from a chosen one.
+   From the Paranoid level on, the step starts with your own password (coins or dice) instead of a suggestion.
+   When unmasking, a password that looks like list words but has one off the list gets a hint with its position.
+3. Write the masked words down, labelled "Seedcoy v1". **Check what I wrote** compares your copy word by word.
+4. Keep the password somewhere else, never with the masked phrase. Destroy copies of the real phrase you don't
    need.
-4. Optional: the decoy (below).
-5. To get the real phrase back: **Unmask a phrase**, the masked words, the password.
+5. Optional: the decoy (below).
+6. To get the real phrase back: **Unmask a phrase**, the masked words, the password.
 
 Before anything clears what you typed or what's on screen, Seedcoy asks: Back from the words, the password, a result
 or the copy being checked; **✕** (Close Seedcoy, Android); a banner's link to Settings; the Donate link. The question
@@ -62,7 +69,8 @@ offline, as fast as Argon2id allows.
 
 - **The password is everything.** The salt is fixed (there's nowhere to store a random one), so an attacker can
   precompute Argon2id for a list of common passwords once and try it against every Seedcoy phrase. A chosen
-  password like `Summer2024!` falls to that; 8 random words don't. The app warns below 60 bits.
+  password like `Summer2024!` falls to that; 8 random words don't. The app rates a typed password weak below 60 bits and always asks before
+  masking with one.
 - **The length shows**: 24 words mask to 24 words.
 - **One password for several phrases** is fine: the Feistel network is a keyed permutation, so masked phrases don't
   reveal how the real ones relate (unlike XOR with a keystream).

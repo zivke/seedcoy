@@ -188,7 +188,7 @@ internal fun SecretField(
                 .background(c.surfaceContainer)
                 .border(if (active) 1.5.dp else 1.dp, if (active) c.primary else c.outlineVariant, RoundedCornerShape(8.dp))
                 .semantics { if (active) stateDescription = "typing here" }
-                .clickable(onClickLabel = "type here") { password.active = field }
+                .clickable(onClickLabel = "type here") { password.select(field) }
                 .padding(start = 14.dp, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
