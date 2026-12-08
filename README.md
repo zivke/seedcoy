@@ -9,13 +9,18 @@ Free, open-source, offline app for **Android and iOS** that turns a BIP39 seed p
 seed phrase** of the same length, using a password. The same password turns it back. Plus a single-file Python
 tool to do the same on any computer.
 
+> **iOS isn't released yet.** There's no App Store or TestFlight build: on iOS, for now, you build it yourself on a
+> Mac ([iOS](#ios-a-mac-with-xcode-16-and-jdk-17)). Android releases are on this project's GitHub releases page.
+
 - You store the masked phrase instead of the real one. Whoever finds it sees an ordinary seed phrase, and its
   wallet can hold a small decoy amount.
 - Argon2id (64 MiB, t = 3) of the password keys a 4-round HMAC-SHA256 Feistel network over the phrase's entropy.
   Documented, versioned format: [FORMAT.md](FORMAT.md).
 - Nothing is stored anywhere: no salt, no file, no account. The words are all there is.
 - **No network permission.** No text fields (the app's own keyboards), no clipboard, no backups; on Android, no
-  screenshots or screen recording, other apps' overlays hidden.
+  screenshots or screen recording, other apps' overlays hidden. iOS has no network permission to leave out, so the
+  build checks the app itself instead (`tools/check-ios.sh`): it fails if the app links a networking or web
+  framework or calls a networking API.
 - Before the first mask of a run, the app checks its Argon2id and Feistel against a known answer (the one
   `seedcoy.py` gives), and every masked phrase is unmasked once and compared before it's shown.
 
@@ -271,6 +276,14 @@ open iosApp/iosApp.xcodeproj
 In Xcode, set your team under Signing & Capabilities to run on a device. Building runs Gradle
 (`:shared:embedAndSignAppleFrameworkForXcode`) for the Shared framework. The app asks for no permission and
 declares no capability.
+
+`make ios-build` builds the app for the simulator and runs `tools/check-ios.sh` on it, the iOS side of
+`check-apk.sh`: Android has a network permission the APK must not ask for, iOS has none, so the check reads the
+binary (the Shared framework is linked in statically). It fails if the app links a networking or web framework
+(Network, CFNetwork, WebKit, SafariServices...), uses a networking API (URL sessions, sockets, DNS lookups,
+Network.framework, web views), or its Info.plist asks for anything an offline app doesn't need (network exceptions,
+background modes, the local network, Bluetooth, camera, photos, location, file sharing, URL schemes). Opening a link
+in the browser, which Seedcoy does only for Source code and Donate after asking, needs none of that.
 
 ### Dependencies
 

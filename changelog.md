@@ -80,6 +80,10 @@ First version.
   written down that way. With a large font, buttons grow with their text, the review's two buttons stack when
   their labels don't fit side by side, rows of links and the start page's badges wrap, and the keyboards' labels
   stop growing at 1.3 times (their keys have a fixed size; system keyboards don't follow the font size either).
+- iOS: `tools/check-ios.sh`, run by `make ios-build` (and so in CI), the iOS side of `check-apk.sh`. iOS has no
+  network permission to leave out, so it reads the built app: no networking or web framework linked, no
+  networking API used (URL sessions, sockets, DNS, Network.framework, web views), nothing extra in Info.plist. The
+  README says up front that iOS isn't released yet.
 - Confirmations as in SeedTag: Back from the words, the password, a result or the copy being checked asks before
   clearing it; **✕** asks before closing Seedcoy; a Settings link asks if leaving would clear something; a web link
   always asks, and says the page needs the internet. They're drawn in the app's own window, not as dialogs. Behind

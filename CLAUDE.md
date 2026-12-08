@@ -44,7 +44,8 @@ Sister project of SeedTag (same owner), whose tooling, keyboards and APK checks 
   The only links are About's **Source code** and **Donate** (LocalUriHandler, the browser, only when tapped and
   confirmed through `AppState.confirm`); leaving the app wipes. Licence texts are generated from `LICENSES/` at
   build time (`:shared:generateLicenseTexts`); a licence added there must be listed in `LICENSE_USES` (a test checks).
-  `tools/check-apk.sh` enforces the manifest side; keep its allowlists tight.
+  `tools/check-apk.sh` enforces the manifest side, `tools/check-ios.sh` the iOS binary (no networking framework or
+  API, nothing extra in Info.plist; run by `make ios-build`); keep their lists tight.
 - No signing keys in the container. Release APKs are built unsigned. Never create, move or push a tag from the
   container, and never run `tools/release-tag.sh` or `tools/sign-release.sh` here: they run on the host, in the
   release clone (RELEASING.md). `tools/release-cert.sha256` and `RELEASE_CERT_SHA256` in `seedcoy.py` change
