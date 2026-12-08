@@ -404,6 +404,29 @@ class ConfirmTest {
     }
 
     @Test
+    fun anotherPasswordKeepsTheMaskedWords() = kotlinx.coroutines.runBlocking {
+        val s = AppState()
+        s.open(Screen.Unmask)
+        s.phrase.chooseCount(12)
+        repeat(11) { s.phrase.typeWord("aban") }
+        s.phrase.typeWord("abou")
+        s.toReview()
+        s.phrase.hidden = false
+        s.toPassword()
+        "x".forEach { s.password.type(it) }
+        s.submit(this)
+        s.job?.join()
+        assertEquals(Step.Result, s.step)
+        s.askRetryPassword()
+        assertEquals(Confirm.RetryPassword, s.confirm)
+        assertTrue(Confirm.RetryPassword.hidesScreen)
+        s.confirmRetryPassword()
+        assertEquals(Step.Password, s.step)
+        assertTrue(s.result.isEmpty() && s.password.main.isEmpty())
+        assertEquals(12, s.phrase.words.size)
+    }
+
+    @Test
     fun unmaskingHintsAtWordsOffTheList() {
         val s = AppState()
         s.open(Screen.Unmask)

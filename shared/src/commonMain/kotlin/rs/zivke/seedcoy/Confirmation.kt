@@ -89,6 +89,7 @@ internal fun Confirmation(state: AppState) {
                         }
                         Confirm.NewPassword, Confirm.OwnPassword -> state.confirmPasswordChoice()
                         Confirm.UsePassword -> state.submit(scope, ownConfirmed = true)
+                        Confirm.RetryPassword -> state.confirmRetryPassword()
                     }
                 },
             )
@@ -157,6 +158,11 @@ internal fun question(c: Confirm, state: AppState): Question = when (c) {
             "Replace it",
         )
     }
+    Confirm.RetryPassword -> Question(
+        "Clear the unmasked phrase?",
+        "Trying another password clears this result; it isn't kept anywhere. The masked words stay.",
+        "Clear and retry",
+    )
     Confirm.OwnPassword -> Question(
         "Type your own password?",
         "The suggested password is cleared; if you've written it down, cross that copy out. A password you make up is " +

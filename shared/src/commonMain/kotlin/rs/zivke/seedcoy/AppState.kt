@@ -86,6 +86,9 @@ internal sealed interface Confirm {
     /** *Type my own password instead*: drops the suggested one. */
     data object OwnPassword : Confirm
 
+    /** *Try another password* after unmasking: clears the result, keeps the masked words. */
+    data object RetryPassword : Confirm
+
     /** Mask with a password the user typed (always asked, as in SeedTag: Seedcoy can't tell how it was made). */
     data object UsePassword : Confirm
 
@@ -137,7 +140,9 @@ internal class AppState {
     var adviceOff by mutableStateOf(false)
     val adviceLevel: SafetyLevel? get() = if (adviceOff) null else safetyLevel
 
-    private var job: Job? = null
+    /** The running mask or unmask, if any. */
+    var job: Job? = null
+        private set
     private var selfTested = false
 
     val masking: Boolean get() = screen == Screen.Mask
@@ -304,6 +309,20 @@ internal class AppState {
             if (masking && !diceWords) password.generate(phrase.words.toSet())
             step = Step.Password
         }
+    }
+
+    fun askRetryPassword() {
+        if (!masking && step == Step.Result) confirm = Confirm.RetryPassword
+    }
+
+    fun confirmRetryPassword() {
+        if (confirm != Confirm.RetryPassword) return
+        confirm = null
+        if (masking || step != Step.Result) return
+        result = emptyList()
+        password.clear()
+        error = null
+        step = Step.Password
     }
 
     /** *I've written it down*: the suggested password is hidden for good, and typed again from the paper. */

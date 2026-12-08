@@ -38,6 +38,10 @@ First version.
   guards the verification settings before every Gradle run); `tools/check-workflows.py` (actions pinned by commit
   SHA, read-only permissions, GitHub's own runners); `make check`; a weekly CI run and `seedcoy.py` on the newest
   Python. iOS-only downloads are verified leniently until `make deps-metadata-ios` records them on a Mac.
+- Results, as in SeedTag: a screen reader announces the result (never the words); after unmasking, what to check
+  if the wallet looks empty (a BIP39 passphrase, another account or address type, a typo) and *Try another
+  password*, which keeps the masked words; *When you're done* with Close Seedcoy (Android) and the restart advice.
+  The phrase step says English BIP39 only (not Electrum, SLIP-39 or Monero).
 - *Still there?*, as in SeedTag: a countdown to the clearing, *Keep going* and *Clear now*, and a buzz when it comes
   up (the phone may be face down). A buzz too on a result, and on a checked copy (a different one for a mismatch).
   Haptics need no permission.

@@ -3,6 +3,8 @@
 
 package rs.zivke.seedcoy
 
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -313,9 +315,11 @@ private fun ColumnScope.FlowScreen(state: AppState) {
             content = {
                 FlowHeader(state)
                 Text(
-                    if (masking) "Type the seed phrase you want to hide, word by word."
+                    if (masking) "Type the seed phrase you want to hide, word by word. English BIP39 phrases only: " +
+                        "not Electrum, SLIP-39 (Shamir) or Monero seeds."
                     else "Type the masked phrase, exactly as you wrote it down.",
                     style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 PhraseEditor(state.phrase)
             },
@@ -628,21 +632,35 @@ private fun ColumnScope.ResultStep(state: AppState) {
     val masking = state.masking
     val haptic = LocalHapticFeedback.current
     LaunchedEffect(Unit) { haptic.performHapticFeedback(HapticFeedbackType.Confirm) }
+    val n = state.result.size
     StepLayout(
         content = {
             FlowHeader(state)
-            Text(
-                "Seedcoy ${Seedcoy.FORMAT} · ${state.result.size} words",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            WordGrid(state.result.size, { state.result[it] }, hidden = state.resultHidden)
+            // Announced by a screen reader as it appears: what happened, never the words.
+            Row(
+                Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(
+                    Modifier.size(28.dp).clip(CircleShape).background(LocalExtra.current.successContainer),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(Icons.Check, contentDescription = null, tint = LocalExtra.current.success, modifier = Modifier.size(18.dp))
+                }
+                Text(
+                    if (masking) "Masked: $n words, Seedcoy ${Seedcoy.FORMAT}" else "Unmasked: $n words",
+                    style = MaterialTheme.typography.titleSmall,
+                )
+            }
+            WordGrid(n, { state.result[it] }, hidden = state.resultHidden)
             ShowWordsButton(state.resultHidden) { state.resultHidden = !state.resultHidden }
             if (masking) {
                 Notice(
-                    "Write these words down, with \"Seedcoy ${Seedcoy.FORMAT}\". They are a valid seed phrase of a " +
-                        "different, empty wallet. Keep the password somewhere else.",
+                    "On paper or metal, labelled \"Seedcoy ${Seedcoy.FORMAT}\", and never with the password. To anyone " +
+                        "else it's the seed phrase of another wallet, with nothing in it unless you put a decoy there.",
                     NoticeKind.Success,
+                    title = "Write these words down",
                 )
                 val steps = nextSteps(state.adviceLevel, state.closeAvailable)
                 if (steps.isEmpty()) {
@@ -651,28 +669,69 @@ private fun ColumnScope.ResultStep(state: AppState) {
                             "this phrase's wallet as a decoy (see How it works).",
                     )
                 } else {
-                    Text(
-                        "Next steps (${state.adviceLevel?.title} level)",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                    )
+                    SectionLabel("Next steps · ${state.adviceLevel?.title} level")
                     for (step in steps) AdviceItem(step)
                 }
             } else {
                 Notice(
-                    "Every password gives a valid phrase. Before relying on this one, check that a wallet restored " +
-                        "from it shows your addresses.",
+                    "Every password gives a valid phrase, so a typo gives a wrong one, silently. Restore it in your " +
+                        "wallet and check it shows your addresses before you rely on it.",
                     NoticeKind.Warning,
+                    title = "Check it in the wallet",
                 )
+                SectionLabel("If the wallet looks empty")
+                AdviceItem(
+                    Advice(
+                        "A wallet passphrase",
+                        "If the wallet had a BIP39 passphrase (a \"25th word\"), add it in the wallet: Seedcoy never held " +
+                            "it, and without it the wallet opens empty.",
+                    ),
+                )
+                AdviceItem(
+                    Advice(
+                        "Another account or address type",
+                        "Funds can sit under another account, or another address type (legacy, SegWit, Taproot), than the " +
+                            "wallet shows first. Pick the one the wallet used before, or look in its advanced settings.",
+                    ),
+                )
+                AdviceItem(
+                    Advice(
+                        "A typo in the password",
+                        "Tap Try another password and type it again from your written copy: capitals and spaces count. " +
+                            "The masked words stay.",
+                    ),
+                )
+            }
+            SectionLabel("When you're done")
+            Text(
+                "Done clears everything here. " + if (state.closeAvailable) {
+                    "Close Seedcoy (✕) also ends the app, then restart the phone before it goes back online: some " +
+                        "malware doesn't survive a restart."
+                } else {
+                    "Then restart the phone before it goes back online: some malware doesn't survive a restart."
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (state.closeAvailable) {
+                OutlinedButton(onClick = { state.askClose() }, Modifier.fillMaxWidth().height(48.dp)) {
+                    Icon(Icons.Close, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text("Close Seedcoy")
+                }
             }
         },
         bottom = {
             if (masking) {
-                OutlinedButton(onClick = { state.startCheck() }, Modifier.fillMaxWidth().height(48.dp)) {
+                OutlinedButton(onClick = { state.startCheck() }, Modifier.fillMaxWidth().height(52.dp)) {
                     Text("Check what I wrote")
                 }
+            } else {
+                OutlinedButton(onClick = { state.askRetryPassword() }, Modifier.fillMaxWidth().height(52.dp)) {
+                    Text("Try another password")
+                }
             }
-            Button(onClick = { state.wipe() }, Modifier.fillMaxWidth().height(48.dp)) { Text("Done: clear everything") }
+            Button(onClick = { state.wipe() }, Modifier.fillMaxWidth().height(52.dp)) { Text("Done: clear everything") }
         },
     )
 }

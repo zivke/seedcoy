@@ -43,7 +43,9 @@ tool to do the same on any computer.
 4. Keep the password somewhere else, never with the masked phrase. Destroy copies of the real phrase you don't
    need.
 5. Optional: the decoy (below).
-6. To get the real phrase back: **Unmask a phrase**, the masked words, the password.
+6. To get the real phrase back: **Unmask a phrase**, the masked words, the password. The result says what to check
+   if the wallet looks empty (a wallet passphrase, another account or address type, a typo), and **Try another
+   password** keeps the masked words. English BIP39 phrases only: not Electrum, SLIP-39 or Monero seeds.
 
 Before anything clears what you typed or what's on screen, Seedcoy asks: Back from the words, the password, a result
 or the copy being checked; **✕** (Close Seedcoy, Android); a banner's link to Settings; the Donate link. The question
