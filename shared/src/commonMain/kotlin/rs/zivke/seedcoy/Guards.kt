@@ -47,6 +47,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
+import androidx.compose.foundation.layout.heightIn
 
 // The guards around every screen, from SeedTag: the idle timeout, the veil over the screen when nobody may be
 // watching it, and the banners about what other apps on the phone could do. There are no dialogs (on Android a dialog
@@ -154,8 +155,8 @@ private fun BoxScope.VeilCover(veil: Veil, state: AppState) {
                             contentDescription = "${AppState.IDLE_GRACE_MS / 60_000} minutes"
                         },
                     )
-                    Button(onClick = { state.touched() }, Modifier.fillMaxWidth().height(52.dp)) { Text("Keep going") }
-                    OutlinedButton(onClick = { state.wipe() }, Modifier.fillMaxWidth().height(52.dp)) {
+                    Button(onClick = { state.touched() }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("Keep going") }
+                    OutlinedButton(onClick = { state.wipe() }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
                         Text("Clear now", color = c.error)
                     }
                 }

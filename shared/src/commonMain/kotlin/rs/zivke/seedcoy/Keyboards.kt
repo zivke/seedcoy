@@ -42,13 +42,30 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import rs.zivke.seedcoy.core.KeyboardLayout
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.foundation.layout.heightIn
 
 // The app's own keyboards (from SeedTag). There are no text fields anywhere, so the system keyboard never
 // opens, and no keyboard app, clipboard or autofill service ever sees a word or a password.
 
+/**
+ * The keyboards' labels grow with the font size up to 1.3 times, no more: the keys have a fixed size (a row of ten
+ * has to fit across the phone), and the system's own keyboards don't follow the font size either.
+ */
+@Composable
+private fun KeyboardFontScale(content: @Composable () -> Unit) {
+    val d = LocalDensity.current
+    if (d.fontScale <= MAX_KEYBOARD_FONT_SCALE) content()
+    else CompositionLocalProvider(LocalDensity provides Density(d.density, MAX_KEYBOARD_FONT_SCALE), content = content)
+}
+
+private const val MAX_KEYBOARD_FONT_SCALE = 1.3f
+
 /** Lower-case letters and ⌫: enough for BIP39 words. */
 @Composable
-internal fun Keypad(onLetter: (Char) -> Unit, onBackspace: () -> Boolean) {
+internal fun Keypad(onLetter: (Char) -> Unit, onBackspace: () -> Boolean) = KeyboardFontScale {
     val rows = listOf("qwertyuiop", "asdfghjkl", "zxcvbnm")
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         rows.forEachIndexed { i, r ->
@@ -69,9 +86,9 @@ internal fun Keypad(onLetter: (Char) -> Unit, onBackspace: () -> Boolean) {
 
 /** A row of word suggestions; tapping one completes the word. */
 @Composable
-internal fun Suggestions(words: List<String>, onPick: (String) -> Unit) {
+internal fun Suggestions(words: List<String>, onPick: (String) -> Unit) = KeyboardFontScale {
     Row(
-        Modifier.fillMaxWidth().height(40.dp).horizontalScroll(rememberScrollState()),
+        Modifier.fillMaxWidth().heightIn(min = 40.dp).horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -170,7 +187,7 @@ private enum class Shift { Off, Once, Locked }
  * letters ([KeyboardLayout]). Characters outside it can't be typed in the app.
  */
 @Composable
-internal fun TextKeyboard(onChar: (Char) -> Unit, onBackspace: () -> Boolean) {
+internal fun TextKeyboard(onChar: (Char) -> Unit, onBackspace: () -> Boolean) = KeyboardFontScale {
     var layer by remember { mutableStateOf(KeyLayer.Letters) }
     var shift by remember { mutableStateOf(Shift.Off) }
     val shiftable = layer == KeyLayer.Letters || layer == KeyLayer.Accents

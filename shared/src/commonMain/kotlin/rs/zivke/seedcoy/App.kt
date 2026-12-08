@@ -65,6 +65,8 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import rs.zivke.seedcoy.core.Seedcoy
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.FlowRow
 
 /** The whole app, on Android and iOS alike. */
 @Composable
@@ -270,7 +272,11 @@ private fun ColumnScope.Hero() {
             color = c.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(top = 4.dp),
+        ) {
             Promise(Icons.Offline, "No internet")
             Promise(Icons.Bin, "Nothing saved")
         }
@@ -344,7 +350,7 @@ private fun ColumnScope.FlowScreen(state: AppState) {
             },
             bottom = {
                 if (state.phrase.complete && state.phrase.error() == null) {
-                    Button(onClick = { state.toReview() }, Modifier.fillMaxWidth().height(52.dp)) { Text("Check the words") }
+                    Button(onClick = { state.toReview() }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("Check the words") }
                 } else {
                     PhraseKeyboard(state.phrase)
                 }
@@ -440,12 +446,10 @@ private fun ColumnScope.ReviewStep(state: AppState) {
                     modifier = Modifier.align(Alignment.CenterHorizontally),
                 )
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                OutlinedButton(onClick = { state.fixWord() }, Modifier.weight(1f).height(52.dp)) { Text("Fix a word") }
-                Button(onClick = { state.toPassword() }, enabled = !p.hidden, modifier = Modifier.weight(1f).height(52.dp)) {
-                    Text("They match")
-                }
-            }
+            ButtonPair(
+                secondary = "Fix a word", onSecondary = { state.fixWord() },
+                primary = "They match", onPrimary = { state.toPassword() }, primaryEnabled = !p.hidden,
+            )
         },
     )
 }
@@ -488,13 +492,13 @@ private fun ColumnScope.SuggestedPassword(state: AppState) {
                 NoticeKind.Warning,
                 title = "Write it down now",
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 TextButton(onClick = { state.askNewPassword() }) { Text("Different words") }
                 TextButton(onClick = { state.askOwnPassword() }) { Text("Type my own instead") }
             }
         },
         bottom = {
-            Button(onClick = { state.passwordWritten() }, Modifier.fillMaxWidth().height(52.dp)) {
+            Button(onClick = { state.passwordWritten() }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
                 Text("I've written it down")
             }
         },
@@ -653,7 +657,7 @@ private fun MatchLine(state: AppState) {
 
 @Composable
 private fun MaskButton(state: AppState, onSubmit: () -> Unit) {
-    Button(onClick = onSubmit, Modifier.fillMaxWidth().height(52.dp)) {
+    Button(onClick = onSubmit, Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
         Icon(if (state.masking) Icons.Lock else Icons.Unlock, contentDescription = null, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(10.dp))
         Text(if (state.masking) "Mask" else "Unmask")
@@ -760,7 +764,7 @@ private fun ColumnScope.ResultStep(state: AppState) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             if (state.closeAvailable) {
-                OutlinedButton(onClick = { state.askClose() }, Modifier.fillMaxWidth().height(48.dp)) {
+                OutlinedButton(onClick = { state.askClose() }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                     Icon(Icons.Close, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text("Close Seedcoy")
@@ -769,15 +773,15 @@ private fun ColumnScope.ResultStep(state: AppState) {
         },
         bottom = {
             if (masking) {
-                OutlinedButton(onClick = { state.startCheck() }, Modifier.fillMaxWidth().height(52.dp)) {
+                OutlinedButton(onClick = { state.startCheck() }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
                     Text("Check what I wrote")
                 }
             } else {
-                OutlinedButton(onClick = { state.askRetryPassword() }, Modifier.fillMaxWidth().height(52.dp)) {
+                OutlinedButton(onClick = { state.askRetryPassword() }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
                     Text("Try another password")
                 }
             }
-            Button(onClick = { state.wipe() }, Modifier.fillMaxWidth().height(52.dp)) { Text("Done: clear everything") }
+            Button(onClick = { state.wipe() }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("Done: clear everything") }
         },
     )
 }
@@ -801,7 +805,7 @@ private fun ColumnScope.CheckStep(state: AppState) {
         },
         bottom = {
             if (state.check.complete) {
-                Button(onClick = { state.finishCheck() }, Modifier.fillMaxWidth().height(48.dp)) { Text("Back to the result") }
+                Button(onClick = { state.finishCheck() }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Back to the result") }
             } else {
                 PhraseKeyboard(state.check)
             }
@@ -978,7 +982,7 @@ private fun ColumnScope.AboutScreen(state: AppState) {
             )
             // Opened in the browser, only when tapped and confirmed (Confirmation). Leaving Seedcoy clears what was
             // entered (MainActivity.onStop, ContentView on iOS).
-            OutlinedButton(onClick = { state.askLink(DONATE_URL) }, Modifier.fillMaxWidth().height(48.dp)) { Text("Donate") }
+            OutlinedButton(onClick = { state.askLink(DONATE_URL) }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Donate") }
         },
         bottom = {},
     )

@@ -75,6 +75,11 @@ First version.
   and 90 hash rows at lengths around every block boundary (`vectors/hash-vectors.tsv`, from Python's `hashlib`).
 - Tablets and unfolded phones, where Android 16 ignores the portrait lock: the app is a centred column at most
   600 dp wide, so text, the word grid and the keyboards keep a phone's proportions in either orientation.
+- Words are never cut short: the word grid shows three to a row only where the longest BIP39 word fits whole,
+  else two or one. On a 360 dp phone 8-letter words were cut to 6 letters ("elepha"), which could have been
+  written down that way. With a large font, buttons grow with their text, the review's two buttons stack when
+  their labels don't fit side by side, rows of links and the start page's badges wrap, and the keyboards' labels
+  stop growing at 1.3 times (their keys have a fixed size; system keyboards don't follow the font size either).
 - Confirmations as in SeedTag: Back from the words, the password, a result or the copy being checked asks before
   clearing it; **✕** asks before closing Seedcoy; a Settings link asks if leaving would clear something; a web link
   always asks, and says the page needs the internet. They're drawn in the app's own window, not as dialogs. Behind

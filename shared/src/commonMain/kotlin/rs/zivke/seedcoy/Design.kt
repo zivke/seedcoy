@@ -65,6 +65,13 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Button
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.rememberTextMeasurer
 
 // ============================================================== theme ===
 //
@@ -477,7 +484,7 @@ internal fun Segmented(
             val on = i == selected
             val (bg, fg) = color(i)
             Box(
-                Modifier.weight(weight(i)).height(40.dp).clip(CircleShape)
+                Modifier.weight(weight(i)).heightIn(min = 40.dp).clip(CircleShape)
                     .background(if (on) bg else Color.Transparent)
                     .selectable(selected = on, role = Role.RadioButton) { onSelect(i) }
                     .then(if (spoken != null) Modifier.semantics { contentDescription = spoken(i) } else Modifier),
@@ -549,6 +556,49 @@ internal fun TechNote(title: String, lines: List<String>) {
         Text(title.uppercase(), style = MaterialTheme.typography.labelSmall, color = c.onSurfaceVariant)
         for (l in lines) {
             Text(l, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace, color = c.onSurface)
+        }
+    }
+}
+
+/**
+ * Two buttons, [secondary] (outlined) and [primary]: side by side when both labels fit in half the width, else one
+ * above the other, primary below (a large font, a narrow phone). A label is never cut short.
+ */
+@Composable
+internal fun ButtonPair(
+    secondary: String,
+    onSecondary: () -> Unit,
+    primary: String,
+    onPrimary: () -> Unit,
+    primaryEnabled: Boolean = true,
+) {
+    val measurer = rememberTextMeasurer()
+    val style = MaterialTheme.typography.labelLarge
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val gap = 10.dp
+        val widest = with(LocalDensity.current) {
+            maxOf(measurer.measure(secondary, style).size.width, measurer.measure(primary, style).size.width).toDp()
+        }
+        // A button's own padding is 24 dp a side.
+        val sideBySide = widest + 48.dp <= (maxWidth - gap) / 2
+        val second: @Composable (Modifier) -> Unit = { m ->
+            OutlinedButton(onClick = onSecondary, m.heightIn(min = 52.dp)) { Text(secondary, textAlign = TextAlign.Center) }
+        }
+        val first: @Composable (Modifier) -> Unit = { m ->
+            Button(onClick = onPrimary, m.heightIn(min = 52.dp), enabled = primaryEnabled) {
+                Text(primary, textAlign = TextAlign.Center)
+            }
+        }
+        if (sideBySide) {
+            Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
+                second(Modifier.weight(1f))
+                first(Modifier.weight(1f))
+            }
+        } else {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                second(Modifier.fillMaxWidth())
+                first(Modifier.fillMaxWidth())
+            }
         }
     }
 }

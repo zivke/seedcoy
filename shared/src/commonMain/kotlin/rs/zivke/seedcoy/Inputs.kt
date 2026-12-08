@@ -8,6 +8,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -34,7 +35,10 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -109,8 +113,11 @@ internal fun WordGrid(count: Int, word: (Int) -> String, hidden: Boolean) {
 }
 
 /**
- * Words in a numbered grid, three to a row, each cell exactly [word] and, for a screen reader, exactly [spoken] (a
- * hidden word is never spelled out). [onTap], if given, selects a position.
+ * Words in a numbered grid, each cell exactly [word] and, for a screen reader, exactly [spoken] (a hidden word is
+ * never spelled out). [onTap], if given, selects a position.
+ *
+ * Three to a row, or fewer when the longest BIP39 word wouldn't fit whole in a cell (a large font): a word cut short
+ * on screen could be written down cut short.
  */
 @Composable
 internal fun WordGrid(
@@ -123,11 +130,23 @@ internal fun WordGrid(
     tapLabel: String = "type this word",
 ) {
     val c = MaterialTheme.colorScheme
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    // The widest cell: the number of the last position and 8 letters (the longest BIP39 word) in the monospace font,
+    // at the current font size. A word being typed is shorter: 4 letters always pick a word, which then shows whole.
+    val numberWidth = with(density) {
+        maxOf(22.dp, measurer.measure("$count", TextStyle(fontSize = 12.sp)).size.width.toDp() + 8.dp)
+    }
+    val cellWidth = with(density) {
+        measurer.measure("mmmmmmmm", WORD_STYLE, softWrap = false).size.width.toDp()
+    } + numberWidth + 16.dp
+    BoxWithConstraints {
+    val columns = (3 downTo 1).first { n -> n == 1 || cellWidth * n + 6.dp * (n - 1) <= maxWidth }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        for (row in 0 until (count + 2) / 3) {
+        for (row in 0 until (count + columns - 1) / columns) {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                for (col in 0 until 3) {
-                    val i = row * 3 + col
+                for (col in 0 until columns) {
+                    val i = row * columns + col
                     if (i >= count) {
                         Spacer(Modifier.weight(1f))
                         continue
@@ -148,13 +167,12 @@ internal fun WordGrid(
                             "${i + 1}",
                             fontSize = 12.sp,
                             color = c.onSurfaceVariant,
-                            modifier = Modifier.width(22.dp),
+                            maxLines = 1,
+                            modifier = Modifier.width(numberWidth),
                         )
                         Text(
                             w,
-                            fontFamily = FontFamily.Monospace,
-                            fontWeight = FontWeight.Medium,
-                            fontSize = 15.sp,
+                            style = WORD_STYLE,
                             color = if (active) c.onPrimaryContainer else c.onSurface,
                             maxLines = 1,
                         )
@@ -163,7 +181,11 @@ internal fun WordGrid(
             }
         }
     }
+    }
 }
+
+/** A word in [WordGrid]: monospace, so the letters line up with the written copy's. */
+private val WORD_STYLE = TextStyle(fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Medium, fontSize = 15.sp)
 
 /**
  * Shows a password; it's never an editable text field, so the system keyboard can't open and there's nothing
