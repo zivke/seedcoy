@@ -73,6 +73,8 @@ First version.
 - The core's own SHA-256, HMAC-SHA256, BLAKE2b and Argon2id are checked against reference code on random inputs:
   48 Argon2id rows of random parameters (from OpenSSL through `cryptography`, and libargon2 through `argon2-cffi`)
   and 90 hash rows at lengths around every block boundary (`vectors/hash-vectors.tsv`, from Python's `hashlib`).
+- Tablets and unfolded phones, where Android 16 ignores the portrait lock: the app is a centred column at most
+  600 dp wide, so text, the word grid and the keyboards keep a phone's proportions in either orientation.
 - Confirmations as in SeedTag: Back from the words, the password, a result or the copy being checked asks before
   clearing it; **✕** asks before closing Seedcoy; a Settings link asks if leaving would clear something; a web link
   always asks, and says the page needs the internet. They're drawn in the app's own window, not as dialogs. Behind

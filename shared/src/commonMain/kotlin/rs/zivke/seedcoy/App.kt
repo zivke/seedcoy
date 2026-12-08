@@ -52,6 +52,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.ui.draw.clip
@@ -82,8 +83,12 @@ fun App(controller: AppController) {
                         Banners(state, state.openSettings?.let { { page: SettingsPage -> state.askSettings(page) } })
                     }
                     CompositionLocalProvider(LocalBanners provides banners) {
+                    // A column as wide as a large phone at most, in the middle: on a tablet or an unfolded phone (where
+                    // Android 16 ignores the portrait lock) lines of text, the word grid and the keyboards stay at a
+                    // size that reads and types well instead of stretching across the screen.
+                    Box(Modifier.fillMaxSize().safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
                     Column(
-                        Modifier.fillMaxSize().safeDrawingPadding()
+                        Modifier.widthIn(max = MAX_CONTENT_WIDTH).fillMaxSize()
                             .then(if (asking) Modifier.clearAndSetSemantics {} else Modifier)
                             .then(if (hiding && canBlur) Modifier.blur(20.dp) else Modifier),
                     ) {
@@ -95,6 +100,7 @@ fun App(controller: AppController) {
                         }
                     }
                     }
+                    }
                     if (hiding && !canBlur) Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
                     Confirmation(state)
                 }
@@ -102,6 +108,9 @@ fun App(controller: AppController) {
         }
     }
 }
+
+/** The widest the app's column gets ([App]): a large phone's width, centred on tablets and unfolded phones. */
+private val MAX_CONTENT_WIDTH = 600.dp
 
 /** The top bar (← Back, the title, and on Android **✕** to close Seedcoy), then the banners about the phone. */
 @Composable

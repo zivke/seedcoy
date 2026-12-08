@@ -34,7 +34,8 @@
 
         <!-- taskAffinity "" and singleTask: no other app can put its activities into Seedcoy's task, or start
              Seedcoy inside its own (task hijacking). Portrait, and the rest of the configuration changes handled
-             in place, so the activity isn't recreated with a phrase on screen. -->
+             in place, so the activity isn't recreated with a phrase on screen. Android 16 ignores the portrait
+             lock on large screens (tablets, unfolded phones): there the app is a centred column (App.kt). -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
