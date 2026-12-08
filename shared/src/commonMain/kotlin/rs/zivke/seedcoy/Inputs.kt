@@ -119,6 +119,8 @@ internal fun WordGrid(
     spoken: (Int) -> String,
     highlighted: Int = -1,
     onTap: ((Int) -> Unit)? = null,
+    /** What a tap does, for a screen reader ("Double-tap to …"). */
+    tapLabel: String = "type this word",
 ) {
     val c = MaterialTheme.colorScheme
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -137,7 +139,7 @@ internal fun WordGrid(
                             .clip(RoundedCornerShape(8.dp))
                             .background(if (active) c.primaryContainer else c.surfaceContainer)
                             .border(1.dp, if (active) c.primary else Color.Transparent, RoundedCornerShape(8.dp))
-                            .then(if (onTap != null) Modifier.clickable(role = Role.Button) { onTap(i) } else Modifier)
+                            .then(if (onTap != null) Modifier.clickable(role = Role.Button, onClickLabel = tapLabel) { onTap(i) } else Modifier)
                             .clearAndSetSemantics { contentDescription = spoken(i) }
                             .padding(horizontal = 8.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,

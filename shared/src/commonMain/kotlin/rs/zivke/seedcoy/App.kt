@@ -411,6 +411,7 @@ private fun ColumnScope.ReviewStep(state: AppState) {
                 word = { if (p.hidden) HIDDEN_WORD else p.words[it] },
                 spoken = { if (p.hidden) "word ${it + 1}, hidden" else "word ${it + 1}, ${p.words[it]}" },
                 onTap = { state.fixWord(it) },
+                tapLabel = "fix this word",
             )
             ShowWordsButton(p.hidden) { p.hidden = !p.hidden }
             Notice(
