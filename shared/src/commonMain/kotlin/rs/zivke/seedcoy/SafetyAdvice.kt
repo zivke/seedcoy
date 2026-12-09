@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import rs.zivke.seedcoy.core.Seedcoy
 
 // The safety advice (SAFETY-LEVELS.md, from SeedTag): a level the user picks on the start page, and the advice for it
 // there, at the password and after masking. Advice only: nothing is blocked at any level, and the live problems are
@@ -253,6 +254,7 @@ internal fun nextSteps(level: SafetyLevel?, canClose: Boolean): List<Advice> {
                 T.adviceCheckText,
             ),
         )
+        add(Advice(T.adviceCodeTitle, T.adviceCodeText(Seedcoy.FORMAT)))
         add(
             Advice(
                 T.adviceApartTitle,

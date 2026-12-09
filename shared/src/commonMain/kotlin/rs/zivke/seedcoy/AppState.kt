@@ -224,7 +224,7 @@ internal class AppState {
             // A suggested password counts as soon as it's shown: it may be written down already.
             Step.Password -> !password.main.isEmpty() || !password.confirm.isEmpty()
             Step.Result -> result.isNotEmpty()
-            Step.Check -> check.holdsAny
+            Step.Check -> check.holdsAny || !password.code.isEmpty()
             Step.Working -> false // Back cancels the work and returns to the password, which is kept
         }
 
@@ -279,6 +279,7 @@ internal class AppState {
             screen == Screen.Licenses -> screen = Screen.About
             step == Step.Check -> {
                 check.clear()
+                password.clear()
                 step = Step.Result
             }
             step == Step.Working -> {
@@ -508,13 +509,32 @@ internal class AppState {
     /** *Back to the result* once the copy is checked: nothing is asked, the check has done its job. */
     fun finishCheck() {
         check.clear()
+        password.clear()
         step = Step.Result
     }
 
+    /**
+     * *Check what I wrote*: the masked words from the paper, then the check code from the password's copy. The code
+     * is typed into the password's code field, free once masking has cleared the password.
+     */
     fun startCheck() {
         check.chooseList(phrase.list)
         check.chooseCount(result.size)
+        password.clear()
+        password.select(PwField.Code)
         step = Step.Check
+    }
+
+    /** The check code typed from the password's copy: null until it's 4 characters, then whether it's the result's. */
+    fun checkCodeMatches(): Boolean? {
+        @Suppress("UNUSED_VARIABLE")
+        val v = password.version
+        val typed = password.checkCode()
+        return when {
+            typed != null -> typed == resultCode
+            password.code.length >= Seedcoy.CHECK_LENGTH -> false // 4 or more characters, but not a code
+            else -> null
+        }
     }
 
     /** Positions (1-based) where the typed copy differs from the result. */

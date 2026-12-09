@@ -185,6 +185,42 @@ class AppStateTest {
         assertEquals(Screen.Unmask, s.screen)
     }
 
+    /** Check what I wrote: the words, then the check code from the password's copy (masking only). */
+    @Test
+    fun theCheckedCopyIncludesTheCheckCode() = kotlinx.coroutines.runBlocking {
+        val s = AppState()
+        s.safetyLevel = SafetyLevel.Careful
+        s.open(Screen.Mask)
+        s.phrase.chooseCount(12)
+        repeat(11) { s.phrase.typeWord("aban") }
+        s.phrase.typeWord("abou")
+        s.toReview()
+        s.phrase.hidden = false
+        s.toPassword()
+        s.passwordWritten()
+        s.password.main.use { ch, n -> for (i in 0 until n) s.password.type(ch[i]) }
+        s.submit(this)
+        s.job?.join()
+        assertEquals(Step.Result, s.step)
+        val code = assertNotNull(s.resultCode)
+        s.startCheck()
+        assertEquals(PwField.Code, s.password.active)
+        s.result.forEach { s.check.accept(it) }
+        assertTrue(s.checkMismatches().isEmpty())
+        assertNull(s.checkCodeMatches())
+        code.take(3).forEach { s.password.type(it) }
+        assertNull(s.checkCodeMatches()) // not finished
+        s.password.type(if (code.last() == 'Z') 'Y' else 'Z')
+        assertEquals(false, s.checkCodeMatches())
+        assertTrue(s.backLoses)
+        s.password.backspace()
+        s.password.type(code.last().lowercaseChar()) // as typed: any case
+        assertEquals(true, s.checkCodeMatches())
+        s.finishCheck()
+        assertEquals(Step.Result, s.step)
+        assertTrue(s.password.code.isEmpty())
+    }
+
     @Test
     fun changingTheListAsksOnlyWithWordsTyped() {
         val s = AppState()

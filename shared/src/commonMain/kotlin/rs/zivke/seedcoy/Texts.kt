@@ -120,7 +120,10 @@ internal open class Texts {
     open val checkWhatIWrote = "Check what I wrote"
     open val tryAnotherPassword = "Try another password"
     open val doneClearEverything = "Done: clear everything"
-    open val checkIntro = "Type the masked phrase from your written copy."
+    open val checkIntro = "Type the masked phrase from your written copy, then the check code from the password's copy."
+    open val checkCodeYourCopy = "Check code, as on the password's copy"
+    open val codeCopyMatches = "✓ The check code matches too."
+    open val codeCopyDiffers = "The check code differs: correct it on the password's copies."
     open val copyMatches = "✓ Your copy matches."
     open val backToResult = "Back to the result"
     open val aboutFreeOpenSource = "Free and open source, GPL-3.0"
@@ -373,7 +376,9 @@ internal open class Texts {
     open val adviceOwnWordsText = "At your safety level, use the 8 words you made with coins or dice, not a suggested password: a suggestion is " +
         "only as trustworthy as the app that made it."
     open val adviceCheckTitle = "Check what you wrote"
-    open val adviceCheckText = "Tap Check what I wrote and type your written copy back in: it's compared word by word."
+    open val adviceCheckText = "Tap Check what I wrote and type your written copy back in: it's compared word by word, " +
+        "and then the check code."
+    open val adviceCodeTitle = "Add the check code to the password's copies"
     open val adviceApartTitle = "Keep the password apart"
     open val adviceUnmaskOnceTitle = "Unmask it once"
     open val adviceUnmaskOnceText = "Clear everything, then Unmask a phrase from your written copies, and compare every word with your real " +
@@ -596,6 +601,8 @@ internal open class Texts {
     open fun adviceRestartText(canClose: Boolean) =
         (if (canClose) "When you're done, close Seedcoy (✕), then restart" else "When you're done, restart") +
             " the phone before it goes back online."
+    open fun adviceCodeText(format: String) = "On every copy of the password, after \"Seedcoy $format\", and on " +
+        "the heir sheet: never with the masked words. Unmasking with it catches a mistyped password or word."
     open fun adviceApartText(apart: Boolean) =
         "Write the password down twice and keep both copies away from the masked phrase" +
             if (apart) ", in two different places." else "."

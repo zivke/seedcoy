@@ -21,6 +21,9 @@ differently there), a small one (360 dp wide or less), a tablet or a foldable, a
       then with a wrong code: each time *The check code doesn't match*, nothing shown, the password still there
       (and the message visible without scrolling, also on a small phone).
 - [ ] Unmask with no check code: the result, with the old *Check it in the wallet* advice.
+- [ ] *Next steps* after masking include *Add the check code to the password's copies* (*changed*). **Check what I
+      wrote**: the words, then the code from the password's copy; a wrong code says so (reject buzz), the right one
+      in lower case too (confirm buzz). Back with a code typed asks first.
 - [ ] The time it takes: Argon2id is 256 MiB, four times the beta builds'. The first mask of a run also runs the
       self-test (64 MiB). Note it on the slowest phone you have; the
       spinner and the bar keep moving.

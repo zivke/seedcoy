@@ -248,6 +248,17 @@ private val SCENES: List<Pair<String, (AppController) -> Unit>> = listOf(
         c.state.unmaskSelfTestRow("4GJ9")
     },
     "27-unsupported" to { c -> c.close = {}; c.device.memoryLimitMb = 256 },
+    "28-check-code" to { c ->
+        c.close = {}
+        val s = c.state
+        s.toPassword(true)
+        s.passwordWritten()
+        s.password.main.use { ch, n -> for (i in 0 until n) s.password.type(ch[i]) }
+        runBlocking { s.submit(this) }
+        s.startCheck()
+        s.result.forEach { s.check.accept(it) }
+        s.resultCode!!.take(3).forEach { s.password.type(it) }
+    },
 )
 
 /** Unmasks the "zero-12" row of vectors/seedcoy-v2-vectors.tsv with check code [code]: right, or not. */

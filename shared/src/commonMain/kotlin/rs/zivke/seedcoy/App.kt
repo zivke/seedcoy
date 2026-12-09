@@ -799,26 +799,42 @@ private fun ColumnScope.ResultStep(state: AppState) {
 
 @Composable
 private fun ColumnScope.CheckStep(state: AppState) {
+    val wordsChecked = state.check.complete && state.checkMismatches().isEmpty()
+    val codeOk = state.checkCodeMatches()
     StepLayout(
         content = {
             FlowHeader(state)
             Text(T.checkIntro, style = MaterialTheme.typography.bodyMedium)
             PhraseEditor(state.check, countLocked = true)
+            val haptic = LocalHapticFeedback.current
             if (state.check.complete) {
                 val wrong = state.checkMismatches()
-                val haptic = LocalHapticFeedback.current
                 LaunchedEffect(wrong) {
                     haptic.performHapticFeedback(if (wrong.isEmpty()) HapticFeedbackType.Confirm else HapticFeedbackType.Reject)
                 }
                 if (wrong.isEmpty()) Notice(T.copyMatches, NoticeKind.Success)
                 else Notice(T.copyDiffers(wrong), NoticeKind.Error)
             }
+            // Then the check code, as written on the password's copy: a miscopied code would read as a wrong password.
+            if (wordsChecked && state.resultCode != null) {
+                SecretField(T.checkCodeYourCopy, state.password, PwField.Code, revealDefault = true)
+                codeOk?.let { ok ->
+                    LaunchedEffect(ok) {
+                        haptic.performHapticFeedback(if (ok) HapticFeedbackType.Confirm else HapticFeedbackType.Reject)
+                    }
+                    if (ok) Notice(T.codeCopyMatches, NoticeKind.Success) else Notice(T.codeCopyDiffers, NoticeKind.Error)
+                }
+            }
         },
         bottom = {
-            if (state.check.complete) {
-                Button(onClick = { state.finishCheck() }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(T.backToResult) }
-            } else {
-                PhraseKeyboard(state.check)
+            when {
+                !state.check.complete -> PhraseKeyboard(state.check)
+                wordsChecked && state.resultCode != null && codeOk != true -> {
+                    Button(onClick = { state.finishCheck() }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(T.backToResult) }
+                    PasswordKeyboard(state.password)
+                }
+                else ->
+                    Button(onClick = { state.finishCheck() }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(T.backToResult) }
             }
         },
     )

@@ -54,7 +54,7 @@ tool to do the same on any computer.
 3. Write the masked words down **with no label**: nothing on that paper may say Seedcoy, or that a password exists,
    or the decoy fools nobody. The version (v2) and the **check code** the result shows go on the password's copies
    and the [heir sheet](HEIR-SHEET.md), never with the masked words. **Check what I wrote** compares your copy word
-   by word.
+   by word, then the check code as you wrote it on the password's copy.
 4. Keep the password somewhere else, never with the masked phrase. Destroy copies of the real phrase you don't
    need.
 5. Optional: the decoy (below).

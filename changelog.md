@@ -20,6 +20,8 @@ First version.
   - The beta builds' format v1 (64 MiB, English, no check code) is withdrawn, and its labels are never reused. A
     phrase masked by a beta build unmasks with `seedcoy.py` from commit 2322231 (`git show
     2322231:tools/seedcoy.py`), which reads both.
+  - *Next steps* say to add the check code to the password's copies, and **Check what I wrote** checks the code as
+    written there after the words: a miscopied code would later look like a wrong password.
   - A phone that lets an app use less than 320 MB of memory (Android's heap limit, `largeHeap` included) isn't
     supported: the start page says so, with the numbers, instead of offering tasks that would fail every time.
   - The app's self-test before the first mask: Argon2id at 64 MiB (the same code, a quarter of the wait), then v2's
