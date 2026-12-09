@@ -89,13 +89,16 @@ O as 0 and I or L as 1.
 C belongs on the password's copies and on the heir sheet, **never next to the masked words**: there it would mark
 them as masked, and the decoy would fool nobody. It doesn't help an attacker who has only the masked words, and
 little more one who has both: a wallet's addresses already tell a right password from a wrong one, and deriving
-them costs far less than Argon2id. A typo in the code looks like a wrong password.
+them costs far less than Argon2id. The code still adds one thing: it confirms a guess even where the wallet
+couldn't, if the wallet also has a BIP39 passphrase, uses an unusual derivation, or was emptied. That's one more
+reason to keep it away from the masked words. A typo in the code looks like a wrong password.
 
 C is optional: whoever has only the password and the masked words unmasks without it, and checks the wallet.
 
 ## 6. Parameters are fixed by the version
 
-`v2` fixes everything above: the memory, the three labels (`seedcoy-v2-salt`, `-round`, `-check`), the lists, NFKD, the word-password rule.
+`v2` fixes everything above: the memory, the three labels (`seedcoy-v2-salt`, `-round`, `-check`), the lists, NFKD,
+the word-password rule.
 Nothing is stored next to the words, and the masked phrase carries no version, so the user has to know which
 version masked it: Seedcoy's apps and `seedcoy.py` show it wherever they show a masked phrase, and advise writing
 it on the password's copies and the heir sheet, with the check code, never next to the masked words. A future

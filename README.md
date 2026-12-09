@@ -87,6 +87,9 @@ The masked phrase is a real seed phrase. Restore it once in a wallet app and sen
 afford to lose. Whoever finds your masked phrase sees an ordinary wallet with a little in it, and nothing points to
 anything else. If the decoy is ever emptied, your masked phrase was found: move your real funds to a new seed.
 
+A phrase in another list than English masks to a phrase in that list, and many wallet apps take only English
+phrases: for the decoy, use a wallet that takes yours, or the decoy shows that something's unusual.
+
 The decoy only buys time if the password can't be guessed: someone holding the masked phrase can try passwords
 offline, as fast as Argon2id allows.
 
