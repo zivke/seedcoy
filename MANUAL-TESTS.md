@@ -21,6 +21,8 @@ differently there), a small one (360 dp wide or less), a tablet or a foldable, a
       then with a wrong code: each time *The check code doesn't match*, nothing shown, the password still there
       (and the message visible without scrolling, also on a small phone).
 - [ ] Unmask with no check code: the result, with the old *Check it in the wallet* advice.
+- [ ] Unmask with English chosen, type `aban` then `abei` (*changed*): above the keys, a red hint names Français
+      instead of suggestions. After `zoo`, the same letters get no hint.
 - [ ] A password of words with capitals and double spaces (*changed*): the note *Read in lower case, one space
       apart* shows; the second field typed in lower case matches. Unmask with it typed in lower case, single
       spaces: the same phrase, and the check code matches. With a digit added, the note goes and stray spaces are

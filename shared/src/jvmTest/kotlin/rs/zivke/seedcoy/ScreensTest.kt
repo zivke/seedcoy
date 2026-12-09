@@ -248,6 +248,15 @@ private val SCENES: List<Pair<String, (AppController) -> Unit>> = listOf(
         c.state.unmaskSelfTestRow("4GJ9")
     },
     "27-unsupported" to { c -> c.close = {}; c.device.memoryLimitMb = 256 },
+    "30-phrase-other-list" to { c ->
+        c.close = {}
+        val s = c.state
+        s.open(Screen.Unmask)
+        s.phrase.chooseCount(12)
+        s.phrase.hidden = false
+        s.phrase.typeWord("aban")
+        s.phrase.typeWord("abei")
+    },
     "29-password-words" to { c ->
         c.close = {}
         val s = c.state

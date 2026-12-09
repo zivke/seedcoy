@@ -20,6 +20,8 @@ First version.
   - The beta builds' format v1 (64 MiB, English, no check code) is withdrawn, and its labels are never reused. A
     phrase masked by a beta build unmasks with `seedcoy.py` from commit 2322231 (`git show
     2322231:tools/seedcoy.py`), which reads both.
+  - Letters that start no word of the chosen list, but do of another that has every word typed so far, get a hint
+    above the keys: the phrase may be in that list.
   - A password of two or more words of the letters a–z only is read in lower case with single spaces (FORMAT.md
     section 2): its capitals and spacing can't lock anyone out. The password step says so when it applies; any
     other password counts every character.

@@ -105,6 +105,28 @@ object Bip39 {
         return null
     }
 
+    /**
+     * Whether [word] of [from] is typed like a word of [to] (accents dropped): for the hint that a phrase may be in
+     * another list. Compares the lists' own Strings: no copy of the word is made.
+     */
+    fun typedAlsoIn(word: String, from: WordList, to: WordList): Boolean {
+        val key = from.keys[from.index[word] ?: return false]
+        val keys = to.keys
+        val order = to.byKey
+        var lo = 0
+        var hi = order.size - 1
+        while (lo <= hi) {
+            val mid = (lo + hi) ushr 1
+            val c = keys[order[mid]].compareTo(key)
+            when {
+                c == 0 -> return true
+                c < 0 -> lo = mid + 1
+                else -> hi = mid - 1
+            }
+        }
+        return false
+    }
+
     /** How many letters [word] takes to type: its length without combining marks. */
     fun typedLength(word: String): Int = word.count { it !in COMBINING }
 

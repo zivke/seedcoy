@@ -508,6 +508,8 @@ internal open class Texts {
         "mistyped password or word."
     open fun checkCodeSpoken(code: String) = "check code, " + code.toList().joinToString(" ")
     open fun wordListLine(list: String) = "Word list: $list"
+    open fun otherListHint(list: String, other: String) = "No word of the list $list starts like this, but one of " +
+        "$other does. Wrong list? Change it above."
     open fun unsupportedText(limitMb: Int, needMb: Int) = "Android lets Seedcoy use $limitMb MB of memory on this " +
         "phone, and masking and unmasking need $needMb MB: Seedcoy can't do either here. Use another phone, or " +
         "seedcoy.py on an offline computer (How it works)."

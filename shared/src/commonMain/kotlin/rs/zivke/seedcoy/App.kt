@@ -366,7 +366,7 @@ private fun ColumnScope.FlowScreen(state: AppState, scope: CoroutineScope) {
                 if (state.phrase.complete && state.phrase.error() == null) {
                     Button(onClick = { state.toReview() }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(T.checkTheWords) }
                 } else {
-                    PhraseKeyboard(state.phrase)
+                    PhraseKeyboard(state.phrase, listHint = true)
                 }
             },
         )

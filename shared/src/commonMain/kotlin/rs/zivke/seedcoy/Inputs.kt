@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -131,7 +132,20 @@ private fun WordListChooser(list: WordList, onList: (WordList) -> Unit) {
 
 /** The letter keypad with its suggestions, for [PhraseEditor]. */
 @Composable
-internal fun PhraseKeyboard(input: PhraseInput) {
+internal fun PhraseKeyboard(input: PhraseInput, listHint: Boolean = false) {
+    // A phrase typed in the wrong list: its letters start no word of this one, but do of another. Said where the
+    // suggestions would be (there are none), next to the keys being typed.
+    val other = if (listHint) input.likelyList() else null
+    if (other != null) {
+        Text(
+            T.otherListHint(input.list.title, other.title),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.error,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 40.dp).padding(vertical = 4.dp),
+        )
+        Keypad(onLetter = { input.type(it) }, onBackspace = { input.backspace() })
+        return
+    }
     Suggestions(input.suggestions()) { input.accept(it) }
     Keypad(onLetter = { input.type(it) }, onBackspace = { input.backspace() })
 }

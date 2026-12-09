@@ -51,6 +51,18 @@ class Bip39Test {
         }
     }
 
+    @Test
+    fun aWordIsLookedUpInAnotherList() {
+        val eleve = WordList.French.words[WordList.French.keys.indexOf("eleve")] // "élève"
+        assertTrue(Bip39.typedAlsoIn(eleve, WordList.French, WordList.French))
+        assertFalse(Bip39.typedAlsoIn(eleve, WordList.French, WordList.English))
+        val elephant = WordList.French.words[WordList.French.keys.indexOf("elephant")] // "éléphant", typed as English's
+        assertTrue(Bip39.typedAlsoIn(elephant, WordList.French, WordList.English))
+        assertTrue(Bip39.typedAlsoIn("abandon", WordList.English, WordList.French))
+        assertFalse(Bip39.typedAlsoIn("zoo", WordList.English, WordList.French))
+        assertFalse(Bip39.typedAlsoIn("nope", WordList.English, WordList.French)) // not a word of the first list
+    }
+
     /** Typed without accents, a French or Spanish word is found, and it's the list's own String, accents and all. */
     @Test
     fun accentsAreNotTyped() {

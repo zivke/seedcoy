@@ -704,6 +704,20 @@ internal class PhraseInput {
         }
     }
 
+    /**
+     * The list the phrase is more likely in, while the letters typed start no word of [list]: the first other list
+     * where they do and every word so far is a word too. Null otherwise.
+     */
+    fun likelyList(): WordList? {
+        @Suppress("UNUSED_VARIABLE")
+        val v = typedLength
+        if (typedLength < 2 || Bip39.suggest(typed, 0, typedLength, 1, list).isNotEmpty()) return null
+        return WordList.entries.firstOrNull { other ->
+            other != list && Bip39.suggest(typed, 0, typedLength, 1, other).isNotEmpty() &&
+                words.all { Bip39.typedAlsoIn(it, list, other) }
+        }
+    }
+
     /** Null if the phrase is fine or not finished; otherwise why not, never naming a word. */
     fun error(): String? {
         if (words.size != count) return null

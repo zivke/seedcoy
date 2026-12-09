@@ -267,6 +267,23 @@ class AppStateTest {
         assertTrue(s.password.code.isEmpty())
     }
 
+    /** French typed with English chosen: once the letters start no English word, the hint names French. */
+    @Test
+    fun lettersOfAnotherListGetAHint() {
+        val s = AppState()
+        s.open(Screen.Unmask)
+        s.phrase.chooseCount(12)
+        s.phrase.typeWord("aban") // in both lists
+        "ab".forEach { s.phrase.type(it) }
+        assertNull(s.phrase.likelyList()) // English still has words with "ab"
+        "ei".forEach { s.phrase.type(it) } // "abei": French "abeille"
+        assertEquals(WordList.French, s.phrase.likelyList())
+        repeat(4) { s.phrase.backspace() }
+        s.phrase.typeWord("zoo")
+        "abei".forEach { s.phrase.type(it) }
+        assertNull(s.phrase.likelyList()) // "zoo" isn't French: more likely a typo
+    }
+
     @Test
     fun changingTheListAsksOnlyWithWordsTyped() {
         val s = AppState()
