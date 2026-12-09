@@ -96,7 +96,11 @@ class ScreensTest {
     }
 }
 
-private fun PhraseInput.typeWord(w: String) = w.forEach { type(it) }
+// The word, then the moment a filled-in word is shown passes.
+private fun PhraseInput.typeWord(w: String) {
+    w.forEach { type(it) }
+    endPause()
+}
 
 /** A 12-word phrase typed, checked, and on to the password; at Careful unless [level] says otherwise, so masking starts with a suggestion. */
 private fun AppState.toPassword(mask: Boolean, level: SafetyLevel = SafetyLevel.Careful) {
@@ -248,6 +252,15 @@ private val SCENES: List<Pair<String, (AppController) -> Unit>> = listOf(
         c.state.unmaskSelfTestRow("4GJ9")
     },
     "27-unsupported" to { c -> c.close = {}; c.device.memoryLimitMb = 256 },
+    "31-phrase-filled-in" to { c ->
+        c.close = {}
+        val s = c.state
+        s.open(Screen.Mask)
+        s.phrase.chooseCount(12)
+        s.phrase.typeWord("aban")
+        s.phrase.typeWord("zoo")
+        "abil".forEach { s.phrase.type(it) } // "ability", shown filled in
+    },
     "30-phrase-other-list" to { c ->
         c.close = {}
         val s = c.state

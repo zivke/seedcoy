@@ -14,7 +14,11 @@ import kotlin.test.assertTrue
 
 /** The UI's state logic and the platform pieces. Runs on the iOS simulator and the Android host. */
 class AppStateTest {
-    private fun PhraseInput.typeWord(w: String) = w.forEach { type(it) }
+    // The word, then the moment a filled-in word is shown passes.
+    private fun PhraseInput.typeWord(w: String) {
+        w.forEach { type(it) }
+        endPause()
+    }
 
     @Test
     fun nfkdMatchesTheVectors() {
@@ -267,6 +271,34 @@ class AppStateTest {
         assertTrue(s.password.code.isEmpty())
     }
 
+    /** A word filled in from its letters: the letters typed on are ignored until the moment passes. */
+    @Test
+    fun lettersAfterAFilledInWordAreIgnoredForAMoment() {
+        val p = PhraseInput()
+        p.chooseCount(12)
+        "aban".forEach { p.type(it) }
+        assertEquals(listOf("abandon"), p.words.toList())
+        assertEquals(0, p.autoAccepted)
+        "don".forEach { p.type(it) } // the rest of "abandon", typed on from the paper
+        assertEquals(0, p.typedLength)
+        assertEquals(1, p.words.size)
+        p.endPause() // the keyboard, a second later
+        assertNull(p.autoAccepted)
+        "zo".forEach { p.type(it) }
+        assertEquals(2, p.typedLength)
+        p.type('o') // "zoo": filled in at position 1
+        assertEquals(1, p.autoAccepted)
+        assertTrue(p.backspace()) // deliberate: ends the pause and takes the word back
+        assertNull(p.autoAccepted)
+        assertEquals(1, p.words.size)
+        "abou".forEach { p.type(it) }
+        p.accept("about") // a suggestion tapped (here after the auto fill): no pause
+        assertNull(p.autoAccepted)
+        "aban".forEach { p.type(it) }
+        p.clear() // a wipe forgets it
+        assertNull(p.autoAccepted)
+    }
+
     /** French typed with English chosen: once the letters start no English word, the hint names French. */
     @Test
     fun lettersOfAnotherListGetAHint() {
@@ -324,7 +356,11 @@ class AppStateTest {
 
 /** The guards from SeedTag: hidden words, what counts as holding secrets, the idle timeout, the veil. */
 class GuardsTest {
-    private fun PhraseInput.typeWord(w: String) = w.forEach { type(it) }
+    // The word, then the moment a filled-in word is shown passes.
+    private fun PhraseInput.typeWord(w: String) {
+        w.forEach { type(it) }
+        endPause()
+    }
 
     @Test
     fun wordsAreHiddenByDefaultAndAfterClearing() {
@@ -439,7 +475,11 @@ class GuardsTest {
 
 /** SeedTag's confirmations, asked in the app's own window: before Back, ✕, Settings or a link loses something. */
 class ConfirmTest {
-    private fun PhraseInput.typeWord(w: String) = w.forEach { type(it) }
+    // The word, then the moment a filled-in word is shown passes.
+    private fun PhraseInput.typeWord(w: String) {
+        w.forEach { type(it) }
+        endPause()
+    }
 
     @Test
     fun backAsksOnlyWhenSomethingWouldBeCleared() {

@@ -36,7 +36,9 @@ tool to do the same on any computer.
 ## How to use it
 
 1. **Mask a seed phrase**: type your phrase on the app's keypad (the last word only offers the checksum-valid
-   choices). **Check the words** then shows the whole phrase: compare every word with your written seed, in order,
+   choices). A word is filled in as soon as its letters fit only it, at most four: it flashes green above the keys
+   for a second, and letters typed in that second are ignored, so the rest of the word typed from the paper
+   doesn't start the next one. **Check the words** then shows the whole phrase: compare every word with your written seed, in order,
    and tap **They match** (it needs the words shown) or a word to fix it. The checksum catches most typos, but a
    wrong word that's another BIP39 word gets through about once in 16 times with 12 words (once in 256 with 24), and
    nothing after this step would notice. Unmasking has the same check of the masked words.

@@ -21,6 +21,11 @@ differently there), a small one (360 dp wide or less), a tablet or a foldable, a
       then with a wrong code: each time *The check code doesn't match*, nothing shown, the password still there
       (and the message visible without scrolling, also on a small phone).
 - [ ] Unmask with no check code: the result, with the old *Check it in the wallet* advice.
+- [ ] Type a phrase quickly, every word in full, from the paper (*changed*): each word is filled in after its
+      first letters (four at most), flashes green above the keys with its number, with a short buzz, and the
+      letters typed on in that second don't show up in the next word. With **Show words** off, TalkBack says
+      "word 3 filled in" without the word; on, with it. On the last word, the keyboard stays for that second, then
+      **Check the words** appears.
 - [ ] **Done: clear everything** on a result, after masking and after unmasking, with TalkBack off and on
       (*changed*): back to the start page, the app still open. It used to crash, which looked like closing.
 - [ ] Unmask with English chosen, type `aban` then `abei` (*changed*): above the keys, a red hint names Français

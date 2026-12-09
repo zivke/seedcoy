@@ -631,6 +631,18 @@ internal class PhraseInput {
     /** Any word or letter is in. */
     val holdsAny: Boolean get() = words.isNotEmpty() || typedLength > 0
 
+    /**
+     * The position of the word just filled in from the letters typed, or null. Fingers often go on typing the rest
+     * of it, so for a moment ([AUTO_PAUSE_MS]) the keyboard shows the word above the keys and letters are ignored;
+     * the keyboard then calls [endPause]. Backspace, a tap on a word or a suggestion end it at once.
+     */
+    var autoAccepted by mutableStateOf<Int?>(null)
+        private set
+
+    fun endPause() {
+        autoAccepted = null
+    }
+
     private var lastWordKey: List<String>? = null
     private var lastWordChoices: List<String> = emptyList()
 
@@ -654,13 +666,18 @@ internal class PhraseInput {
     fun typedText(): String = typed.concatToString(0, typedLength)
 
     fun type(c: Char) {
-        if (typedLength >= MAX_WORD || (cursor >= count)) return
+        if (autoAccepted != null || typedLength >= MAX_WORD || (cursor >= count)) return
         typed[typedLength++] = c
         val s = suggestions()
-        if (s.size == 1 && (Bip39.typedLength(s[0]) == typedLength || typedLength >= 4)) accept(s[0])
+        if (s.size == 1 && (Bip39.typedLength(s[0]) == typedLength || typedLength >= 4)) {
+            val at = minOf(cursor, words.size)
+            accept(s[0])
+            autoAccepted = at
+        }
     }
 
     fun backspace(): Boolean {
+        autoAccepted = null
         when {
             typedLength > 0 -> typed[--typedLength] = '\u0000'
             cursor < words.size -> cursor = words.size
@@ -732,6 +749,7 @@ internal class PhraseInput {
     private fun clearTyped() {
         typed.fill('\u0000')
         typedLength = 0
+        autoAccepted = null
     }
 
     fun clear() {
@@ -747,6 +765,9 @@ internal class PhraseInput {
     companion object {
         /** The longest word as typed, in any list (Italian has 9 letters; English, 8). */
         val MAX_WORD = WordList.entries.maxOf { it.longest }
+
+        /** How long a word filled in from its letters is shown, and letters ignored: see [autoAccepted]. */
+        const val AUTO_PAUSE_MS = 1000L
     }
 }
 

@@ -363,7 +363,9 @@ private fun ColumnScope.FlowScreen(state: AppState, scope: CoroutineScope) {
                 PhraseEditor(state.phrase, onList = { state.askList(it) })
             },
             bottom = {
-                if (state.phrase.complete && state.phrase.error() == null) {
+                // The keyboard stays while the last word is shown filled in: the button in its place would take the
+                // taps still meant for letters.
+                if (state.phrase.complete && state.phrase.error() == null && state.phrase.autoAccepted == null) {
                     Button(onClick = { state.toReview() }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(T.checkTheWords) }
                 } else {
                     PhraseKeyboard(state.phrase, listHint = true)
@@ -838,7 +840,7 @@ private fun ColumnScope.CheckStep(state: AppState) {
         },
         bottom = {
             when {
-                !state.check.complete -> PhraseKeyboard(state.check)
+                !state.check.complete || state.check.autoAccepted != null -> PhraseKeyboard(state.check)
                 wordsChecked && state.resultCode != null && codeOk != true -> {
                     Button(onClick = { state.finishCheck() }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(T.backToResult) }
                     PasswordKeyboard(state.password)

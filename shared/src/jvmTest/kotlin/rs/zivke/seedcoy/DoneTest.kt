@@ -24,8 +24,8 @@ class DoneTest {
         s.safetyLevel = SafetyLevel.Careful
         s.open(if (mask) Screen.Mask else Screen.Unmask)
         s.phrase.chooseCount(12)
-        repeat(11) { "aban".forEach { s.phrase.type(it) } }
-        "abou".forEach { s.phrase.type(it) }
+        repeat(11) { s.phrase.typeWord("aban") }
+        s.phrase.typeWord("abou")
         s.toReview()
         s.phrase.hidden = false
         s.toPassword()
@@ -61,8 +61,8 @@ class DoneTest {
         val s = c.state
         s.open(Screen.Mask)
         s.phrase.chooseCount(12)
-        repeat(11) { "aban".forEach { s.phrase.type(it) } }
-        "abou".forEach { s.phrase.type(it) }
+        repeat(11) { s.phrase.typeWord("aban") }
+        s.phrase.typeWord("abou")
         s.toReview()
         s.phrase.hidden = false
         assertEquals(Step.Review, s.step)
@@ -75,4 +75,9 @@ class DoneTest {
             wipeWhileDrawn(result(mask))
         }
     }
+}
+
+private fun PhraseInput.typeWord(w: String) {
+    w.forEach { type(it) }
+    endPause()
 }

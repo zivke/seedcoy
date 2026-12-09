@@ -20,6 +20,9 @@ First version.
   - The beta builds' format v1 (64 MiB, English, no check code) is withdrawn, and its labels are never reused. A
     phrase masked by a beta build unmasks with `seedcoy.py` from commit 2322231 (`git show
     2322231:tools/seedcoy.py`), which reads both.
+  - A word filled in from its letters flashes green above the keys, with its number, for a second, and letters
+    typed in that second are ignored: the rest of the word, typed on from the paper, no longer starts the next
+    word. On the last word the keyboard stays for that second, so those taps don't land on **Check the words**.
   - Letters that start no word of the chosen list, but do of another that has every word typed so far, get a hint
     above the keys: the phrase may be in that list.
   - A password of two or more words of the letters a–z only is read in lower case with single spaces (FORMAT.md
