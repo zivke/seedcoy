@@ -64,7 +64,7 @@ screenshots: wrapper-check
 test-py:
 	python3 -W error tools/test_seedcoy.py
 
-## test-slow: test-py, plus the built-in Python Argon2id at full size (a minute or two)
+## test-slow: test-py, plus the built-in Python Argon2id at v1's and v2's full size (several minutes)
 test-slow:
 	SEEDCOY_SLOW=1 python3 -W error tools/test_seedcoy.py
 

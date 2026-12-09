@@ -14,9 +14,11 @@ tool to do the same on any computer.
 
 - You store the masked phrase instead of the real one. Whoever finds it sees an ordinary seed phrase, and its
   wallet can hold a small decoy amount.
-- Argon2id (64 MiB, t = 3) of the password keys a 4-round HMAC-SHA256 Feistel network over the phrase's entropy.
-  Documented, versioned format: [FORMAT.md](FORMAT.md).
-- Nothing is stored anywhere: no salt, no file, no account. The words are all there is.
+- Argon2id (256 MiB, t = 3) of the password keys a 4-round HMAC-SHA256 Feistel network over the phrase's entropy.
+  Documented, versioned format: [FORMAT.md](FORMAT.md) (v2; phrases masked with v1 still unmask).
+- Nothing is stored anywhere: no salt, no file, no account. The words are all there is. A 4-character check code,
+  written with the password, catches a mistyped password or word when unmasking.
+- BIP39 phrases in English, Czech, French, Italian, Portuguese or Spanish, typed without accents.
 - **No network permission.** No text fields (the app's own keyboards), no clipboard, no backups; on Android, no
   screenshots or screen recording, other apps' overlays hidden. iOS has no network permission to leave out, so the
   build checks the app itself instead (`tools/check-ios.sh`): it fails if the app links a networking or web
@@ -40,7 +42,7 @@ tool to do the same on any computer.
    your own, at Careful a suggestion, from Paranoid on your own 8 words made with coins or dice. Switching to the
    other is a tap away, always after a question; from Paranoid on, that question says why a suggestion isn't the
    advice. A suggestion is 8 random BIP39 words (88 bits), shown word by word. Write them down twice,
-   labelled "Seedcoy v1 password" (they look like a seed phrase, and the label says which version unmasks), tap
+   labelled "Seedcoy v2 password" (they look like a seed phrase, and the label says which version unmasks), tap
    **I've written it down**, and type them again from the paper: the suggestion is hidden from then on (**Show
    again** brings it back and clears what you typed). **Different words** and **Type my own instead** ask first. A
    password you type yourself gets a strength meter, is refused with a space at either end or two in a row
@@ -48,14 +50,22 @@ tool to do the same on any computer.
    Seedcoy can't tell a random password from a chosen one. When unmasking, a password that looks like list words but has
    one off the list gets a hint with its position.
 3. Write the masked words down **with no label**: nothing on that paper may say Seedcoy, or that a password exists,
-   or the decoy fools nobody. The version (v1) is on the password's copies and the [heir sheet](HEIR-SHEET.md).
-   **Check what I wrote** compares your copy word by word.
+   or the decoy fools nobody. The version (v2) and the **check code** the result shows go on the password's copies
+   and the [heir sheet](HEIR-SHEET.md), never with the masked words. **Check what I wrote** compares your copy word
+   by word.
 4. Keep the password somewhere else, never with the masked phrase. Destroy copies of the real phrase you don't
    need.
 5. Optional: the decoy (below).
-6. To get the real phrase back: **Unmask a phrase**, the masked words, the password. The result says what to check
-   if the wallet looks empty (a wallet passphrase, another account or address type, a typo), and **Try another
-   password** keeps the masked words. English BIP39 phrases only: not Electrum, SLIP-39 or Monero seeds.
+6. To get the real phrase back: **Unmask a phrase**, the masked words, then the version and the check code from the
+   password's copy (v2 is the default; a v1 copy has no check code) and the password. With the check code, a
+   mistyped password or word is caught before anything is shown. The result says what to check if the wallet looks
+   empty (a wallet passphrase, another account or address type, a typo), and **Try another password** keeps the
+   masked words.
+
+**Word lists.** BIP39's English, Czech, French, Italian, Portuguese and Spanish lists (**Word list: Change** on the
+words' step; English unless you pick another). The masked phrase is in the same list. Accents aren't typed (`é` is
+`e`): four letters still pick each word. Not Chinese, Japanese or Korean phrases, nor Electrum, SLIP-39 or Monero
+seeds. v1 phrases are English.
 
 Before anything clears what you typed or what's on screen, Seedcoy asks: Back from the words, the password, a result
 or the copy being checked; **✕** (Close Seedcoy, Android); a banner's link to Settings; the Source code and Donate links. The question
@@ -64,9 +74,10 @@ says what would be lost, and *Stay* (or Back, or a tap beside it) keeps everythi
 8–11, where blur doesn't work: words or a password may be on it. It's drawn in Seedcoy's own window, not as a
 dialog, so it gets the same protection as the rest of the screen.
 
-**Every password unmasks every phrase**: there's no check value, so a typo gives a different, valid phrase without
-an error. That's what makes the masked phrase deniable. Check an unmasked phrase by its wallet: restored in your
-wallet app, it must show your addresses.
+**Every password unmasks every phrase**: a typo gives a different, valid phrase. That's what makes the masked phrase
+deniable. The check code, kept with the password and never with the masked words, tells the right password from a
+wrong one before anything is shown; without it (or for a v1 phrase), check an unmasked phrase by its wallet:
+restored in your wallet app, it must show your addresses.
 
 ### The decoy wallet
 
@@ -79,10 +90,13 @@ offline, as fast as Argon2id allows.
 
 ### What it protects, and what it doesn't
 
-- **The password is everything.** The salt is fixed (there's nowhere to store a random one), so an attacker can
-  precompute Argon2id for a list of common passwords once and try it against every Seedcoy phrase. A chosen
-  password like `Summer2024!` falls to that; 8 random words don't. The app rates a typed password weak below 60 bits and always asks before
-  masking with one.
+- **The password is everything, and the salt can't help.** A random salt would have to be stored: next to the
+  words it would mark them as masked, on the password's copy it would make a remembered password useless. So the
+  salt is the same for everyone, and Argon2id slows each guess but protects nothing beyond the password itself: an
+  attacker computes it once for a list of the passwords people make up and tries the whole list against every
+  Seedcoy phrase they find. A chosen password like `Summer2024!` falls to that, whatever the memory cost; 8 random
+  words (88 bits) are on no list. v2's 256 MiB makes such a list four times as dear as v1's, and changes nothing
+  else. The app rates a typed password weak below 60 bits and always asks before masking with one.
 - **The length shows**: 24 words mask to 24 words.
 - **One password for several phrases** is fine: the Feistel network is a keyed permutation, so masked phrases don't
   reveal how the real ones relate (unlike XOR with a keystream).
@@ -94,7 +108,7 @@ offline, as fast as Argon2id allows.
   iOS version where it isn't found the screen is drawn as usual). On top of that it covers its screen while it's
   recorded or mirrored and in the app switcher, and tells you to delete a screenshot if you take one. Leaving the app clears everything, on both.
 - **What's wiped from memory.** Passwords are kept in one char array that's edited in place and zeroed after use,
-  never as text. Entropy, password bytes, the derived key, the Feistel halves and Seedcoy's own Argon2id's 64 MiB
+  never as text. Entropy, password bytes, the derived key, the Feistel halves and Seedcoy's own Argon2id's 256 MiB
   are zeroed too. Seed words point at the app's built-in word list instead of being copied, and the letters of the
   word being typed are kept in a zeroed char array. Some copies can't be wiped:
   - the password as text while **Show** is on, the suggested password while it's on screen, and a password with
@@ -230,7 +244,7 @@ python3 -I -S seedcoy.py apk-cert seedcoy.apk   # is this the genuine Seedcoy ap
 ```
 
 It uses `cryptography` (≥ 44) or `argon2-cffi` for Argon2id if one is installed system-wide
-(`-I` ignores packages installed with `pip install --user`), and otherwise its own, slower one (about a minute). FORMAT.md describes everything needed to write another
+(`-I` ignores packages installed with `pip install --user`), and otherwise its own, slower one (about four minutes at v2). FORMAT.md describes everything needed to write another
 implementation.
 
 ## Project layout
@@ -305,7 +319,7 @@ Every text the app shows is in `shared/.../Texts.kt`, one class, so nothing else
 a subclass of `Texts` that overrides what it translates (anything it leaves out stays English), added to
 `TRANSLATIONS` under its language code; the app picks it by the phone's language. Texts with numbers or choices
 in them are functions, so a translation writes whole sentences with its own plurals and word order. `TextsTest`
-fails if a sentence is written anywhere else. The BIP39 words stay English: the format only knows that list.
+fails if a sentence is written anywhere else. The BIP39 word lists are BIP39's own, whatever the app's language.
 
 ### Vectors
 

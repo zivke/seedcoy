@@ -12,7 +12,7 @@
     <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
 
-    <!-- largeHeap: Argon2id needs 64 MiB on the heap at once, more than the normal limit of some phones. -->
+    <!-- largeHeap: Argon2id needs 256 MiB on the heap at once (format v2), more than the normal limit of most phones. -->
     <application
         android:largeHeap="true"
         android:allowBackup="false"

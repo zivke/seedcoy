@@ -3,8 +3,11 @@
 
 package rs.zivke.seedcoy
 
+import rs.zivke.seedcoy.core.FormatVersion
+import rs.zivke.seedcoy.core.WordList
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -120,14 +123,101 @@ class AppStateTest {
 
     @Test
     fun engineMasksAndUnmasks() {
-        // The "words" row of vectors/seedcoy-v1-vectors.tsv, through the same path as the app's Mask button.
-        val words = "cupboard demand result alter roast portion note brick book velvet popular retreat super hard absorb".split(" ")
-        val masked = "better duck half spike catch invite swap web find ride hint inch drift book hole".split(" ")
+        // The "words" row of vectors/seedcoy-v2-vectors.tsv, through the same path as the app's Mask button.
+        val words = ("bright february beach plug citizen arctic snake toward raw staff early abuse unknown polar pledge " +
+            "parade list during dice kingdom grow").split(" ")
+        val masked = ("extra mask tunnel horn logic cover add wise ride robust play cousin fee situate brass staff " +
+            "monster toss nerve occur voice").split(" ")
         val pw = "angry crater lizard sample orbit velvet donkey frame"
         var last = 0f
-        assertEquals(masked, Engine.run(words, pw.toCharArray(), masking = true, selfTest = true) { p, _ -> last = p })
+        val out = Engine.run(words, pw.toCharArray(), masking = true, selfTest = true) { p, _ -> last = p }
+        assertEquals(masked, out.words)
+        assertEquals("PJE2", out.code)
         assertEquals(1f, last)
-        assertEquals(words, Engine.run(masked, pw.toCharArray(), masking = false, selfTest = false) { _, _ -> })
+        fun unmask(code: String?) = Engine.run(masked, pw.toCharArray(), false, false, code = code) { _, _ -> }
+        assertEquals(words, unmask("PJE2").words)
+        assertEquals("PJE2", unmask("PJE2").code)
+        assertEquals(words, unmask(null).words)
+        assertNull(unmask(null).code)
+        assertFailsWith<CheckCodeMismatch> { unmask("PJE3") }
+        assertFailsWith<CheckCodeMismatch> {
+            Engine.run(masked, (pw + "!").toCharArray(), false, false, code = "PJE2") { _, _ -> }
+        }
+        // v1 phrases still unmask: the "words" row of seedcoy-v1-vectors.tsv.
+        val v1Words = "cupboard demand result alter roast portion note brick book velvet popular retreat super hard absorb"
+        val v1Masked = "better duck half spike catch invite swap web find ride hint inch drift book hole"
+        val v1 = Engine.run(v1Masked.split(" "), pw.toCharArray(), false, false, FormatVersion.V1) { _, _ -> }
+        assertEquals(v1Words.split(" "), v1.words)
+        assertNull(v1.code)
+    }
+
+    /** A French phrase, typed without its accents: the words are the list's own, and mask as the vectors say. */
+    @Test
+    fun otherListsAreTypedWithoutAccents() {
+        val input = PhraseInput()
+        input.chooseList(WordList.French)
+        input.chooseCount(18)
+        val words = ("jaillir graine soldat biopsie ferveur bandage bondir angle unitaire ortie genou ponctuel lamelle " +
+            "panneau terminer gendarme boussole de\u0301sert").split(" ")
+        for (w in words) input.typeWord(w.filter { it in 'a'..'z' }.take(4))
+        assertTrue(input.complete)
+        assertNull(input.error())
+        assertEquals(words, input.words.toList())
+        assertTrue(input.words.all { w -> WordList.French.words.any { it === w } }) // the list's own Strings
+        val out = Engine.run(input.words.toList(), "angry crater lizard sample orbit velvet donkey frame".toCharArray(),
+            masking = true, selfTest = false, list = WordList.French) { _, _ -> }
+        assertEquals("ZATA", out.code)
+        assertEquals("sombre", out.words.first())
+        assertEquals(WordList.French, input.list)
+        input.clear()
+        assertEquals(WordList.English, input.list)
+    }
+
+    @Test
+    fun changingTheListAsksOnlyWithWordsTyped() {
+        val s = AppState()
+        s.open(Screen.Mask)
+        s.askList(WordList.Spanish)
+        assertNull(s.confirm)
+        assertEquals(WordList.Spanish, s.phrase.list)
+        s.phrase.typeWord("abac")
+        assertEquals(1, s.phrase.words.size)
+        s.askList(WordList.Italian)
+        assertEquals(Confirm.ChangeList(WordList.Italian), s.confirm)
+        assertEquals(WordList.Spanish, s.phrase.list)
+        s.confirmList()
+        assertEquals(WordList.Italian, s.phrase.list)
+        assertTrue(s.phrase.words.isEmpty())
+        s.wipe()
+        assertEquals(WordList.English, s.phrase.list)
+    }
+
+    @Test
+    fun unmaskingReadsTheVersionAndTheCheckCode() {
+        val s = AppState()
+        s.open(Screen.Unmask)
+        assertEquals(FormatVersion.V2, s.format)
+        s.phrase.chooseList(WordList.French)
+        s.phrase.chooseCount(12)
+        s.password.type('x')
+        assertNull(s.passwordProblem())
+        s.password.select(PwField.Code)
+        "4g-j8".forEach { s.password.type(it) }
+        assertEquals("4GJ8", s.password.checkCode())
+        assertNull(s.passwordProblem())
+        s.password.type('x')
+        assertEquals(T.problemBadCode, s.passwordProblem())
+        // v1 has no check code (dropped) and reads English only.
+        s.chooseFormat(FormatVersion.V1)
+        assertTrue(s.password.code.isEmpty())
+        assertEquals(PwField.Main, s.password.active)
+        assertEquals(T.problemListNotInVersion("v1"), s.passwordProblem())
+        s.wipe()
+        assertEquals(FormatVersion.V2, s.unmaskFormat)
+        // Masking always writes the current version.
+        s.open(Screen.Mask)
+        s.chooseFormat(FormatVersion.V1)
+        assertEquals(FormatVersion.V2, s.format)
     }
 }
 

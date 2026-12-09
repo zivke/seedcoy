@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,6 +20,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -43,10 +46,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import rs.zivke.seedcoy.core.Bip39
+import rs.zivke.seedcoy.core.WordList
 
-/** The word count, then the words in a numbered grid; the word being typed is highlighted. */
+/**
+ * The word count and the word list, then the words in a numbered grid; the word being typed is highlighted. A check
+ * of a copy ([countLocked]) has both fixed. [onList] picks another list (asked first if it clears words).
+ */
 @Composable
-internal fun PhraseEditor(input: PhraseInput, countLocked: Boolean = false) {
+internal fun PhraseEditor(input: PhraseInput, countLocked: Boolean = false, onList: ((WordList) -> Unit)? = null) {
     if (!countLocked) {
         Text(T.howManyWords, style = MaterialTheme.typography.titleSmall)
         Segmented(
@@ -54,6 +61,7 @@ internal fun PhraseEditor(input: PhraseInput, countLocked: Boolean = false) {
             selected = Bip39.validWordCounts.indexOf(input.count),
             spoken = { T.wordCount(Bip39.validWordCounts[it]) },
         ) { input.chooseCount(Bip39.validWordCounts[it]) }
+        if (onList != null) WordListChooser(input.list, onList)
     }
     // While the words are hidden, so are the letters being typed: a dot each. The suggestions below still show the
     // candidates for them, which is what makes four letters enough.
@@ -76,6 +84,7 @@ internal fun PhraseEditor(input: PhraseInput, countLocked: Boolean = false) {
         },
         highlighted = input.cursor,
         onTap = { input.select(it) },
+        letters = input.list.longest,
     )
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
@@ -87,6 +96,37 @@ internal fun PhraseEditor(input: PhraseInput, countLocked: Boolean = false) {
         ShowWordsButton(input.hidden) { input.hidden = !input.hidden }
     }
     input.error()?.let { Notice(T.phraseErrorRetype(it), NoticeKind.Error) }
+}
+
+/**
+ * The phrase's BIP39 list: one line ("Word list: English", *Change*), and the six lists when opened. Most phrases are
+ * English, so it stays out of the way until asked for.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun WordListChooser(list: WordList, onList: (WordList) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            T.wordListLine(list.title),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f),
+        )
+        TextButton(onClick = { open = !open }) { Text(if (open) T.hide else T.changeList) }
+    }
+    if (open) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            for (l in WordList.entries) {
+                FilterChip(selected = l == list, onClick = { onList(l) }, label = { Text(l.title) })
+            }
+        }
+        Text(
+            T.wordListNote,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
 }
 
 /** The letter keypad with its suggestions, for [PhraseEditor]. */
@@ -101,11 +141,12 @@ internal const val HIDDEN_WORD = "•••••"
 
 /** A finished list of words (the result) as [WordGrid] shows it: dots for all of them while [hidden]. */
 @Composable
-internal fun WordGrid(count: Int, word: (Int) -> String, hidden: Boolean) {
+internal fun WordGrid(count: Int, word: (Int) -> String, hidden: Boolean, letters: Int = WordList.English.longest) {
     WordGrid(
         count = count,
         word = { if (hidden) HIDDEN_WORD else word(it) },
         spoken = { T.wordSpoken(it + 1, if (hidden) null else word(it)) },
+        letters = letters,
     )
 }
 
@@ -125,17 +166,20 @@ internal fun WordGrid(
     onTap: ((Int) -> Unit)? = null,
     /** What a tap does, for a screen reader ("Double-tap to …"). */
     tapLabel: String = T.tapTypeWord,
+    /** The longest word that can show, in letters: the list's (9 in Italian, 8 in the others). */
+    letters: Int = WordList.English.longest,
 ) {
     val c = MaterialTheme.colorScheme
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
-    // The widest cell: the number of the last position and 8 letters (the longest BIP39 word) in the monospace font,
-    // at the current font size. A word being typed is shorter: 4 letters always pick a word, which then shows whole.
+    // The widest cell: the number of the last position and the list's longest word in the monospace font, at the
+    // current font size (an accent takes no room of its own). A word being typed is shorter: 4 letters always pick a
+    // word, which then shows whole.
     val numberWidth = with(density) {
         maxOf(22.dp, measurer.measure("$count", TextStyle(fontSize = 12.sp)).size.width.toDp() + 8.dp)
     }
     val cellWidth = with(density) {
-        measurer.measure("mmmmmmmm", WORD_STYLE, softWrap = false).size.width.toDp()
+        measurer.measure("m".repeat(letters), WORD_STYLE, softWrap = false).size.width.toDp()
     } + numberWidth + 16.dp
     BoxWithConstraints {
     val columns = (3 downTo 1).first { n -> n == 1 || cellWidth * n + 6.dp * (n - 1) <= maxWidth }

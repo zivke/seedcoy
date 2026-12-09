@@ -17,11 +17,13 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import rs.zivke.seedcoy.core.Bip39
+import rs.zivke.seedcoy.core.FormatVersion
 import rs.zivke.seedcoy.core.KeyboardLayout
 import rs.zivke.seedcoy.core.Passphrase
 import rs.zivke.seedcoy.core.SecretChars
 import rs.zivke.seedcoy.core.Seedcoy
 import rs.zivke.seedcoy.core.SeedcoyException
+import rs.zivke.seedcoy.core.WordList
 import rs.zivke.seedcoy.core.wipe
 
 /**
@@ -98,6 +100,9 @@ internal sealed interface Confirm {
     /** Mask with a password the user typed (always asked, as in SeedTag: Seedcoy can't tell how it was made). */
     data object UsePassword : Confirm
 
+    /** Another word list, while words are typed: they're cleared, since a word of one list isn't one of another. */
+    data class ChangeList(val list: WordList) : Confirm
+
     /**
      * What's behind the question is hidden (blurred, or covered where blur doesn't work), as in SeedTag: words or a
      * password may be on screen while nobody is looking at it. Not behind *Close Seedcoy?*, which says to write down
@@ -125,6 +130,16 @@ internal class AppState {
     var result by mutableStateOf<List<String>>(emptyList())
         private set
     var resultHidden by mutableStateOf(false)
+    /**
+     * The check code: masking, the result's (to write on the password's copies); unmasking, the one typed, once it
+     * matched (null: none was typed, so nothing was checked).
+     */
+    var resultCode by mutableStateOf<String?>(null)
+        private set
+    /** Unmasking: the version on the password's copy. Masking always writes [Seedcoy.CURRENT]. */
+    var unmaskFormat by mutableStateOf(Seedcoy.CURRENT)
+        private set
+    val format: FormatVersion get() = if (masking) Seedcoy.CURRENT else unmaskFormat
     var progress by mutableFloatStateOf(0f)
         private set
     var progressLabel by mutableStateOf("")
@@ -291,12 +306,34 @@ internal class AppState {
         check.clear()
         result = emptyList()
         resultHidden = false
+        resultCode = null
+        unmaskFormat = Seedcoy.CURRENT
         progress = 0f
         error = null
         confirm = null
         idleWarning = false
         screen = Screen.Home
         step = Step.Phrase
+    }
+
+    /** A word list from the phrase step's chooser: asked first if it would clear words. */
+    fun askList(list: WordList) {
+        if (list == phrase.list) return
+        if (phrase.holdsAny) confirm = Confirm.ChangeList(list) else phrase.chooseList(list)
+    }
+
+    fun confirmList() {
+        val list = (confirm as? Confirm.ChangeList)?.list ?: return
+        confirm = null
+        if (step == Step.Phrase) phrase.chooseList(list)
+    }
+
+    /** Unmasking: the version on the password's copy. v1 has no check code, so one typed is dropped. */
+    fun chooseFormat(format: FormatVersion) {
+        if (masking) return
+        unmaskFormat = format
+        if (!format.hasCheckCode) password.clearCode()
+        error = null
     }
 
     /** *Check the words*: the whole phrase, to compare with the written one before anything else. */
@@ -334,6 +371,7 @@ internal class AppState {
         confirm = null
         if (masking || step != Step.Result) return
         result = emptyList()
+        resultCode = null
         password.clear()
         error = null
         step = Step.Password
@@ -393,6 +431,8 @@ internal class AppState {
     /** Why masking with this password is refused, or null. Positions only, never the password's words. */
     fun passwordProblem(): String? = when {
         password.main.isEmpty() -> T.problemNoPassword
+        phrase.list !in format.lists -> T.problemListNotInVersion(format.label)
+        !masking && !password.code.isEmpty() && password.checkCode() == null -> T.problemBadCode
         !masking -> null
         password.generated && !password.written -> T.problemNotWritten
         password.straySpaces() ->
@@ -421,6 +461,9 @@ internal class AppState {
         val words = phrase.words.toList()
         val pw = password.main.copy()
         val masking = masking
+        val format = format
+        val list = phrase.list
+        val code = if (masking) null else password.checkCode()
         val testFirst = !selfTested
         step = Step.Working
         progress = 0f
@@ -429,9 +472,9 @@ internal class AppState {
             try {
                 val out = withContext(Dispatchers.Default) {
                     val work = coroutineContext
-                    Engine.run(words, pw, masking, testFirst) { p, label ->
+                    Engine.run(words, pw, masking, testFirst, format, list, code) { p, label ->
                         // Back, a wipe or leaving the app cancels the job: Argon2id stops at its next segment (a
-                        // twelfth of the work) instead of running on with 64 MiB, and zeroes its memory on the way out.
+                        // twelfth of the work) instead of running on with 256 MiB, and zeroes its memory on the way out.
                         work.ensureActive()
                         progress = p
                         progressLabel = label
@@ -439,7 +482,8 @@ internal class AppState {
                 }
                 selfTested = true
                 password.clear()
-                result = out
+                result = out.words
+                resultCode = out.code
                 resultHidden = false
                 step = Step.Result
             } catch (e: CancellationException) {
@@ -454,6 +498,10 @@ internal class AppState {
             } catch (e: SelfTestFailed) {
                 error = e.message
                 step = Step.Password
+            } catch (e: CheckCodeMismatch) {
+                // Nothing is shown: the password and the code stay, to be compared with the copy and corrected.
+                error = e.message
+                step = Step.Password
             } catch (e: SeedcoyException) {
                 error = e.message
                 step = Step.Password
@@ -462,7 +510,7 @@ internal class AppState {
                 error = T.errorRoundTrip
                 step = Step.Password
             } catch (e: Throwable) {
-                // Most likely out of memory: Argon2id needs 64 MiB at once.
+                // Most likely out of memory: Argon2id needs 256 MiB at once (v1: 64).
                 error = T.errorCouldntFinish(e::class.simpleName.orEmpty())
                 step = Step.Password
             } finally {
@@ -478,7 +526,7 @@ internal class AppState {
     }
 
     fun startCheck() {
-        check.clear()
+        check.chooseList(phrase.list)
         check.chooseCount(result.size)
         step = Step.Check
     }
@@ -505,15 +553,24 @@ internal class SelfTestFailed : Exception(
     T.errorSelfTest,
 )
 
+internal class CheckCodeMismatch : Exception(T.errorCodeMismatch)
+
+/** What [Engine.run] gives: the words, and the check code (masking: the result's; unmasking: the typed one, matched). */
+internal class Outcome(val words: List<String>, val code: String?)
+
 /** The slow part, off the main thread. */
 internal object Engine {
+    /** [code]: unmasking, the check code typed (normalised), checked before anything is unmasked; else null. */
     fun run(
         words: List<String>,
         password: CharArray,
         masking: Boolean,
         selfTest: Boolean,
+        format: FormatVersion = Seedcoy.CURRENT,
+        list: WordList = WordList.English,
+        code: String? = null,
         progress: (Float, String) -> Unit,
-    ): List<String> {
+    ): Outcome {
         var base = 0f
         if (selfTest) {
             progress(0f, T.progressSelfTest)
@@ -524,15 +581,19 @@ internal object Engine {
         }
         val p = passwordUtf8(password, password.size)
         val key = try {
-            Seedcoy.deriveKey(p) { progress(base + it * (1 - base), T.progressKey) }
+            Seedcoy.deriveKey(p, format) { progress(base + it * (1 - base), T.progressKey) }
         } finally {
             wipe(p)
         }
         try {
-            val out = if (masking) Seedcoy.mask(words, key) else Seedcoy.unmask(words, key)
-            // Never expected to fail: a masked phrase that doesn't unmask must not be shown.
-            if (masking) check(Seedcoy.unmask(out, key) == words) // caught: errorRoundTrip
-            return out
+            if (masking) {
+                val out = Seedcoy.mask(words, key, format, list)
+                // Never expected to fail: a masked phrase that doesn't unmask must not be shown.
+                check(Seedcoy.unmask(out, key, format, list) == words) // caught: errorRoundTrip
+                return Outcome(out, if (format.hasCheckCode) Seedcoy.checkCode(out, key, format, list) else null)
+            }
+            if (code != null && Seedcoy.checkCode(words, key, format, list) != code) throw CheckCodeMismatch()
+            return Outcome(Seedcoy.unmask(words, key, format, list), code)
         } finally {
             wipe(key)
         }
@@ -545,6 +606,9 @@ internal object Engine {
  */
 internal class PhraseInput {
     var count by mutableIntStateOf(24)
+        private set
+    /** The BIP39 list the words are from; [words] are its own Strings. English until another is chosen. */
+    var list by mutableStateOf(WordList.English)
         private set
     val words = mutableStateListOf<String>()
     private val typed = CharArray(MAX_WORD)
@@ -576,13 +640,19 @@ internal class PhraseInput {
         clearTyped()
     }
 
+    /** Another list: the words typed so far are cleared (AppState asks first). */
+    fun chooseList(l: WordList) {
+        clear()
+        list = l
+    }
+
     fun typedText(): String = typed.concatToString(0, typedLength)
 
     fun type(c: Char) {
         if (typedLength >= MAX_WORD || (cursor >= count)) return
         typed[typedLength++] = c
         val s = suggestions()
-        if (s.size == 1 && (s[0].length == typedLength || typedLength >= 4)) accept(s[0])
+        if (s.size == 1 && (Bip39.typedLength(s[0]) == typedLength || typedLength >= 4)) accept(s[0])
     }
 
     fun backspace(): Boolean {
@@ -601,17 +671,17 @@ internal class PhraseInput {
     /** The word list's suggestions for the letters typed. The last word only offers checksum-valid words. */
     fun suggestions(): List<String> {
         val last = cursor == count - 1 && words.size >= count - 1
-        if (!last) return Bip39.suggest(typed, 0, typedLength)
+        if (!last) return Bip39.suggest(typed, 0, typedLength, list = list)
         val choices = lastWordChoices()
         if (typedLength == 0) return if (choices.size <= 8) choices else emptyList()
-        return choices.filter { w -> w.length >= typedLength && (0 until typedLength).all { w[it] == typed[it] } }.take(8)
+        return choices.filter { w -> Bip39.typedStartsWith(w, typed, 0, typedLength) }.take(8)
     }
 
     private fun lastWordChoices(): List<String> {
         val first = words.take(count - 1)
         if (first != lastWordKey) {
             lastWordKey = first
-            lastWordChoices = Bip39.validLastWords(first, count)
+            lastWordChoices = Bip39.validLastWords(first, count, list)
         }
         return lastWordChoices
     }
@@ -633,7 +703,7 @@ internal class PhraseInput {
     fun error(): String? {
         if (words.size != count) return null
         return try {
-            wipe(Bip39.wordsToEntropy(words))
+            wipe(Bip39.wordsToEntropy(words, list))
             null
         } catch (e: SeedcoyException) {
             T.phraseError(e)
@@ -650,21 +720,25 @@ internal class PhraseInput {
         clearTyped()
         cursor = 0
         hidden = true
+        list = WordList.English
         lastWordKey = null
         lastWordChoices = emptyList()
     }
 
     companion object {
-        const val MAX_WORD = 8 // the longest BIP39 English word
+        /** The longest word as typed, in any list (Italian has 9 letters; English, 8). */
+        val MAX_WORD = WordList.entries.maxOf { it.longest }
     }
 }
 
-internal enum class PwField { Main, Confirm }
+internal enum class PwField { Main, Confirm, Code }
 
 /** The password, and in masking its confirmation, in fixed char arrays edited in place. */
 internal class PasswordInput {
     val main = SecretChars(KeyboardLayout.MAX_LENGTH)
     val confirm = SecretChars(KeyboardLayout.MAX_LENGTH)
+    /** Unmasking v2: the check code on the password's copy, if it has one (4 characters, spaces and a dash allowed). */
+    val code = SecretChars(CODE_MAX)
     /** Bumped on every edit, so the fields redraw (the arrays themselves aren't observable). */
     var version by mutableIntStateOf(0)
         private set
@@ -677,7 +751,11 @@ internal class PasswordInput {
     var written by mutableStateOf(false)
         private set
 
-    fun field(f: PwField): SecretChars = if (f == PwField.Main) main else confirm
+    fun field(f: PwField): SecretChars = when (f) {
+        PwField.Main -> main
+        PwField.Confirm -> confirm
+        PwField.Code -> code
+    }
 
     /** Whether the keys type into the active field: not into a suggested password, nor before it's written down. */
     val typing: Boolean get() = !generated || (written && active == PwField.Confirm)
@@ -708,7 +786,7 @@ internal class PasswordInput {
     }
 
     /** BIP39 words for the token being typed, lower case only (a suggested password is all BIP39 words). */
-    fun suggestions(): List<String> = field(active).use { chars, length ->
+    fun suggestions(): List<String> = if (active == PwField.Code) emptyList() else field(active).use { chars, length ->
         var start = length
         while (start > 0 && chars[start - 1] != ' ') start--
         if (start == length || (start until length).any { chars[it] !in 'a'..'z' }) emptyList()
@@ -759,6 +837,15 @@ internal class PasswordInput {
 
     fun matches(): Boolean = main.contentEquals(confirm)
 
+    /** The check code typed, normalised (Crockford's rules), or null if none is, or it isn't one. */
+    fun checkCode(): String? = code.use { chars, length -> Seedcoy.readCheckCode(chars, length) }
+
+    fun clearCode() {
+        code.clear()
+        if (active == PwField.Code) active = PwField.Main
+        version++
+    }
+
     /** The strength estimate; [diceWords]: BIP39 words count as made with coins or dice (Paranoid and up). */
     fun bits(diceWords: Boolean = false): Int = main.use { chars, length ->
         if (diceWords && !generated) Passphrase.estimateBitsDiceWords(chars, length)
@@ -768,9 +855,15 @@ internal class PasswordInput {
     fun clear() {
         main.clear()
         confirm.clear()
+        code.clear()
         generated = false
         written = false
         active = PwField.Main
         version++
+    }
+
+    companion object {
+        /** Room for a check code typed with spaces or a dash ("4G-J8"). */
+        const val CODE_MAX = 9
     }
 }

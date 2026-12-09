@@ -12,8 +12,15 @@ New changes go under `## [Unreleased]`. The release commit renames it to `## [X.
 
 First version.
 
-- Format v1 (FORMAT.md): BIP39 entropy through a 4-round HMAC-SHA256 Feistel network keyed by Argon2id of the
-  password (t = 3, 64 MiB, fixed salt), so a phrase masks to another valid phrase of the same length.
+- Format v2 (FORMAT.md): BIP39 entropy through a 4-round HMAC-SHA256 Feistel network keyed by Argon2id of the
+  password (t = 3, 256 MiB, fixed salt), so a phrase masks to another valid phrase of the same length and list.
+  - A 4-character check code, written with the password, catches a mistyped password or word before anything is
+    unmasked (optional: without it, unmasking works as before).
+  - BIP39's English, Czech, French, Italian, Portuguese and Spanish lists, typed without accents.
+  - Phrases masked by the beta builds' v1 (64 MiB, English, no check code) still unmask: the version is chosen on
+    the password step, as written on the password's copy.
+  - The fixed salt, and why a random one can't be had, said plainly (FORMAT.md, README, About), and the advice for
+    a password of your own says what it means: made-up passwords are guessed against every masked phrase at once.
 - One Compose Multiplatform app for Android and iOS: mask, unmask, check a written copy, suggested 8-word password,
   checksum-aware word entry, the app's own keyboards.
 - `tools/seedcoy.py`: the same in one file of Python, for any computer, under 0BSD.

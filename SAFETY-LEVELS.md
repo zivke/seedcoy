@@ -64,8 +64,8 @@ every level: a level never hides those.
 - [ ] Seedcoy installed from its official release page, not from a link someone sent you.
 - [ ] Airplane mode on; Wi-Fi and Bluetooth off (they can be on even in airplane mode).
 - [ ] Mask with a **password of your own** that nobody could guess (not a quote, a name or a date; the app rates it,
-      and **Suggest a strong password instead** gives 8 random words). Write it down twice, labelled "Seedcoy v1
-      password", and keep both copies away from the masked phrase.
+      and **Suggest a strong password instead** gives 8 random words). Write it down twice, labelled "Seedcoy v2
+      password", with the check code the result shows, and keep both copies away from the masked phrase.
 - [ ] The masked words written down with **no label** (nothing that says Seedcoy or hints at a password), and
       checked with **Check what I wrote**.
 - [ ] Every copy of the real phrase you no longer need destroyed. Until you've unmasked the masked phrase once, keep

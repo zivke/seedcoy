@@ -50,12 +50,21 @@ the record). Things to try on a phone are in [MANUAL-TESTS.md](MANUAL-TESTS.md).
       language yet: add a size or a scene for it).
 - [ ] `SAFETY-LEVELS.md`, `HEIR-SHEET.md` and the store listing in that language too, or say they're English only.
 
-## Small things
+## Format v2 (done in code; needs phones)
 
-- [ ] *Off* (no advice) starts the password step like Basic, with your own password but without Basic's advice card.
-      Confirm that's what's wanted.
+- [ ] **256 MiB on real phones**: the part of v2 most likely to fail. MANUAL-TESTS.md, *Format v2*, on the oldest
+      Android phone available and on an iPhone. If a phone that should work can't, the choice is between asking for
+      less memory there (no: it would be another version) and saying which phones Seedcoy needs.
+- [ ] `SEEDCOY_SLOW=1 make test-py` once: the built-in Python Argon2id at v2's 256 MiB against the vectors (minutes,
+      and about 300 MB of memory).
 
-## Later: format v2
+## For later consideration
 
-Any change to the math, labels, parameters or normalisation is v2, with new labels (CLAUDE.md, *Rules*). Ideas
-are in FORMAT.md, *Notes for a future version* (more Argon2id memory, other word lists). Nothing planned.
+Weighed, not planned. FORMAT.md, *Notes for a future version*, has the details.
+
+- [ ] **Forgiving word passwords** (format v3): lower-case the password and collapse its spaces before NFKD, so a
+      word password's capitals and spacing can't lock anyone out. Changes the key, so a new version.
+- [ ] **A duress password helper** (no format change): mask a second, small phrase with another password, so a
+      second wallet can be given up under pressure; advice and a guided flow in the app.
+- [ ] **A self-checking suggested password** (no format change): a 9th word that's a checksum of the 8 suggested
+      ones, so a typo in the password is caught before Argon2id runs.

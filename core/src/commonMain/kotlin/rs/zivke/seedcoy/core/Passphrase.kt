@@ -4,7 +4,7 @@
 package rs.zivke.seedcoy.core
 
 /**
- * The suggested password: random BIP39 words, 11 bits each. With a fixed salt (FORMAT.md section 5) the
+ * The suggested password: random BIP39 words, 11 bits each. With a fixed salt (FORMAT.md section 8) the
  * password is all that protects a masked phrase, so the app suggests 8 words (88 bits) and only calls a
  * password like that strong.
  */

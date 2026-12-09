@@ -6,8 +6,9 @@ You store the masked phrase instead of the real one. Whoever finds it sees an or
 
 <b>How it works</b>
 <ul>
-<li>Argon2id (64 MiB, t = 3) of the password keys a 4-round HMAC-SHA256 Feistel network over the phrase's entropy. The format is documented (FORMAT.md) and versioned.</li>
+<li>Argon2id (256 MiB, t = 3) of the password keys a 4-round HMAC-SHA256 Feistel network over the phrase's entropy. The format is documented (FORMAT.md) and versioned.</li>
 <li>Nothing is stored anywhere: no salt, no file, no account. The words are all there is.</li>
+<li>A 4-character check code, written with the password, catches a mistyped password or word when unmasking.</li>
 <li>seedcoy.py, one file of Python under 0BSD, does the same on any computer, so a phrase can be unmasked without the app.</li>
 </ul>
 
@@ -21,4 +22,4 @@ You store the masked phrase instead of the real one. Whoever finds it sees an or
 <li>Safety advice in four levels, from Basic to Maximum, with a printable checklist.</li>
 </ul>
 
-English BIP39 phrases only (not Electrum, SLIP-39 or Monero seeds).
+BIP39 phrases in English, Czech, French, Italian, Portuguese or Spanish (not Electrum, SLIP-39 or Monero seeds).

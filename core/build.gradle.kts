@@ -28,3 +28,6 @@ kotlin {
         }
     }
 }
+
+// v2's Argon2id takes 256 MiB in one array: room for it and the test JVM (Gradle's default is 512 MiB).
+tasks.withType<Test>().configureEach { maxHeapSize = "1g" }

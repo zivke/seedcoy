@@ -6,11 +6,34 @@ is the rest. Run it on a release candidate (`make build-test`, RELEASING.md step
 release, then the parts touched since the last one. Items marked **changed** are new since the last test APK
 that was tried on a phone.
 
-Use only test phrases and passwords: the known ones in `vectors/seedcoy-v1-vectors.tsv`, or a phrase made for
-testing. Never a real seed.
+Use only test phrases and passwords: the known ones in `vectors/seedcoy-v2-vectors.tsv` (and
+`seedcoy-v1-vectors.tsv` for v1), or a phrase made for testing. Never a real seed.
 
 **Phones:** at least one Android 12 or later; if you have them, one Android 8–11 (overlays and touches are handled
 differently there), a small one (360 dp wide or less), a tablet or a foldable, and an iPhone once iOS builds.
+
+## Format v2 (changed)
+
+- [ ] Mask a phrase from `seedcoy-v2-vectors.tsv` with its password: the masked words **and the check code** match
+      the vector's.
+- [ ] Unmask them with the check code (try it in lower case, with a space or a dash): *The check code matches*.
+- [ ] Unmask with one character of the password wrong, then with one masked word swapped for another valid phrase's,
+      then with a wrong code: each time *The check code doesn't match*, nothing shown, the password still there
+      (and the message visible without scrolling, also on a small phone).
+- [ ] Unmask with no check code: the result, with the old *Check it in the wallet* advice.
+- [ ] **v1**: unmask a row of `seedcoy-v1-vectors.tsv` with the version set to v1: the vector's phrase. The check
+      code field goes away at v1.
+- [ ] The time it takes: v2's Argon2id is 256 MiB, four times v1's. Note it on the slowest phone you have; the
+      spinner and the bar keep moving.
+- [ ] **An old or low-memory phone** (2–3 GB, Android 8 if you have one): masking and unmasking finish, more than
+      once in a row, with other apps open. If it fails, the message says to close other apps. This is the part most
+      likely to fail: tell the maintainer the phone and the Android version.
+- [ ] **Word lists**: **Word list: Change** → French (or Spanish): type a vector's words without accents, 4 letters
+      each; the words show with their accents; mask: the vector's masked words and code. The French result's words
+      fit their boxes; an Italian 9-letter word too, at 2× font size.
+- [ ] Changing the list with words typed asks first (*Change the word list?*) and clears them; with none typed, it
+      just changes. The unmasked phrase is in the same list. v1 with a French phrase is refused with a reason.
+- [ ] TalkBack reads an accented word sensibly, and the check code a character at a time.
 
 ## Masking and unmasking
 
@@ -18,7 +41,8 @@ differently there), a small one (360 dp wide or less), a tablet or a foldable, a
 - [ ] Unmask them back with the same password: the original phrase.
 - [ ] The same masked words and password through `python3 -I seedcoy.py unmask` on a computer: the same phrase.
 - [ ] Every word count (12, 15, 18, 21, 24) at least once.
-- [ ] A wrong password when unmasking: a different, valid phrase, with no error (that's by design).
+- [ ] A wrong password when unmasking, without the check code: a different, valid phrase, with no error (that's by
+      design).
 - [ ] A typo in a word: the checksum message names the position, never the word.
 - [ ] **Check what I wrote** with one word wrong (names its position, a reject buzz) and then all right (a confirm
       buzz).
@@ -33,7 +57,7 @@ differently there), a small one (360 dp wide or less), a tablet or a foldable, a
 - [ ] **←** while it works: back to the password at once, the password still there.
 - [ ] Home or screen off while it works: everything cleared; back in the app, the start page.
 - [ ] The screen doesn't dim or lock while it works, or while words are on screen.
-- [ ] An old or low-memory phone: no crash (Argon2id needs 64 MiB); if it fails, the message says to close other
+- [ ] An old or low-memory phone: no crash (Argon2id needs 256 MiB); if it fails, the message says to close other
       apps.
 
 ## The password step and the safety levels (changed)
@@ -117,7 +141,8 @@ differently there), a small one (360 dp wide or less), a tablet or a foldable, a
 
 ## iPhone (once it builds: TODO.md)
 
-- [ ] Mask and unmask a vector; Python agrees.
+- [ ] Mask and unmask a v2 vector, with its check code; Python agrees. 256 MiB on the oldest iPhone you have (iOS
+      ends an app that takes too much memory: it must not be ended mid-way).
 - [ ] A screenshot: the app's area comes out blank, and Seedcoy then says to delete it.
 - [ ] A screen recording or AirPlay mirroring: the app covers its screen.
 - [ ] The app switcher and Control Centre: covered; going to the background clears everything.

@@ -38,8 +38,8 @@ internal open class Texts {
     open val tagline = "Turns your seed phrase into a different, valid seed phrase, using a password. Only that password turns it back."
     open val promiseNoInternet = "No internet"
     open val promiseNothingSaved = "Nothing saved"
-    open val phraseIntroMask = "Type the seed phrase you want to hide, word by word. English BIP39 phrases only: " +
-        "not Electrum, SLIP-39 (Shamir) or Monero seeds."
+    open val phraseIntroMask = "Type the seed phrase you want to hide, word by word. BIP39 phrases only: not Electrum, " +
+        "SLIP-39 (Shamir) or Monero seeds."
     open val phraseIntroUnmask = "Type the masked phrase, exactly as you wrote it down."
     open val checkTheWords = "Check the words"
     open val workingNote = "Argon2id makes every password guess slow on purpose; this takes a few seconds."
@@ -79,6 +79,23 @@ internal open class Texts {
     open val unmaskPasswordIntro = "Type it exactly as written: capitals and spaces count."
     open val straySpacesUnmask = "It starts or ends with a space, or has two in a row. If your copy doesn't, remove them."
     open val unmaskAnyPassword = "Any password gives a valid phrase: a typo gives the wrong one, without an error."
+    open val unmaskWithCode = "With the check code, Seedcoy tells a mistyped password or word from the right one before " +
+        "it shows anything. Without it, any password gives a valid phrase: a typo gives the wrong one, without an error."
+    open val versionOnCopy = "Version on your password's copy"
+    open val checkCodeField = "Check code, if your copy has one"
+    open val changeList = "Change"
+    open val wordListNote = "The masked phrase is in the same list. Accents aren't typed: é is e."
+    open val qListTitle = "Change the word list?"
+    open val qListAction = "Change and clear"
+    open val problemBadCode = "A check code is 4 letters and digits, such as 7K3Q (no I, L, O or U): check it against " +
+        "your copy, or leave it out."
+    open val errorCodeMismatch = "The check code doesn't match, so nothing was unmasked. The password, one of the masked " +
+        "words or the check code itself is mistyped, or the version is: compare each with your copies."
+    open val checkCodeTitle = "Check code"
+    open val checkCodeHidden = "check code, hidden"
+    open val codeMatchedTitle = "The check code matches"
+    open val codeMatchedText = "This is the phrase that was masked with this password. Restore it in your wallet to use it."
+    open val techCheckCode = "Check code: 20 bits of HMAC-SHA256 of the masked entropy, as 4 characters."
     open val passwordsMatch = "The passwords match."
     open val passwordsDontMatch = "Doesn't match yet."
     open val mask = "Mask"
@@ -118,15 +135,19 @@ internal open class Texts {
         "with a little in it, and has no sign there's anything else. If that decoy is ever emptied, your " +
         "masked phrase was found: move your real funds to a new seed."
     open val aboutPasswordTitle = "Your password"
-    open val aboutPasswordText = "It's the only thing protecting the masked phrase, and it can't be reset. The salt is fixed (there " +
-        "is nowhere to store a random one), so use a password nobody could guess: the suggested 8 random " +
-        "words are about 88 bits. Keep it apart from the masked phrase, never on the same paper."
+    open val aboutPasswordText = "It's the only thing protecting the masked phrase, and it can't be reset. Seedcoy's salt is the " +
+        "same for everyone, since there's nowhere to keep a random one: a list of the passwords people make up, worked " +
+        "out once, is tried against every masked phrase anyone finds. A made-up password is only as safe as it's unlike " +
+        "anything on such a list. The suggested 8 random words (about 88 bits) are on none. Keep it apart from the " +
+        "masked phrase, never on the same paper."
     open val aboutCheckingTitle = "Checking a result"
-    open val aboutCheckingText = "There is no check value: every password turns every phrase into some valid phrase. That's what " +
-        "makes the masked phrase deniable, and it means a typo gives a wrong phrase without an error. " +
-        "Check an unmasked phrase by its wallet: restored in your wallet app, it must show your addresses."
+    open val aboutCheckingText = "Every password turns every phrase into some valid phrase: that's what makes the masked phrase " +
+        "deniable. Masking also gives a check code, written with the password, never with the masked words: unmasking " +
+        "with it, a mistyped password or word is caught before anything is shown. Without it, check an unmasked phrase " +
+        "by its wallet: restored in your wallet app, it must show your addresses."
     open val aboutPassphraseText = "If your wallet also uses a BIP39 passphrase (a \"25th word\"), that's separate: you still need it " +
-        "after unmasking. Seedcoy works with English BIP39 phrases only: not Electrum, SLIP-39 or Monero seeds."
+        "after unmasking. Seedcoy works with BIP39 phrases in English, Czech, French, Italian, Portuguese and Spanish: " +
+        "not Electrum, SLIP-39 or Monero seeds."
     open val aboutWithoutAppTitle = "Without this app"
     open val aboutWithoutAppText = "FORMAT.md describes the method precisely, and seedcoy.py (one file of Python, free to use for any " +
         "purpose) masks and unmasks on any computer, offline. Both are in Seedcoy's repository."
@@ -159,7 +180,7 @@ internal open class Texts {
     open val techInMemory = "In memory"
     open val techMemoryWords = "Words: the wordlist's own String objects, never copies."
     open val techMemoryTyped = "Typed letters and passwords: char arrays, zeroed."
-    open val techMemoryBytes = "Entropy, key, Feistel halves and Argon2id's 64 MiB: byte arrays, zeroed after use."
+    open val techMemoryBytes = "Entropy, key, Feistel halves and Argon2id's 256 MiB: byte arrays, zeroed after use."
     open val techMemoryCleared = "Cleared on leaving the app, on Done and after the idle timeout; ✕ (Android) ends the process."
     open val useAtOwnRisk = "Use at your own risk"
     open val supportTitle = "Support Seedcoy"
@@ -168,7 +189,7 @@ internal open class Texts {
     open val donate = "Donate"
     open val licenceUseSeedcoy = "Seedcoy itself"
     open val licenceUseFormat = "FORMAT.md, seedcoy.py and the test vectors"
-    open val licenceUseWordlist = "The BIP39 English word list (BIP-0039's authors)"
+    open val licenceUseWordlist = "The BIP39 word lists (BIP-0039's authors)"
     open val licenceUseLibraries = "Kotlin, kotlinx.coroutines, Compose Multiplatform and AndroidX"
     open val hideText = "Hide the text"
     open val showText = "Show the text"
@@ -231,13 +252,14 @@ internal open class Texts {
         "as trustworthy as this copy of Seedcoy. Type my own instead takes you back to them."
     open val adviceAnyPasswordTitle = "Pick a strong password"
     open val adviceAnyPasswordText = "Any password you like, as long as nobody could guess it: not a quote, a name or a date. " +
-        "8 random words are about 88 bits; the meter shows how strong yours is. Suggest a strong password instead picks " +
-        "8 random words for you."
+        "Seedcoy's salt is the same for everyone, so the passwords people make up are tried against every masked phrase " +
+        "at once. 8 random words (about 88 bits) are safe from that: Suggest a strong password instead picks them for you."
     open val qWeakTitle = "Weak password"
     open val qWeakAction = "Use it anyway"
     open val qUseOwnTitle = "Use your own password?"
     open val qUseOwnText = "Seedcoy can't tell how you made it: only a random one (coins, dice) is as strong as the meter says. " +
-        "Write it down twice, away from the masked phrase, before you go on."
+        "Made-up passwords are guessed from lists that serve against every masked phrase at once. Write it down twice, " +
+        "away from the masked phrase, before you go on."
     open val qUseOwnAction = "Mask with it"
     open val qClearWordTitle = "Clear the word?"
     open val qClearWordsTitle = "Clear the words?"
@@ -427,7 +449,7 @@ internal open class Texts {
     /** Why the typed phrase isn't valid; positions only, never a word. */
     open fun phraseError(e: SeedcoyException) = when (e) {
         is SeedcoyException.BadWordCount -> "A phrase has 12, 15, 18, 21 or 24 words, not ${e.count}."
-        is SeedcoyException.UnknownWord -> "Word ${e.position} isn't in the BIP39 English list."
+        is SeedcoyException.UnknownWord -> "Word ${e.position} isn't in the BIP39 ${e.list.name} list."
         is SeedcoyException.BadChecksum ->
             "The words are all BIP39 words, but the phrase's checksum doesn't match: one of them is wrong."
         is SeedcoyException.EmptyPassword -> "The password is empty."
@@ -440,8 +462,9 @@ internal open class Texts {
             (if (masking) "the masked phrase would hide the wrong seed." else "you'd get a wrong phrase, with no error.")
     open fun suggestedIntro(n: Int) = "Seedcoy picked $n words at random. They're the password: the only way back to your seed."
     open fun writePasswordText(format: String) =
-        "On paper, twice, labelled \"Seedcoy $format password\", away from the masked phrase. The label stops anyone, " +
-            "you included, from taking it for a seed phrase. Nobody can recover it, not even Seedcoy."
+        "On paper, twice, labelled \"Seedcoy $format password\", away from the masked phrase; masking adds a check code " +
+            "to it. The label stops anyone, you included, from taking it for a seed phrase. Nobody can recover it, not " +
+            "even Seedcoy."
     open fun suggestedHidden(n: Int) = "Suggested password · $n words, hidden"
     open fun techRatedScale(min: Int, strong: Int) = "Weak < $min bits ≤ fair < $strong ≤ strong."
     open fun sharedWords(at: List<Int>) =
@@ -464,10 +487,20 @@ internal open class Texts {
         "On an offline computer, with the same password, it gives back " +
             (if (masking) "your seed phrase." else "the masked phrase.") +
             " It asks for the words and the password without echo."
-    open fun writeMaskedText(format: String) =
+    open fun writeMaskedText(format: String, code: Boolean) =
         "On paper or metal, away from the password, with no label: nothing that says Seedcoy or hints at a password. " +
-            "To anyone else it's an ordinary wallet's seed phrase. The version ($format) goes on the password's copies " +
-            "and the heir sheet instead."
+            "To anyone else it's an ordinary wallet's seed phrase. The version ($format)" +
+            (if (code) " and the check code go" else " goes") + " on the password's copies and the heir sheet instead."
+    open fun checkCodeText(format: String) = "Write it on the password's copies and the heir sheet, after \"Seedcoy " +
+        "$format\", never with the masked words: there it would show they're masked. Unmasking, it catches a " +
+        "mistyped password or word."
+    open fun checkCodeSpoken(code: String) = "check code, " + code.toList().joinToString(" ")
+    open fun wordListLine(list: String) = "Word list: $list"
+    open fun qListText(typed: Int, list: String) = "Changing to $list clears the " +
+        (if (typed == 1) "word" else "$typed words") + " typed so far: a word of one list isn't a word of another."
+    open fun versionSpoken(format: String) = "version $format"
+    open fun problemListNotInVersion(format: String) = "Version $format reads English phrases only. Check the version on " +
+        "your password's copy, or go back and change the word list."
     open fun nextSteps(level: String) = "Next steps · $level level"
     open fun doneText(canClose: Boolean) = "Done clears everything here. " + if (canClose) {
         "Close Seedcoy (✕) also ends the app, then restart the phone before it goes back online: some malware " +
@@ -476,8 +509,8 @@ internal open class Texts {
         "Then restart the phone before it goes back online: some malware doesn't survive a restart."
     }
     open fun copyDiffers(at: List<Int>) = "Your copy differs at word ${at.joinToString(", ")}. Correct it."
-    open fun techKey(t: Int, mib: Int, p: Int, bytes: Int) =
-        "Key: Argon2id of the NFKD password, salt \"seedcoy-v1-salt\", t $t, $mib MiB, p $p, $bytes bytes."
+    open fun techKey(format: String, t: Int, mib: Int, p: Int, bytes: Int) =
+        "Key: Argon2id of the NFKD password, salt \"seedcoy-$format-salt\", t $t, $mib MiB, p $p, $bytes bytes."
     open fun techRounds(rounds: Int) = "Then $rounds rounds of an HMAC-SHA256 Feistel network over the entropy (128 to 256 bits)."
 
     /** "Wi-Fi", "Bluetooth", "Wi-Fi and Bluetooth": what's on although airplane mode is. */

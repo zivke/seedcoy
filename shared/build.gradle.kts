@@ -53,6 +53,9 @@ kotlin {
 }
 
 // `make screenshots`: ScreensTest also writes the pictures, to the folder given.
+// Masking runs the real v2 Argon2id (256 MiB in one array) in the tests: room for it (Gradle's default is 512 MiB).
+tasks.withType<Test>().configureEach { maxHeapSize = "1g" }
+
 tasks.named<Test>("jvmTest") {
     providers.gradleProperty("screenshots").orNull?.let { systemProperty("seedcoy.screenshots", it) }
     // ScreensTest lists every screen that failed, and why, in its message: show it in the build's log (CI's too).

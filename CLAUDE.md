@@ -5,9 +5,11 @@ Guidance for Claude Code in this repository.
 ## What this is
 
 **Seedcoy** (`rs.zivke.seedcoy`): an Android and iOS app (Kotlin Multiplatform, Compose Multiplatform) that masks a
-BIP39 seed phrase into another valid BIP39 phrase with a password, and unmasks it back. Format v1 is in
-`FORMAT.md`: Argon2id(NFKD password, fixed salt "seedcoy-v1-salt", t 3, 64 MiB, p 1) keys a 4-round
-HMAC-SHA256 Feistel network over the entropy; the checksum is recomputed. `tools/seedcoy.py` is the
+BIP39 seed phrase into another valid BIP39 phrase with a password, and unmasks it back. Format v2 is in
+`FORMAT.md`: Argon2id(NFKD password, fixed salt "seedcoy-v2-salt", t 3, 256 MiB, p 1) keys a 4-round
+HMAC-SHA256 Feistel network over the entropy; the checksum is recomputed; a 4-character check code (HMAC of the
+masked entropy) goes with the password. Six BIP39 lists, typed without accents. v1 (64 MiB, v1 labels, English,
+no check code) still unmasks: `FormatVersion` in the core, `Format` in `seedcoy.py`. `tools/seedcoy.py` is the
 independent Python implementation and must always give the same words.
 
 Sister project of SeedTag (same owner), whose tooling, keyboards and APK checks this one reuses.
@@ -38,8 +40,8 @@ Sister project of SeedTag (same owner), whose tooling, keyboards and APK checks 
 
 ## Rules
 
-- **The format is frozen for v1.** Any change to the math, labels, parameters or normalisation is v2, with new
-  labels. Change `FORMAT.md`, `seedcoy.py`, the core and the vectors together, never one alone.
+- **The format is frozen for v1 and v2.** Any change to the math, labels, parameters, lists or normalisation is
+  v3, with new labels. Change `FORMAT.md`, `seedcoy.py`, the core and the vectors together, never one alone.
 - Vectors: `python3 tools/seedcoy.py vectors` rewrites `vectors/*.tsv` and the Kotlin `Vectors.kt`; never edit
   either by hand. `make test` checks both implementations against them.
 - Secrets: words are the wordlist's own String objects; typed letters and passwords stay in char arrays

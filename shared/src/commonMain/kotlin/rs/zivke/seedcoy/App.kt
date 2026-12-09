@@ -53,6 +53,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -68,6 +69,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import kotlinx.coroutines.CoroutineScope
+import rs.zivke.seedcoy.core.FormatVersion
 import rs.zivke.seedcoy.core.Seedcoy
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.FlowRow
@@ -353,7 +355,7 @@ private fun ColumnScope.FlowScreen(state: AppState, scope: CoroutineScope) {
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                PhraseEditor(state.phrase)
+                PhraseEditor(state.phrase, onList = { state.askList(it) })
             },
             bottom = {
                 if (state.phrase.complete && state.phrase.error() == null) {
@@ -383,7 +385,7 @@ private fun ColumnScope.FlowScreen(state: AppState, scope: CoroutineScope) {
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                if (state.technical) TechNote(T.techWhatRuns, formatLines())
+                if (state.technical) TechNote(T.techWhatRuns, formatLines(state.format))
             },
             bottom = {},
         )
@@ -441,6 +443,7 @@ private fun ColumnScope.ReviewStep(state: AppState) {
                 spoken = { T.wordSpoken(it + 1, if (p.hidden) null else p.words[it]) },
                 onTap = { state.fixWord(it) },
                 tapLabel = T.tapFixWord,
+                letters = p.list.longest,
             )
             ShowWordsButton(p.hidden) { p.hidden = !p.hidden }
             Notice(
@@ -497,7 +500,7 @@ private fun ColumnScope.SuggestedPassword(state: AppState) {
             WordGrid(words.size, { words[it] }, { T.passwordWordSpoken(it + 1, words[it]) })
             state.passwordStrength()?.let { StrengthMeter(it) }
             Notice(
-                T.writePasswordText(Seedcoy.FORMAT),
+                T.writePasswordText(state.format.label),
                 NoticeKind.Warning,
                 title = T.writeItDownNow,
             )
@@ -618,7 +621,18 @@ private fun ColumnScope.UnmaskPassword(state: AppState, onSubmit: () -> Unit) {
                 T.unmaskPasswordIntro,
                 style = MaterialTheme.typography.bodyLarge,
             )
+            // At the top: a check code that didn't match sends the user back here, and the keypad covers the bottom.
+            state.error?.let { Notice(it, NoticeKind.Error) }
+            // The version and the check code are on the password's copy, read with the password.
+            Text(T.versionOnCopy, style = MaterialTheme.typography.titleSmall)
+            val versions = FormatVersion.entries.reversed() // the current one first
+            Segmented(
+                versions.map { it.label },
+                selected = versions.indexOf(state.unmaskFormat),
+                spoken = { T.versionSpoken(versions[it].label) },
+            ) { state.chooseFormat(versions[it]) }
             SecretField(T.password, pw, PwField.Main, revealDefault = false)
+            if (state.unmaskFormat.hasCheckCode) SecretField(T.checkCodeField, pw, PwField.Code, revealDefault = true)
             val off = pw.offListWords()
             if (off.isNotEmpty()) {
                 Notice(
@@ -633,10 +647,9 @@ private fun ColumnScope.UnmaskPassword(state: AppState, onSubmit: () -> Unit) {
                 )
             }
             Notice(
-                T.unmaskAnyPassword,
+                if (state.unmaskFormat.hasCheckCode) T.unmaskWithCode else T.unmaskAnyPassword,
                 NoticeKind.Info,
             )
-            state.error?.let { Notice(it, NoticeKind.Error) }
         },
         bottom = {
             MaskButton(state, onSubmit)
@@ -697,12 +710,13 @@ private fun ColumnScope.ResultStep(state: AppState) {
                     Icon(Icons.Check, contentDescription = null, tint = LocalExtra.current.success, modifier = Modifier.size(18.dp))
                 }
                 Text(
-                    T.resultSummary(masking, n, Seedcoy.FORMAT),
+                    T.resultSummary(masking, n, state.format.label),
                     style = MaterialTheme.typography.titleSmall,
                 )
             }
-            WordGrid(n, { state.result[it] }, hidden = state.resultHidden)
+            WordGrid(n, { state.result[it] }, hidden = state.resultHidden, letters = state.phrase.list.longest)
             ShowWordsButton(state.resultHidden) { state.resultHidden = !state.resultHidden }
+            if (masking) state.resultCode?.let { CheckCodeCard(it, state.format.label, state.resultHidden) }
             if (state.technical) {
                 TechNote(
                     T.checkWithoutApp,
@@ -714,7 +728,7 @@ private fun ColumnScope.ResultStep(state: AppState) {
             }
             if (masking) {
                 Notice(
-                    T.writeMaskedText(Seedcoy.FORMAT),
+                    T.writeMaskedText(state.format.label, state.resultCode != null),
                     NoticeKind.Success,
                     title = T.writeTheseWordsDown,
                 )
@@ -727,6 +741,9 @@ private fun ColumnScope.ResultStep(state: AppState) {
                     SectionLabel(T.nextSteps(state.adviceLevel?.title.orEmpty()))
                     steps.forEachIndexed { i, step -> AdviceItem(step, i + 1) }
                 }
+            } else if (state.resultCode != null) {
+                // The check code matched: this password and these words are the ones it was made with.
+                Notice(T.codeMatchedText, NoticeKind.Success, title = T.codeMatchedTitle)
             } else {
                 Notice(
                     T.resultUnmaskedCheck,
@@ -746,12 +763,15 @@ private fun ColumnScope.ResultStep(state: AppState) {
                         T.walletAccountText,
                     ),
                 )
-                AdviceItem(
-                    Advice(
-                        T.walletTypoTitle,
-                        T.walletTypoText,
-                    ),
-                )
+                // A typo is ruled out once the check code matched.
+                if (state.resultCode == null) {
+                    AdviceItem(
+                        Advice(
+                            T.walletTypoTitle,
+                            T.walletTypoText,
+                        ),
+                    )
+                }
             }
             SectionLabel(T.whenDone)
             Text(
@@ -916,7 +936,7 @@ private fun ColumnScope.AboutScreen(state: AppState) {
                 Switch(checked = state.technical, onCheckedChange = null)
             }
             if (state.technical) {
-                TechNote(T.formatTitle(Seedcoy.FORMAT), formatLines())
+                TechNote(T.formatTitle(Seedcoy.FORMAT), formatLines(Seedcoy.CURRENT))
                 TechNote(
                     T.techInMemory,
                     listOf(
@@ -1012,12 +1032,41 @@ private fun ColumnScope.LicensesScreen(state: AppState) {
     )
 }
 
-/** The format, in short, for the technical notes (FORMAT.md is the reference). */
-private fun formatLines() = listOf(
-    T.techKey(Seedcoy.ARGON2_ITERATIONS, Seedcoy.ARGON2_MEMORY_KIB / 1024, Seedcoy.ARGON2_LANES, Seedcoy.KEY_LENGTH),
+/** A version of the format, in short, for the technical notes (FORMAT.md is the reference). */
+private fun formatLines(format: FormatVersion) = listOfNotNull(
+    T.techKey(format.label, Seedcoy.ARGON2_ITERATIONS, format.memoryKib / 1024, Seedcoy.ARGON2_LANES, Seedcoy.KEY_LENGTH),
     T.techRounds(Seedcoy.ROUNDS),
     T.techChecksum,
+    if (format.hasCheckCode) T.techCheckCode else null,
 )
+
+/**
+ * The masked phrase's check code, to write on the password's copies: large, in the monospace font, a character at a
+ * time for a screen reader. Dots while the words are hidden.
+ */
+@Composable
+private fun CheckCodeCard(code: String, format: String, hidden: Boolean) {
+    val c = MaterialTheme.colorScheme
+    Column(
+        Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).background(c.surfaceContainer).padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(T.checkCodeTitle, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+            Text(
+                if (hidden) "••••" else code,
+                fontFamily = FontFamily.Monospace,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 22.sp,
+                letterSpacing = 3.sp,
+                modifier = Modifier.clearAndSetSemantics {
+                    contentDescription = if (hidden) T.checkCodeHidden else T.checkCodeSpoken(code)
+                },
+            )
+        }
+        Text(T.checkCodeText(format), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
+    }
+}
 
 /** The app's two links, both in About: opened in the browser, only when tapped and confirmed (as in SeedTag). */
 private const val REPO_URL = "https://github.com/zivke/seedcoy"

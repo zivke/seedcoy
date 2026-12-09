@@ -11,6 +11,7 @@ import kotlinx.coroutines.runBlocking
 import org.jetbrains.skia.EncodedImageFormat
 import org.jetbrains.skia.Image
 import rs.zivke.seedcoy.core.Bip39
+import rs.zivke.seedcoy.core.WordList
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertTrue
@@ -214,4 +215,52 @@ private val SCENES: List<Pair<String, (AppController) -> Unit>> = listOf(
         c.state.toPassword(true, SafetyLevel.Paranoid)
         c.state.askNewPassword()
     },
+    "22-phrase-french" to { c ->
+        c.close = {}
+        c.device.radios = Radios(airplane = true)
+        c.state.open(Screen.Mask)
+        c.state.askList(WordList.French)
+        c.state.phrase.chooseCount(12)
+        listOf("elev", "deso", "ecar", "abus", "allu").forEach { c.state.phrase.typeWord(it) }
+        c.state.phrase.hidden = false
+        c.state.phrase.type('e')
+    },
+    "23-question-list" to { c ->
+        c.close = {}
+        c.state.open(Screen.Mask)
+        listOf("aban", "abil").forEach { c.state.phrase.typeWord(it) }
+        c.state.askList(WordList.Spanish)
+    },
+    "24-password-unmask-code" to { c ->
+        c.close = {}
+        val s = c.state
+        s.toPassword(false)
+        "seedcoy selftest".forEach { s.password.type(it) }
+        s.password.select(PwField.Code)
+        "4gj8".forEach { s.password.type(it) }
+    },
+    "25-result-code-matched" to { c ->
+        c.close = {}
+        c.state.unmaskSelfTestRow("4GJ8")
+    },
+    "26-code-mismatch" to { c ->
+        c.close = {}
+        c.state.unmaskSelfTestRow("4GJ9")
+    },
 )
+
+/** Unmasks the v2 "selftest" row (vectors/seedcoy-v2-vectors.tsv) with check code [code]: right, or not. */
+private fun AppState.unmaskSelfTestRow(code: String) {
+    safetyLevel = SafetyLevel.Careful
+    open(Screen.Unmask)
+    phrase.chooseCount(12)
+    "capital fan rail curtain divorce worth crystal uncle message deposit turn debate".split(" ")
+        .forEach { w -> phrase.accept(Bip39.wordlist.first { it == w }) }
+    toReview()
+    phrase.hidden = false
+    toPassword()
+    "seedcoy selftest".forEach { password.type(it) }
+    password.select(PwField.Code)
+    code.forEach { password.type(it) }
+    runBlocking { submit(this) }
+}
