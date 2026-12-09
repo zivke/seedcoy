@@ -35,6 +35,8 @@ the record). Things to try on a phone are in [MANUAL-TESTS.md](MANUAL-TESTS.md).
 - [ ] The tag's `build.yml` run: its new `rebuild` and `reproducible` jobs build the APK on two runner images and
       fail unless both are byte-identical. They've never run (tags only).
 - [ ] The README's *Signing a release* SHA-256.
+- [ ] New store screenshots (`fastlane/.../phoneScreenshots`): the current ones predate v2 (no check code, no word
+      list line). From a phone, with a made-up phrase.
 
 ## Distribution
 
@@ -60,6 +62,9 @@ the record). Things to try on a phone are in [MANUAL-TESTS.md](MANUAL-TESTS.md).
       should be enough; MANUAL-TESTS.md's iPhone section checks it.
 - [ ] `SEEDCOY_SLOW=1 make test-py` once: the built-in Python Argon2id at v2's 256 MiB against the vectors (minutes,
       and about 300 MB of memory).
+
+- [ ] `ScreensTest` runs v2's real Argon2id (256 MiB) in three scenes at every size, about 100 s in all: give those
+      scenes a known key instead, so `make test` gets faster.
 
 ## For later consideration
 
