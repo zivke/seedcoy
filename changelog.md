@@ -20,6 +20,8 @@ First version.
   - The beta builds' format v1 (64 MiB, English, no check code) is withdrawn, and its labels are never reused. A
     phrase masked by a beta build unmasks with `seedcoy.py` from commit 2322231 (`git show
     2322231:tools/seedcoy.py`), which reads both.
+  - Basic's next steps also say *Unmask it once*, and to destroy the real phrase only after that: at Basic nothing
+    else checks the written copy of your own password.
   - Android: the activity handles every configuration change itself (a SIM change, a display or DeX, bold text);
     if one still recreates it, the old one's secrets are zeroed first.
   - Android: leaving the app ends its process, as ✕ does, so the copies a wipe can't zero go with it.

@@ -47,7 +47,7 @@ every level: a level never hides those.
 | The two copies in different places | | | ✓ | ✓ |
 | **The masked phrase** | | | | |
 | Your written copy checked with **Check what I wrote** | ✓ | ✓ | ✓ | ✓ |
-| Unmasked once in the app and compared with your real phrase | | ✓ | ✓ | ✓ |
+| Unmasked once in the app and compared with your real phrase | ✓ | ✓ | ✓ | ✓ |
 | A decoy amount in the masked phrase's wallet | | ✓ | ✓ | ✓ |
 | Unmasked with `seedcoy.py` on an offline computer and compared | | | ✓ | ✓ |
 | Two copies of the masked phrase, in two places | | | | ✓ |
@@ -68,6 +68,8 @@ every level: a level never hides those.
       password", with the check code the result shows, and keep both copies away from the masked phrase.
 - [ ] The masked words written down with **no label** (nothing that says Seedcoy or hints at a password), and
       checked with **Check what I wrote**.
+- [ ] **Unmask a phrase** once, from your written copies, and every word compared with your real seed phrase. It's
+      the only check of your password's written copy.
 - [ ] Every copy of the real phrase you no longer need destroyed. Until you've unmasked the masked phrase once, keep
       one somewhere safe.
 
@@ -81,7 +83,6 @@ Everything in **Basic**, plus, and with one change:
       `apksigner verify --print-certs seedcoy.apk`) shows the SHA-256 in the README, *Signing a release*.
 - [ ] A private place: nobody, and no camera, can see the screen.
 - [ ] Accessibility apps, screen dimmers, blue-light filters and chat bubbles you don't need turned off.
-- [ ] **Unmask a phrase** once, from your written copies, and every word compared with your real seed phrase.
 - [ ] The decoy: the masked phrase restored once in a wallet app on another device, and a small amount you can afford
       to lose sent to it. If it's ever emptied, your masked phrase was found: move your real funds to a new seed.
 - [ ] The [heir sheet](HEIR-SHEET.md) filled in.

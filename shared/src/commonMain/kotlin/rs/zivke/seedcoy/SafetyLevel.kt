@@ -64,7 +64,7 @@ internal enum class SafetyStep(val from: SafetyLevel, val until: SafetyLevel = S
 
     // The masked phrase
     CheckWhatIWrote(SafetyLevel.Basic),
-    UnmaskAndCompare(SafetyLevel.Careful),
+    UnmaskAndCompare(SafetyLevel.Basic),
     Decoy(SafetyLevel.Careful),
     SeedcoyPyUnmask(SafetyLevel.Paranoid),
     TwoMaskedCopies(SafetyLevel.Maximum),
