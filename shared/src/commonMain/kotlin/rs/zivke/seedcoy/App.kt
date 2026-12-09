@@ -444,8 +444,10 @@ private fun ColumnScope.ReviewStep(state: AppState) {
             )
             WordGrid(
                 count = p.words.size,
-                word = { if (p.hidden) HIDDEN_WORD else p.words[it] },
-                spoken = { T.wordSpoken(it + 1, if (p.hidden) null else p.words[it]) },
+                // getOrElse: a wipe empties the words before the screen goes, and the screen reader's text is read
+                // again in between (DoneTest).
+                word = { if (p.hidden) HIDDEN_WORD else p.words.getOrElse(it) { "" } },
+                spoken = { T.wordSpoken(it + 1, if (p.hidden) null else p.words.getOrElse(it) { "" }) },
                 onTap = { state.fixWord(it) },
                 tapLabel = T.tapFixWord,
                 letters = p.list.longest,
@@ -715,7 +717,9 @@ private fun ColumnScope.ResultStep(state: AppState) {
                     style = MaterialTheme.typography.titleSmall,
                 )
             }
-            WordGrid(n, { state.result[it] }, hidden = state.resultHidden, letters = state.phrase.list.longest)
+            // getOrElse: Done empties the result before the screen goes, and the screen reader's text is read again in
+            // between; result[it] crashed the app there (DoneTest).
+            WordGrid(n, { state.result.getOrElse(it) { "" } }, hidden = state.resultHidden, letters = state.phrase.list.longest)
             ShowWordsButton(state.resultHidden) { state.resultHidden = !state.resultHidden }
             if (masking) state.resultCode?.let { CheckCodeCard(it, Seedcoy.FORMAT, state.resultHidden) }
             if (state.technical) {

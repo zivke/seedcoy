@@ -21,6 +21,8 @@ differently there), a small one (360 dp wide or less), a tablet or a foldable, a
       then with a wrong code: each time *The check code doesn't match*, nothing shown, the password still there
       (and the message visible without scrolling, also on a small phone).
 - [ ] Unmask with no check code: the result, with the old *Check it in the wallet* advice.
+- [ ] **Done: clear everything** on a result, after masking and after unmasking, with TalkBack off and on
+      (*changed*): back to the start page, the app still open. It used to crash, which looked like closing.
 - [ ] Unmask with English chosen, type `aban` then `abei` (*changed*): above the keys, a red hint names Français
       instead of suggestions. After `zoo`, the same letters get no hint.
 - [ ] A password of words with capitals and double spaces (*changed*): the note *Read in lower case, one space
