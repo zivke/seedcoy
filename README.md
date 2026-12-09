@@ -124,12 +124,12 @@ offline, as fast as Argon2id allows.
     are by default, those letters are dots too);
   - text the UI has already drawn on screen.
 
-  Leaving the app (home, Recents, screen off) drops every phrase and password and returns to the start, and after 3
-  minutes without a touch *Still there?* covers the screen (with a buzz) and counts down a minute to clearing it;
-  *Clear now* doesn't wait. But the phone usually keeps
-  the app's process in memory for a while, and the copies above stay in it until they're overwritten; only root
-  access, a debugger or a forensic memory dump can read them. On Android, **✕** (Close Seedcoy, top right) ends
-  the process, and they go with it. What no app can clear is outside its process, such as the screen's graphics
+  On Android, leaving the app (home, Recents, screen off, a Settings page or a link) and **✕** (Close Seedcoy, top
+  right) both clear everything and end the app's process, so the copies above go with it; the next start is a cold
+  one, at the start page. On iOS, leaving clears everything, but iOS keeps the process in memory for a while (apps
+  can't end themselves), and the copies above stay in it until they're overwritten; only root access, a debugger or
+  a forensic memory dump can read them. After 3 minutes without a touch *Still there?* covers the screen (with a
+  buzz) and counts down a minute to clearing it; *Clear now* doesn't wait. What no app can clear is outside its process, such as the screen's graphics
   memory: restart the phone when you're done (the offline advice below asks for that anyway).
 
 ## Using it safely

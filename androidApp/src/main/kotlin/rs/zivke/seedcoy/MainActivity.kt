@@ -142,8 +142,10 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onStop() {
-        // Leaving the app (home, recents, screen off) drops every phrase and password and returns to the start.
-        if (!isChangingConfigurations) controller.wipe()
+        // Leaving the app (home, Recents, screen off, a Settings page or a link) ends it, as ✕ does: everything is
+        // cleared, and the copies a wipe can't zero (references to the words in their order, text already drawn)
+        // go with the process. A configuration change isn't leaving.
+        if (!isChangingConfigurations) closeSeedcoy()
         super.onStop()
     }
 
@@ -233,8 +235,8 @@ class MainActivity : ComponentActivity() {
     private var closing = false
 
     /**
-     * **✕** Close Seedcoy: clear everything, take the task out of Recents (so it doesn't come back as an empty screen),
-     * then end the process in [onDestroy], once the activity is gone. The copies a wipe can't zero (a password shown
+     * **✕** Close Seedcoy, and leaving the app ([onStop]): clear everything, take the task out of Recents (so it doesn't
+     * come back as an empty screen), then end the process in [onDestroy], once the activity is gone. The copies a wipe can't zero (a password shown
      * as text, text already drawn, the Argon2id memory) go with the process. Nothing is saved for a restart.
      */
     private fun closeSeedcoy() {

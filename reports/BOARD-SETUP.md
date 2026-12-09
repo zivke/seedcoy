@@ -42,6 +42,7 @@
   - **O9** At Basic and with no safety advice, the password step starts with typing one's own password.
   - **O10** TODO.md's *For later consideration* items (duress helper, self-checking 9th word, recovering a nearly
     right password with the check code) are not findings.
+  - **O11** Leaving the app ends the process on Android, as ✕ does (2026-12-09, A27).
 
 ## Seats
 

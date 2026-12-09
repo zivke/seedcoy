@@ -170,8 +170,8 @@ internal open class Texts {
         "show at every level. SAFETY-LEVELS.md in Seedcoy's repository is the printable checklist, and " +
         "HEIR-SHEET.md what your heirs need to know."
     open val aboutClosingTitle = "Closing Seedcoy"
-    open val aboutClosingAndroid = "✕ at the top right clears everything and ends Seedcoy, so even the copies in memory that clearing " +
-        "can't reach go with it. Then restart the phone before it goes back online."
+    open val aboutClosingAndroid = "Leaving Seedcoy, or ✕ at the top right, clears everything and ends it, so even the copies in " +
+        "memory that clearing can't reach go with it. Then restart the phone before it goes back online."
     open val aboutClosingIos = "Leaving Seedcoy clears everything. To end it too, swipe it away in the app switcher, then restart " +
         "the phone before it goes back online."
     open val aboutPrivacy = "Privacy"
@@ -191,7 +191,8 @@ internal open class Texts {
     open val techMemoryWords = "Words: the wordlist's own String objects, never copies."
     open val techMemoryTyped = "Typed letters and passwords: char arrays, zeroed."
     open val techMemoryBytes = "Entropy, key, Feistel halves and Argon2id's 256 MiB: byte arrays, zeroed after use."
-    open val techMemoryCleared = "Cleared on leaving the app, on Done and after the idle timeout; ✕ (Android) ends the process."
+    open val techMemoryCleared = "Cleared on Done and after the idle timeout; on Android, leaving the app and ✕ also end the " +
+        "process, and on iOS leaving clears it."
     open val useAtOwnRisk = "Use at your own risk"
     open val supportTitle = "Support Seedcoy"
     open val supportText = "Seedcoy is free and has no ads. If you've found it useful, you can support its development with a " +

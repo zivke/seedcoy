@@ -20,6 +20,7 @@ First version.
   - The beta builds' format v1 (64 MiB, English, no check code) is withdrawn, and its labels are never reused. A
     phrase masked by a beta build unmasks with `seedcoy.py` from commit 2322231 (`git show
     2322231:tools/seedcoy.py`), which reads both.
+  - Android: leaving the app ends its process, as ✕ does, so the copies a wipe can't zero go with it.
   - Words are typed as in SeedTag: a word goes in when its suggestion is tapped, or once it's typed whole and no
     other word starts the same way, never from its first letters alone (they used to fill in a word at four
     letters, and fingers typing on from the paper started the next word). A letter that starts no word is refused

@@ -30,7 +30,7 @@ Sister project of SeedTag (same owner), whose tooling, keyboards and APK checks 
   desktop target (`make screenshots` keeps the pictures: look at them after a UI change).
 - `androidApp/`: `MainActivity` (FLAG_SECURE, overlays hidden, obscured touches dropped and reported,
   accessibility data sensitive, autofill and content capture off, no Recents snapshot, settings and accessibility
-  read into `DeviceState`, wipe on stop, ✕ ends the process).
+  read into `DeviceState`; leaving the app and ✕ both wipe and end the process).
 - `iosApp/`: SwiftUI wrapper (`ContentView.swift`: cover when inactive or captured, wipe in background, warning
   after a screenshot, VoiceOver state). The Xcode project is generated from `project.yml` with XcodeGen; don't
   commit it.
