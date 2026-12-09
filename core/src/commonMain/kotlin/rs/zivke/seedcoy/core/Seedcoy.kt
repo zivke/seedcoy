@@ -4,13 +4,11 @@
 package rs.zivke.seedcoy.core
 
 /**
- * What a version of the format fixes (FORMAT.md section 6): its labels, Argon2id's memory, the word lists it reads,
- * and whether it has a check code. Masking always writes [Seedcoy.CURRENT]; unmasking reads any version, which the
- * user knows from the password's copy (the masked words carry none).
+ * What a version of the format fixes (FORMAT.md section 6): its labels and Argon2id's memory. There is one, v2: v1
+ * was the beta builds' and is withdrawn, and its labels are never reused. A v3 would be another entry here.
  */
-enum class FormatVersion(val label: String, val memoryKib: Int, val lists: List<WordList>, val hasCheckCode: Boolean) {
-    V1("v1", 65536, listOf(WordList.English), hasCheckCode = false),
-    V2("v2", 262144, WordList.entries, hasCheckCode = true);
+enum class FormatVersion(val label: String, val memoryKib: Int) {
+    V2("v2", 262144);
 
     internal val salt = "seedcoy-$label-salt".encodeToByteArray()
     internal val roundLabel = "seedcoy-$label-round".encodeToByteArray()
@@ -37,8 +35,7 @@ object Seedcoy {
     const val CHECK_LENGTH = 4
 
     /**
-     * K = Argon2id(P, "seedcoy-<version>-salt", t = 3, m = 256 MiB (v1: 64 MiB), p = 1), 32 bytes. Slow on purpose:
-     * a few seconds at v2.
+     * K = Argon2id(P, "seedcoy-v2-salt", t = 3, m = 256 MiB, p = 1), 32 bytes. Slow on purpose: a few seconds.
      */
     fun deriveKey(
         password: ByteArray,
@@ -53,24 +50,31 @@ object Seedcoy {
     }
 
     /**
-     * Known answer (seedcoy-v1-vectors.tsv, row "selftest"): before the first mask of a run, the app checks that
-     * this device's Argon2id and Feistel give exactly these words, and refuses to mask if they don't. At v1's
-     * 64 MiB: the same code as v2's with a quarter of the memory and the wait; the tests cover v2's numbers.
+     * Known answer (rows "selftest" of argon2-vectors.tsv and feistel-v2-vectors.tsv; seedcoy.py's self-test too):
+     * before the first mask of a run, the app checks that this device's Argon2id, Feistel network and check code give
+     * exactly these, and refuses to mask if they don't. Argon2id at a quarter of v2's memory: the same code, a
+     * quarter of the wait; the tests cover v2's own numbers.
      */
     private const val SELFTEST_PASSWORD = "seedcoy selftest"
+    private const val SELFTEST_MEMORY_KIB = 65536
     private const val SELFTEST_WORDS =
         "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
     private const val SELFTEST_MASKED =
-        "hobby beyond post glass skull snake symptom world quantum divide diet cash"
+        "hood east gym pioneer zero leader cool benefit diary primary promote mushroom"
+    private const val SELFTEST_CHECK = "WVE1"
 
-    /** True if masking the known phrase gives the known answer, and unmasking gives the phrase back. One Argon2id. */
+    /** True if masking the known phrase gives the known answer and code, and unmasking gives it back. One Argon2id. */
     fun selfTest(onProgress: ((Float) -> Unit)? = null): Boolean {
-        val v1 = FormatVersion.V1
-        val key = deriveKey(SELFTEST_PASSWORD.encodeToByteArray(), v1, onProgress)
+        val format = CURRENT
+        val key = Argon2id.hash(
+            SELFTEST_PASSWORD.encodeToByteArray(), format.salt, ARGON2_ITERATIONS, SELFTEST_MEMORY_KIB, ARGON2_LANES,
+            KEY_LENGTH, onProgress = onProgress,
+        )
         try {
             val words = SELFTEST_WORDS.split(" ")
-            val masked = mask(words, key, v1)
-            return masked.joinToString(" ") == SELFTEST_MASKED && unmask(masked, key, v1) == words
+            val masked = mask(words, key, format)
+            return masked.joinToString(" ") == SELFTEST_MASKED && unmask(masked, key, format) == words &&
+                checkCode(masked, key, format) == SELFTEST_CHECK
         } finally {
             wipe(key)
         }
@@ -134,11 +138,10 @@ object Seedcoy {
     }
 
     /**
-     * C, section 5 (v2): the first 20 bits of HMAC-SHA256(K, "seedcoy-v2-check" ‖ n ‖ M), as 4 characters of
+     * C, section 5: the first 20 bits of HMAC-SHA256(K, "seedcoy-v2-check" ‖ n ‖ M), as 4 characters of
      * [CHECK_ALPHABET]. Of the masked entropy M, so unmasking checks it before the Feistel network.
      */
     fun checkCode(masked: ByteArray, key: ByteArray, format: FormatVersion = CURRENT): String {
-        require(format.hasCheckCode) { "${format.label} has no check code" }
         checkLengths(masked, key)
         val mac = Sha256.hmac(key, format.checkLabel, byteArrayOf(masked.size.toByte()), masked)
         val v = ((mac[0].toInt() and 0xFF) shl 12) or ((mac[1].toInt() and 0xFF) shl 4) or ((mac[2].toInt() and 0xFF) ushr 4)

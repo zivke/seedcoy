@@ -101,7 +101,7 @@ The first release is the exception (see below).
    nothing, so nothing is lost. The full list is [MANUAL-TESTS.md](MANUAL-TESTS.md). At least:
    - mask a known phrase from `vectors/seedcoy-v2-vectors.tsv` with its password, and get the vector's masked words
      and check code (one in another list too);
-   - unmask them back with the check code, and **Check what I wrote** with them; unmask a v1 vector as v1;
+   - unmask them back with the check code, and **Check what I wrote** with them;
    - the guards: airplane mode off, USB debugging on, an accessibility app on (each shows its banner); *Still there?*
      after 3 idle minutes; the screen hidden in Recents; ✕ closes the app;
    - whatever changed since the last release.

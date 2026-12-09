@@ -15,7 +15,7 @@ tool to do the same on any computer.
 - You store the masked phrase instead of the real one. Whoever finds it sees an ordinary seed phrase, and its
   wallet can hold a small decoy amount.
 - Argon2id (256 MiB, t = 3) of the password keys a 4-round HMAC-SHA256 Feistel network over the phrase's entropy.
-  Documented, versioned format: [FORMAT.md](FORMAT.md) (v2; phrases masked with v1 still unmask).
+  Documented, versioned format: [FORMAT.md](FORMAT.md) (v2).
 - Nothing is stored anywhere: no salt, no file, no account. The words are all there is. A 4-character check code,
   written with the password, catches a mistyped password or word when unmasking.
 - BIP39 phrases in English, Czech, French, Italian, Portuguese or Spanish, typed without accents.
@@ -56,16 +56,15 @@ tool to do the same on any computer.
 4. Keep the password somewhere else, never with the masked phrase. Destroy copies of the real phrase you don't
    need.
 5. Optional: the decoy (below).
-6. To get the real phrase back: **Unmask a phrase**, the masked words, then the version and the check code from the
-   password's copy (v2 is the default; a v1 copy has no check code) and the password. With the check code, a
-   mistyped password or word is caught before anything is shown. The result says what to check if the wallet looks
+6. To get the real phrase back: **Unmask a phrase**, the masked words, then the password and the check code from
+   the password's copy. With the check code, a mistyped password or word is caught before anything is shown. The result says what to check if the wallet looks
    empty (a wallet passphrase, another account or address type, a typo), and **Try another password** keeps the
    masked words.
 
 **Word lists.** BIP39's English, Czech, French, Italian, Portuguese and Spanish lists (**Word list: Change** on the
 words' step; English unless you pick another). The masked phrase is in the same list. Accents aren't typed (`é` is
 `e`): four letters still pick each word. Not Chinese, Japanese or Korean phrases, nor Electrum, SLIP-39 or Monero
-seeds. v1 phrases are English.
+seeds.
 
 Before anything clears what you typed or what's on screen, Seedcoy asks: Back from the words, the password, a result
 or the copy being checked; **✕** (Close Seedcoy, Android); a banner's link to Settings; the Source code and Donate links. The question
@@ -76,7 +75,7 @@ dialog, so it gets the same protection as the rest of the screen.
 
 **Every password unmasks every phrase**: a typo gives a different, valid phrase. That's what makes the masked phrase
 deniable. The check code, kept with the password and never with the masked words, tells the right password from a
-wrong one before anything is shown; without it (or for a v1 phrase), check an unmasked phrase by its wallet:
+wrong one before anything is shown; without it, check an unmasked phrase by its wallet:
 restored in your wallet app, it must show your addresses.
 
 ### The decoy wallet
@@ -95,7 +94,7 @@ offline, as fast as Argon2id allows.
   salt is the same for everyone, and Argon2id slows each guess but protects nothing beyond the password itself: an
   attacker computes it once for a list of the passwords people make up and tries the whole list against every
   Seedcoy phrase they find. A chosen password like `Summer2024!` falls to that, whatever the memory cost; 8 random
-  words (88 bits) are on no list. v2's 256 MiB makes such a list four times as dear as v1's, and changes nothing
+  words (88 bits) are on no list. 256 MiB makes such a list dear to compute, and changes nothing
   else. The app rates a typed password weak below 60 bits and always asks before masking with one.
 - **The length shows**: 24 words mask to 24 words.
 - **One password for several phrases** is fine: the Feistel network is a keyed permutation, so masked phrases don't

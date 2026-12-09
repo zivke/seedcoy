@@ -38,7 +38,7 @@ The only test is the wallet: restored from the right words, it shows the funds.
 | | |
 |---|---|
 | Number of words | ☐ 12 ☐ 15 ☐ 18 ☐ 21 ☐ 24 |
-| Format (also on the password's copies, never next to the masked words) | ☐ Seedcoy v2 ☐ Seedcoy v1 ☐ ____________ |
+| Format (also on the password's copies, never next to the masked words) | ☐ Seedcoy v2 ☐ ____________ |
 | Check code (v2; also on the password's copies, never next to the masked words) | ____ |
 | Word list of the masked words | ☐ English ☐ Czech ☐ French ☐ Italian ☐ Portuguese ☐ Spanish |
 | The real wallet's first receiving address (public: it only lets you see the balance) | ________________________________ |

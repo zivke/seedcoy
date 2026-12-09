@@ -69,7 +69,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import kotlinx.coroutines.CoroutineScope
-import rs.zivke.seedcoy.core.FormatVersion
 import rs.zivke.seedcoy.core.Seedcoy
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.FlowRow
@@ -385,7 +384,7 @@ private fun ColumnScope.FlowScreen(state: AppState, scope: CoroutineScope) {
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                if (state.technical) TechNote(T.techWhatRuns, formatLines(state.format))
+                if (state.technical) TechNote(T.techWhatRuns, formatLines())
             },
             bottom = {},
         )
@@ -500,7 +499,7 @@ private fun ColumnScope.SuggestedPassword(state: AppState) {
             WordGrid(words.size, { words[it] }, { T.passwordWordSpoken(it + 1, words[it]) })
             state.passwordStrength()?.let { StrengthMeter(it) }
             Notice(
-                T.writePasswordText(state.format.label),
+                T.writePasswordText(Seedcoy.FORMAT),
                 NoticeKind.Warning,
                 title = T.writeItDownNow,
             )
@@ -623,16 +622,9 @@ private fun ColumnScope.UnmaskPassword(state: AppState, onSubmit: () -> Unit) {
             )
             // At the top: a check code that didn't match sends the user back here, and the keypad covers the bottom.
             state.error?.let { Notice(it, NoticeKind.Error) }
-            // The version and the check code are on the password's copy, read with the password.
-            Text(T.versionOnCopy, style = MaterialTheme.typography.titleSmall)
-            val versions = FormatVersion.entries.reversed() // the current one first
-            Segmented(
-                versions.map { it.label },
-                selected = versions.indexOf(state.unmaskFormat),
-                spoken = { T.versionSpoken(versions[it].label) },
-            ) { state.chooseFormat(versions[it]) }
             SecretField(T.password, pw, PwField.Main, revealDefault = false)
-            if (state.unmaskFormat.hasCheckCode) SecretField(T.checkCodeField, pw, PwField.Code, revealDefault = true)
+            // On the password's copy, with the password.
+            SecretField(T.checkCodeField, pw, PwField.Code, revealDefault = true)
             val off = pw.offListWords()
             if (off.isNotEmpty()) {
                 Notice(
@@ -646,10 +638,7 @@ private fun ColumnScope.UnmaskPassword(state: AppState, onSubmit: () -> Unit) {
                     NoticeKind.Advice,
                 )
             }
-            Notice(
-                if (state.unmaskFormat.hasCheckCode) T.unmaskWithCode else T.unmaskAnyPassword,
-                NoticeKind.Info,
-            )
+            Notice(T.unmaskWithCode, NoticeKind.Info)
         },
         bottom = {
             MaskButton(state, onSubmit)
@@ -710,13 +699,13 @@ private fun ColumnScope.ResultStep(state: AppState) {
                     Icon(Icons.Check, contentDescription = null, tint = LocalExtra.current.success, modifier = Modifier.size(18.dp))
                 }
                 Text(
-                    T.resultSummary(masking, n, state.format.label),
+                    T.resultSummary(masking, n, Seedcoy.FORMAT),
                     style = MaterialTheme.typography.titleSmall,
                 )
             }
             WordGrid(n, { state.result[it] }, hidden = state.resultHidden, letters = state.phrase.list.longest)
             ShowWordsButton(state.resultHidden) { state.resultHidden = !state.resultHidden }
-            if (masking) state.resultCode?.let { CheckCodeCard(it, state.format.label, state.resultHidden) }
+            if (masking) state.resultCode?.let { CheckCodeCard(it, Seedcoy.FORMAT, state.resultHidden) }
             if (state.technical) {
                 TechNote(
                     T.checkWithoutApp,
@@ -728,7 +717,7 @@ private fun ColumnScope.ResultStep(state: AppState) {
             }
             if (masking) {
                 Notice(
-                    T.writeMaskedText(state.format.label, state.resultCode != null),
+                    T.writeMaskedText(Seedcoy.FORMAT),
                     NoticeKind.Success,
                     title = T.writeTheseWordsDown,
                 )
@@ -936,7 +925,7 @@ private fun ColumnScope.AboutScreen(state: AppState) {
                 Switch(checked = state.technical, onCheckedChange = null)
             }
             if (state.technical) {
-                TechNote(T.formatTitle(Seedcoy.FORMAT), formatLines(Seedcoy.CURRENT))
+                TechNote(T.formatTitle(Seedcoy.FORMAT), formatLines())
                 TechNote(
                     T.techInMemory,
                     listOf(
@@ -1032,12 +1021,15 @@ private fun ColumnScope.LicensesScreen(state: AppState) {
     )
 }
 
-/** A version of the format, in short, for the technical notes (FORMAT.md is the reference). */
-private fun formatLines(format: FormatVersion) = listOfNotNull(
-    T.techKey(format.label, Seedcoy.ARGON2_ITERATIONS, format.memoryKib / 1024, Seedcoy.ARGON2_LANES, Seedcoy.KEY_LENGTH),
+/** The format, in short, for the technical notes (FORMAT.md is the reference). */
+private fun formatLines() = listOf(
+    T.techKey(
+        Seedcoy.FORMAT, Seedcoy.ARGON2_ITERATIONS, Seedcoy.CURRENT.memoryKib / 1024, Seedcoy.ARGON2_LANES,
+        Seedcoy.KEY_LENGTH,
+    ),
     T.techRounds(Seedcoy.ROUNDS),
     T.techChecksum,
-    if (format.hasCheckCode) T.techCheckCode else null,
+    T.techCheckCode,
 )
 
 /**

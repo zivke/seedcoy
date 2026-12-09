@@ -74,8 +74,9 @@ class CryptoTest {
 
     @Test
     fun argon2idVectors() {
-        // RFC 9106, the v1 parameters, and parameters and inputs at random, all from a reference library.
-        assertTrue(Vectors.argon2.any { it.name == "rfc9106" } && Vectors.argon2.any { it.name == "v1" })
+        // RFC 9106, the self-test's and v2's parameters, and parameters and inputs at random, all from a reference
+        // library.
+        assertTrue(listOf("rfc9106", "selftest", "v2").all { n -> Vectors.argon2.any { it.name == n } })
         assertTrue(Vectors.argon2.count { it.name.startsWith("random-") } >= 40)
         for (v in Vectors.argon2) {
             val tag = Argon2id.hash(

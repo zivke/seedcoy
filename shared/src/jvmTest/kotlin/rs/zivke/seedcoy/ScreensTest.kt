@@ -249,7 +249,7 @@ private val SCENES: List<Pair<String, (AppController) -> Unit>> = listOf(
     },
 )
 
-/** Unmasks the v2 "selftest" row (vectors/seedcoy-v2-vectors.tsv) with check code [code]: right, or not. */
+/** Unmasks the "zero-12" row of vectors/seedcoy-v2-vectors.tsv with check code [code]: right, or not. */
 private fun AppState.unmaskSelfTestRow(code: String) {
     safetyLevel = SafetyLevel.Careful
     open(Screen.Unmask)

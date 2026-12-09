@@ -6,9 +6,6 @@ package rs.zivke.seedcoy.core
 
 internal class Argon2Vector(val name: String, val password: String, val salt: String, val secret: String,
     val ad: String, val t: Int, val mKib: Int, val p: Int, val length: Int, val tag: String)
-internal class FeistelVector(val name: String, val key: String, val entropy: String, val masked: String)
-internal class V1Vector(val name: String, val password: String, val passwordNfkdUtf8: String,
-    val words: String, val key: String, val maskedWords: String)
 internal class Bip39Vector(val entropy: String, val words: String)
 internal class HashVector(val name: String, val algorithm: String, val key: String, val data: String,
     val length: Int, val digest: String)
@@ -77,122 +74,8 @@ internal object Vectors {
         Argon2Vector("random-45", "28bc32163a460407a09320f9565d92c4ee7a6b3e4eca92b8d55711e1506d220e9a5bf2116303a2cee3291c1c9994203de71a30", "ef5bfca4b9dd53a6f17d58fa866b08c04bbb19f446bb9dafd0c895bfbc69064f38a5", "", "70b5a9e060", 3, 120, 3, 64, "013201db572999d14c3bd99e8f823ac09f917d83d6bc38f7cdf6e2f53d19b992ba22a66fee40822ada7fee6dbf2339a5d2f7becf107e5ceae5093e7b6cedf26a"),
         Argon2Vector("random-46", "89a945193a8eac2aaf2c344ad588dcc0403d083ced", "302f8a7dde74133a37150e8f15552afd328f71682ed885cdf8a5c4ff191a1894781449ba1808", "", "4088aa36019f0db8469e", 3, 42, 2, 128, "88fd048d62e5808881f8cbd2f18e1dc49ffbecc31ed21e79da96f912672b25b7d51709124b6b21be95f45163687102de37243862faca344e0a330390d65ac707c16be70179eee9a4c9d2fc6f50168a2c1ce8784646458ce4250a57597f3ecf1316907ce93dc2762eb8a7d75992d9c6a17db3ede1c1b57e133128af57e4fdae6a"),
         Argon2Vector("random-47", "74dc8f7b5c42b27759baf45d22163f780cf47b40c7d02b9f077488409587bba4a22cf6e115f039cfd92c17326f7abb40bac1b07fb2d60d276da0c7734f8d3fc03b46a2e6fe329deddb6f", "d9d63e3b6ac40bb74c0f0552030468fe7635ff5ed94d", "7d0aefe2c9e34c133b39f90cf59f6821c627d81c326958a2832fb5", "e0f5cf56bd8e34cc7e654c7a0bc914bacd9ab099bd30f9e842d3499944c7", 3, 151, 4, 63, "a9cf8493bb34efbc9ff4b67da76184d77d37c5eaebc5bd9f376cc6952a80a525792de6e0549e6a01ef31051681a938cff21caf5bcfc0952415cbae7a04b795"),
-        Argon2Vector("v1", "616e67727920637261746572206c697a6172642073616d706c65206f726269742076656c76657420646f6e6b6579206672616d65", "73656564636f792d76312d73616c74", "", "", 3, 65536, 1, 32, "758de96cb92bd8bdd7a4a302a7050b90b38ddd62c315b5f421d903d4d5bd551f"),
+        Argon2Vector("selftest", "73656564636f792073656c6674657374", "73656564636f792d76322d73616c74", "", "", 3, 65536, 1, 32, "7d8b9ce67ff02bbb8e4b6a90fe71f17dc21d75f4787280b4797da81ce314c39b"),
         Argon2Vector("v2", "616e67727920637261746572206c697a6172642073616d706c65206f726269742076656c76657420646f6e6b6579206672616d65", "73656564636f792d76322d73616c74", "", "", 3, 262144, 1, 32, "df275a79e4ec3829d4b8b64b93f1c23b29c6556ab9239c65765d6fd58cbfe1bd"),
-    )
-    val feistel = listOf(
-        FeistelVector("n16-0", "345d5c73611967d0a21f1620f9bbec7a938a6c531e4b20c18bab6844757e4657", "00000000000000000000000000000000", "e1d38d224452d39bed46372360834b6d"),
-        FeistelVector("n16-1", "c2613bfbf726f0de64dd829064acec42676c77172a83251b302a901e0c587d3c", "ffffffffffffffffffffffffffffffff", "5d1fc8dd0d9472c57723f8ebf4f30e7c"),
-        FeistelVector("n16-2", "5835a91b9381cea644ee93a2533d9c14d728b30a02c0d6d89591956055a274d0", "2f86dabcdd0bf7c0a50b9a262c1aafde", "c611ffc0faaadf8cb158a74e196842d0"),
-        FeistelVector("n16-3", "43e64bb5db40457fee48a4231ddd063dc0250be84534d841265d67925d641c15", "908f08dea987efde828711f9df24c33e", "93960ce9e4c3d49bb73d08e4cd81dd28"),
-        FeistelVector("n16-4", "66bb0c2729dd07ec15c4b177df0b5abfc7117376a968419705865009d39aaff8", "7afc60a5b6bac5bc975bcb8a491ec267", "eaae6397f2a5ebb0451d9698e38cf514"),
-        FeistelVector("n16-5", "dcccc4938524303d76cc6ee5ef349bcb1b86588b875b00f5d452ad3db6b42e71", "938078c63db6d46c5cddbf34367a043d", "670cf9dc3b1eb7ede462e33f0e6fb1a5"),
-        FeistelVector("n20-0", "a37474bae96afd1b7ab84e8901e8bc3840de5db2b8b5928c80a0ab9948705a5b", "0000000000000000000000000000000000000000", "4489cfcd75b88336418c2ae09f6eea9044c3af2e"),
-        FeistelVector("n20-1", "3c0bdc7596809346aa4779628df2635ba6c1ddac28f75ba84680c19793f424ec", "ffffffffffffffffffffffffffffffffffffffff", "ec5f5f45da300f52a1094c4ac242fefd6ec6ec89"),
-        FeistelVector("n20-2", "90a5f36c319a1277db2623b3a636a62f18cb7c39da8476562b87abf26022d0c5", "10d59187c8fb33563aae5eb4471c45d7347ac19d", "0b1d55b79a98f46e393f87edb982d8b37d320a1a"),
-        FeistelVector("n20-3", "b4aceaaa9657912f957a80d28a94becd09f8af70a68258e5e9d752f59d6619b8", "014bbacbe0e314c25878021b00f90459fd703b45", "50932cc369315b063a7187ddd522c124c67b85fc"),
-        FeistelVector("n20-4", "34451497c07c6906ce7324ee8586346ce3233cd5cc9174cf03c9cf4b4dd89232", "b2de292eeaf363043c9bf882a268c7527154548a", "7e6b482c55bfa0c458f4e987d10ea8272c5c78b3"),
-        FeistelVector("n20-5", "051959e3fef20b5351f4d202bc64276c03d45d2400d21e88f38bc5af61293822", "4b6ec1ccd1789fdc95ba9d305b69e14f2f8437d6", "894bf23da003a73b64d19ea8c9e84f62ac6f2b32"),
-        FeistelVector("n24-0", "d91f0287b427e2dcd4a9c1c58092d07f657ae80675ea4119b1844ac90aad85b6", "000000000000000000000000000000000000000000000000", "11f4b033a589388ab017462b1eb972e466766880ce7dfd24"),
-        FeistelVector("n24-1", "994b6ac3ae5de12c68ba9e2142a592fda4a82cc7643c78a3dadf1648639b186c", "ffffffffffffffffffffffffffffffffffffffffffffffff", "215a1f2a3cbad8aa64da10cad09891f3e75a2b5019f09b7e"),
-        FeistelVector("n24-2", "dc8eb91d212fd9e26841f40b60576883b5cd15512ba7fab1e9ab40f1fad43db1", "0ff134fc55abf9c4816a91358108ed1a2c5ceb893ca4d78e", "74f074dea43f7257271352b2c1828ded4da19ff76557a146"),
-        FeistelVector("n24-3", "9243ff399e15ee796e235d6c1394e5154b68002ebcd602080f0047e27f2be286", "2c02afb4f0a6d6d7f7bfe9fb8bfdab8b8702edd226c23a40", "02b2065e53ca5f74ee427733e6e2a309201477a9ad2c1e0e"),
-        FeistelVector("n24-4", "4cf0607d8c8ad6095eb152ee23ed21240c299a371d79aa24ef5aea3d0af01014", "42805784a64d83c0125e16ba850d06f1dad6bc890fa7ff6b", "8bca702cec32e2282cac5950eac962a5b891dba1f8190dce"),
-        FeistelVector("n24-5", "93ed0124f97102bf946892c56eba98decd54b704fe5ba29c78404cc59e7e5b69", "7ace85eb891bd1059994b1c3bc11e88278becd27249d15f8", "c04d7734551586935f3ffc4992b63a3210a450f4b77217a1"),
-        FeistelVector("n28-0", "225fa3cc4f263967aa9e153039efa403b1a6223a2aa585baa053141cc0b85f52", "00000000000000000000000000000000000000000000000000000000", "2c6962d46202c704ef89882ef67f32d64a2eeb4a332ffc8417cccd43"),
-        FeistelVector("n28-1", "6319fd8591a3a4709501d475d1eb6921993a9849bff9e273f95b9f3491459148", "ffffffffffffffffffffffffffffffffffffffffffffffffffffffff", "326b151127f79e386ad0a184c4b534035ef34f870658d28fdbcc55c4"),
-        FeistelVector("n28-2", "fbece256b159c3b39b52930467c34a51c6b479d0dbf651bc4d8b3f6a6d5a45cd", "8bff98b42cc8b57843a80cf99c7f3f0bd845505489ea8a2afbb473fa", "35984cfa448e512eb7c002f064de3c39eafe31088cabfdeb517b4997"),
-        FeistelVector("n28-3", "1ef1655ef3f883bc11aa427e7ece20ea065e20cc3857bb91d7fe7ebe6974744e", "9a5806688a71f3fc25c70d76b1b227a1b5360feca8983485b027d4fe", "68cdf09da2a627914291c3deb41849a7b329520b93bd233e734b1adf"),
-        FeistelVector("n28-4", "07bdbe94bc7053abda3836e492d2168c041aa916205bf091d0f6b0b436e274e5", "88ed63dcc9c0b84bd9e40d787ab4dd3cbcd99a955033bada53da1ddd", "8eab29df503c0db02de927009f7b21750fc0dd00f04bd4ace5723363"),
-        FeistelVector("n28-5", "0fcb3ddee5936a8ad6634f66f8e9567c15e4eef99bcf0749578f3cb8e8741e69", "2447f87bece6bb1fc786821ad90461903cc7cfa9c143e72cc7c49af9", "4ff8ee215a1134e4af072ee53004582a005e6d403f8599da0d32798c"),
-        FeistelVector("n32-0", "5cb72ff7bb5d027ffb37955b2ee1c9e534beb9bbf4beb88b612f8d85b7246ee9", "0000000000000000000000000000000000000000000000000000000000000000", "cd4829b1cedc41c99e8b26b794dc7b7a1912e8bbd3f0c4753a938d9b5a04a48b"),
-        FeistelVector("n32-1", "8d1d6fcf1b78e3caa088fed54aac15623239776532a23e4285e2c1d58838575b", "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff", "80df7729be8559de9552db8ab0ed01dab1a654781a33a9e96af868d82984d2ef"),
-        FeistelVector("n32-2", "c18429193ffcbb6ab88b6563c6bd79df8c25dc333150d5c89c33c72ceb39a1ee", "29b9c58b68938fe133660d2ea8f264cb8141bf5ff22295971e00c61876643c24", "fd94fffed3772b58358167f51571fa7d2c5dcd6e22f59f3a3fa7a047e3c45b1a"),
-        FeistelVector("n32-3", "451407d82e8c5bb4027cabb2c48d2fef9a50b16a06c74b2422349e0090bbfbeb", "e170731c0923cf5f5352e5ef6385d86440e36b8af7d09138da06aeee7b89ec76", "8a1401591f4458b76ee3e59acd7c37e2e202b3679a54027dff34c1a2fbd450c5"),
-        FeistelVector("n32-4", "a0a4bd1557b56293a82e6f16fcec149dfe11016e3af07b4f0aad757fd5184697", "b8b305cb555f44abd0f2343c64e6ddd0c9bc1f1c7df076ca3fee6ba37d7b2b2c", "7deb26ad1f8cf9181393dca89bba7123e16d19c9d35532a195fe81139777ba44"),
-        FeistelVector("n32-5", "4af8c6184c37f6ea61a1793d0ee241cbd3da37ad22a1f4127508612185ecdb69", "7a14873a41b5580cde1472bc0ab6a79b6eb7c8e6118f82ffbab12aca0d8d1b25", "2b0aef2752b6f7bb1b6b65401af9b2b44755781925227edbe7c6b4f8626262e2"),
-    )
-    val v1 = listOf(
-        V1Vector(
-            "selftest",
-            "seedcoy selftest",
-            "73656564636f792073656c6674657374",
-            "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
-            "83b6cfc85786e732924acabd698db256e145d64fa2628e9ebcfb1f7bfea8bdfd",
-            "hobby beyond post glass skull snake symptom world quantum divide diet cash",
-        ),
-        V1Vector(
-            "words",
-            "angry crater lizard sample orbit velvet donkey frame",
-            "616e67727920637261746572206c697a6172642073616d706c65206f726269742076656c76657420646f6e6b6579206672616d65",
-            "cupboard demand result alter roast portion note brick book velvet popular retreat super hard absorb",
-            "758de96cb92bd8bdd7a4a302a7050b90b38ddd62c315b5f421d903d4d5bd551f",
-            "better duck half spike catch invite swap web find ride hint inch drift book hole",
-        ),
-        V1Vector(
-            "ascii",
-            "Tr0ub4dor&3 is not enough!",
-            "547230756234646f722633206973206e6f7420656e6f75676821",
-            "erase gasp empower analyst faith smile canyon science invite pyramid convince search learn abstract cover huge pistol dice",
-            "839b54152b2aec7c3256d1a2c535ab581c9e71d111fbaa0e3068448bb85492a6",
-            "super magnet clip dutch desk wrist flock speed arena scene state shove flame avocado among mistake buddy cherry",
-        ),
-        V1Vector(
-            "nfkd-composed",
-            "p\u00e4ssw\u00f6rd \u00fcber \u00df",
-            "7061cc887373776fcc8872642075cc8862657220c39f",
-            "express cupboard eyebrow silly corn bullet earth kitten advance pond leader decline mail soap judge",
-            "0d382ca544c4bbd2991e0c3eaafb286fc3f1b660145d0572dd5d498535eb6789",
-            "million type furnace crane primary rubber defense juice slow popular cheap defy believe air slow",
-        ),
-        V1Vector(
-            "nfkd-decomposed",
-            "pa\u0308ssw\u00f6rd u\u0308ber \u00df",
-            "7061cc887373776fcc8872642075cc8862657220c39f",
-            "hover hollow earn explain fog sword tape rule virus giant nest virus ordinary rescue february swift donate desert holiday zebra airport",
-            "0d382ca544c4bbd2991e0c3eaafb286fc3f1b660145d0572dd5d498535eb6789",
-            "nurse wise document lobster month feed column three patrol chaos feed area volcano undo panel color return slush right virus small",
-        ),
-        V1Vector(
-            "nfkd-compat",
-            "\ufb01ve \u2460 \uff21",
-            "6669766520312041",
-            "matter festival record sniff tool fiscal elite draw stable bless cinnamon loyal tower feel limit awkward fever best",
-            "3f5bdcb9fa721e5c53d12453c4d8ac8aad2a86cbdc3cc2c6a5ca7fbe7e8eb025",
-            "wrong unable pig wink shrimp speak ahead cover pledge trial banana pattern shine winter spring during bulk minute",
-        ),
-        V1Vector(
-            "one-char",
-            "x",
-            "78",
-            "afford decline staff govern dizzy trial picture exercise health brain modify chase ring you suggest outer change panda",
-            "512ba4ebb039c1b52d8bb4a9bcbb5eb6cb002314435dc51f914bbe00bf6cdfed",
-            "glory walnut route trumpet venture original laundry novel tomato stem imitate lucky lizard robust river secret fiction mule",
-        ),
-        V1Vector(
-            "long",
-            "correct horse battery staple correct horse battery staple correct horse battery staple correct horse battery staple !",
-            "636f727265637420686f727365206261747465727920737461706c6520636f727265637420686f727365206261747465727920737461706c6520636f727265637420686f727365206261747465727920737461706c6520636f727265637420686f727365206261747465727920737461706c652021",
-            "angry nominee offer because state picture domain little alter awful stairs test",
-            "36c26e4fd27b95ab2e4a129879a9b84812605d96409bec4792e7f93968aae94f",
-            "seven inside cannon pink hotel episode glad mouse snow mango loop foam",
-        ),
-        V1Vector(
-            "zero-24",
-            "zero",
-            "7a65726f",
-            "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon art",
-            "c381d0e5888185b86deb5626e35ceea09906975bc8fc433d3e4796aa250eddf0",
-            "issue afraid carry useful drip aunt beyond feature race food post panda this agree market possible mother burst replace observe gallery student retreat galaxy",
-        ),
-        V1Vector(
-            "ones-24",
-            "ones",
-            "6f6e6573",
-            "zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo vote",
-            "290d4709d95bd7bc2ac5f0de76f367e53eafaab8cbe1c2eaf227a06947ac8ad6",
-            "sword honey gesture track valve unaware guard frost captain village suit reform real october engine fringe unveil emerge riot cave rescue truth seek limit",
-        ),
     )
     val hashes = listOf(
         HashVector("sha256-00", "sha256", "", "", 32, "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"),
@@ -343,6 +226,7 @@ internal object Vectors {
         FeistelV2Vector("n32-3", "c125e4a93528478850f1581e294dfe6366fd16ab3e3d6e284d7f0ebb11bec569", "cf5fedf2748c96970d4e9c861b305912d41cade2f4186e1db6461fa9d070f47e", "45e8fe06bfaeea8fa20d550cd172fa3d3e1a72b5aab360d791145b380b1333f2", "SM5J"),
         FeistelV2Vector("n32-4", "c43127031f26e35584140ce444158c0d819195fc92725a2014ef5dbcb25d13d5", "9b91db00d12530ac381900dc4884b71df977fc3eb21c3223bcbbeba682b136ad", "17cd6fd3431d4f0cda5cfb7b9bc1805d739dde53a819dfc0f91c32c201c10a72", "WJJC"),
         FeistelV2Vector("n32-5", "431baa2e41ea49aa88a2710c5d2087e3a619715d215a9d2aac76ff6965b03995", "468881917f4a36951fd2bcf083fce1e49859652b2559af534e9cff6ba27db9f1", "e501206141cf7373da7ecd0fd1bac72bb11486694311872fa3d0070c4bc8bb80", "WGWY"),
+        FeistelV2Vector("selftest", "7d8b9ce67ff02bbb8e4b6a90fe71f17dc21d75f4787280b4797da81ce314c39b", "00000000000000000000000000000000", "6d48b5a0529ffafd0bf0a93d5556b0c8", "WVE1"),
     )
     val wordlists = listOf(
         WordlistVector(
@@ -600,7 +484,7 @@ internal object Vectors {
     )
     val v2 = listOf(
         V2Vector(
-            "selftest",
+            "zero-12",
             "english",
             "seedcoy selftest",
             "73656564636f792073656c6674657374",
@@ -708,6 +592,36 @@ internal object Vectors {
             "c6d079a097da5c73ad2d4c87af9795fd02f20aa191770809aaddc80c50cf8ce2",
             "imponer valle la\u0301tex autor nivel urgente marfil matriz agosto marfil cola vena cebolla redondo aumento vicio fumar saque exponer pin\u0303a medalla deseo castor solapa",
             "MYN3",
+        ),
+        V2Vector(
+            "ascii",
+            "english",
+            "Tr0ub4dor&3 is not enough!",
+            "547230756234646f722633206973206e6f7420656e6f75676821",
+            "link stamp pilot garbage impulse cigar vast magnet receive roast verb brother sniff album trust rare correct drastic",
+            "d29e357c98210c94bd8790d41e28924b1ad6ce533a79b9f6e57cd1d94270b3d7",
+            "group anxiety among toilet village punch pizza multiply duck ribbon vicious another slide candy assault frame camp enact",
+            "DJJA",
+        ),
+        V2Vector(
+            "nfkd-compat",
+            "english",
+            "\ufb01ve \u2460 \uff21",
+            "6669766520312041",
+            "tiger joke bamboo oblige poem bounce round start simple dry common broccoli day plunge ozone",
+            "9a6dc024767ea39bdd8abe2735d20d84388460076bb3daf3447ad18e2fc91795",
+            "yard expose sauce submit wet inside you bachelor achieve meadow add use trigger super offer",
+            "66G9",
+        ),
+        V2Vector(
+            "long",
+            "english",
+            "correct horse battery staple correct horse battery staple correct horse battery staple correct horse battery staple !",
+            "636f727265637420686f727365206261747465727920737461706c6520636f727265637420686f727365206261747465727920737461706c6520636f727265637420686f727365206261747465727920737461706c6520636f727265637420686f727365206261747465727920737461706c652021",
+            "simple fun cupboard walnut suggest project ensure between lamp radar fun brother",
+            "a6554dfaf933738b27197350265e0d40195b4776f232c0589ff3665bf36919e9",
+            "history error problem embark fragile oil ecology cup tomato shoulder release young",
+            "B011",
         ),
     )
 }

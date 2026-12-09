@@ -4,7 +4,7 @@
 """Tests of seedcoy.py against vectors/ (the same files the Kotlin tests use).
 
     python3 -W error tools/test_seedcoy.py            # about 20 s
-    SEEDCOY_SLOW=1 python3 tools/test_seedcoy.py     # also the built-in Argon2id at v1 and v2 (several minutes)
+    SEEDCOY_SLOW=1 python3 tools/test_seedcoy.py     # also the built-in Argon2id at full size (several minutes)
 """
 
 import hashlib
@@ -125,9 +125,9 @@ class Argon2(unittest.TestCase):
         self.assertGreater(checked, 20)
 
     @unittest.skipUnless(SLOW, "SEEDCOY_SLOW=1")
-    def test_builtin_v1(self):
-        r = next(r for r in rows("argon2-vectors.tsv") if r[0] == "v1")
-        self.assertEqual(sm.argon2id_builtin(bytes.fromhex(r[1]), sm.V1.salt, 3, 65536, 32).hex(), r[9])
+    def test_builtin_selftest(self):
+        r = next(r for r in rows("argon2-vectors.tsv") if r[0] == "selftest")
+        self.assertEqual(sm.argon2id_builtin(bytes.fromhex(r[1]), sm.V2.salt, 3, 65536, 32).hex(), r[9])
 
     @unittest.skipUnless(SLOW, "SEEDCOY_SLOW=1")
     def test_builtin_v2(self):
@@ -136,17 +136,16 @@ class Argon2(unittest.TestCase):
 
     def test_every_backend_agrees(self):
         pw = sm.password_bytes("backend check")
-        for fmt in (sm.V1, sm.V2):
-            keys = {}
-            for name, kdf in sm.KDF_BACKENDS:
-                if name == "built-in" and not SLOW:
-                    continue
-                try:
-                    keys[name] = kdf(pw, fmt.salt, fmt.m_kib)
-                except sm._Unavailable:
-                    pass
-            self.assertIn("cryptography", keys)
-            self.assertEqual(len(set(keys.values())), 1, (fmt, keys.keys()))
+        keys = {}
+        for name, kdf in sm.KDF_BACKENDS:
+            if name == "built-in" and not SLOW:
+                continue
+            try:
+                keys[name] = kdf(pw, sm.V2.salt, sm.V2.m_kib)
+            except sm._Unavailable:
+                pass
+        self.assertIn("cryptography", keys)
+        self.assertEqual(len(set(keys.values())), 1, keys.keys())
 
 
 class Hashes(unittest.TestCase):
@@ -167,18 +166,9 @@ class Hashes(unittest.TestCase):
 
 
 class Feistel(unittest.TestCase):
-    def test_vectors(self):
-        vs = rows("feistel-vectors.tsv")
-        self.assertEqual(len(vs), 30)
-        for name, k, e, m in vs:
-            with self.subTest(name):
-                key, ent = bytes.fromhex(k), bytes.fromhex(e)
-                self.assertEqual(sm.mask_entropy(ent, key, sm.V1).hex(), m)
-                self.assertEqual(sm.unmask_entropy(bytes.fromhex(m), key, sm.V1), ent)
-
     def test_v2_vectors(self):
         vs = rows("feistel-v2-vectors.tsv")
-        self.assertEqual(len(vs), 30)
+        self.assertEqual(len(vs), 31)  # 6 for each length, and the self-test's
         for name, k, e, m, code in vs:
             with self.subTest(name):
                 key, ent = bytes.fromhex(k), bytes.fromhex(e)
@@ -200,12 +190,11 @@ class Feistel(unittest.TestCase):
         import hmac
         key, e = bytes(range(32)), bytes(range(100, 120))  # 15 words
         n, h = 20, 10
-        for version in ("v1", "v2"):
-            left, right = e[:h], e[h:]
-            for i in range(4):
-                f = hmac.new(key, f"seedcoy-{version}-round".encode() + bytes([n, i]) + right, "sha256").digest()[:h]
-                left, right = right, bytes(a ^ b for a, b in zip(left, f))
-            self.assertEqual(sm.mask_entropy(e, key, sm.FORMATS[version]), left + right)
+        left, right = e[:h], e[h:]
+        for i in range(4):
+            f = hmac.new(key, b"seedcoy-v2-round" + bytes([n, i]) + right, "sha256").digest()[:h]
+            left, right = right, bytes(a ^ b for a, b in zip(left, f))
+        self.assertEqual(sm.mask_entropy(e, key), left + right)
         # v2's check code: 20 bits of HMAC-SHA256(K, "seedcoy-v2-check" | n | M), 5 bits a character.
         m = left + right
         v = int.from_bytes(hmac.new(key, b"seedcoy-v2-check" + bytes([n]) + m, "sha256").digest()[:3], "big") >> 4
@@ -230,10 +219,6 @@ class Feistel(unittest.TestCase):
         key = bytes(32)
         self.assertNotEqual(sm._f(sm.V2, key, 16, 0, bytes(8)), sm._f(sm.V2, key, 32, 0, bytes(16))[:8])
 
-    def test_versions_are_domain_separated(self):
-        key, e = bytes(32), bytes(16)
-        self.assertNotEqual(sm.mask_entropy(e, key, sm.V1), sm.mask_entropy(e, key, sm.V2))
-
     def test_rejects_bad_lengths(self):
         for bad_e, bad_k in ((bytes(15), bytes(32)), (bytes(16), bytes(31)), (bytes(33), bytes(32))):
             with self.assertRaises(ValueError):
@@ -242,33 +227,42 @@ class Feistel(unittest.TestCase):
                 sm.unmask_entropy(bad_e, bad_k)
 
 
-class V1(unittest.TestCase):
+class V2(unittest.TestCase):
     def test_vectors(self):
-        vs = rows("seedcoy-v1-vectors.tsv")
-        self.assertGreaterEqual(len(vs), 10)
-        for name, password, nfkd, words, key, masked in vs:
+        vs = rows("seedcoy-v2-vectors.tsv")
+        self.assertGreaterEqual(len(vs), 14)
+        self.assertEqual({r[1] for r in vs}, set(sm.LANGUAGES))
+        keys = {}
+        for name, language, password, nfkd, words, key, masked, code in vs:
             with self.subTest(name):
                 self.assertEqual(sm.password_bytes(password).hex(), nfkd)
-                self.assertEqual(sm.derive_key(password, sm.V1).hex(), key)
-                self.assertEqual(sm.mask(words.split(), password, sm.V1), masked.split())
-                self.assertEqual(sm.unmask(masked.split(), password, sm.V1), words.split())
-                self.assertEqual(len(masked.split()), len(words.split()))
+                if password not in keys:
+                    keys[password] = sm.derive_key(password)
+                k = keys[password]
+                self.assertEqual(k.hex(), key)
+                m = sm.mask_entropy(sm.words_to_entropy(words.split(), language), k)
+                self.assertEqual(sm.entropy_to_words(m, language), masked.split())
+                self.assertEqual(sm.check_code(m, k), code)
+                self.assertEqual(sm.entropy_to_words(sm.unmask_entropy(m, k), language), words.split())
 
     def test_nfkd_variants_share_a_key(self):
-        vs = {r[0]: r for r in rows("seedcoy-v1-vectors.tsv")}
-        self.assertEqual(vs["nfkd-composed"][4], vs["nfkd-decomposed"][4])
-        self.assertEqual(vs["nfkd-compat"][2], "five 1 A".encode().hex())
+        vs = {r[0]: r for r in rows("seedcoy-v2-vectors.tsv")}
+        self.assertEqual(vs["nfkd-composed"][5], vs["nfkd-decomposed"][5])
+        self.assertEqual(vs["nfkd-compat"][3], "five 1 A".encode().hex())
 
     def test_every_length_covered(self):
-        counts = {len(r[3].split()) for r in rows("seedcoy-v1-vectors.tsv")}
-        counts |= {len(sm.entropy_to_words(bytes.fromhex(r[2]))) for r in rows("feistel-vectors.tsv")}
+        counts = {len(r[4].split()) for r in rows("seedcoy-v2-vectors.tsv")}
+        counts |= {len(sm.entropy_to_words(bytes.fromhex(r[2]))) for r in rows("feistel-v2-vectors.tsv")}
         self.assertEqual(counts, set(sm.WORD_COUNTS))
 
-    def test_wrong_password_gives_a_valid_other_phrase(self):
-        r = rows("seedcoy-v1-vectors.tsv")[1]
-        other = sm.unmask(r[5].split(), r[1] + "!", sm.V1)
-        self.assertNotEqual(other, r[3].split())
+    def test_wrong_password_gives_a_valid_other_phrase_and_another_code(self):
+        r = next(r for r in rows("seedcoy-v2-vectors.tsv") if r[0] == "words")
+        key = sm.derive_key(r[2] + "!")
+        m = sm.words_to_entropy(r[6].split())
+        other = sm.entropy_to_words(sm.unmask_entropy(m, key))
+        self.assertNotEqual(other, r[4].split())
         sm.words_to_entropy(other)  # valid checksum
+        self.assertNotEqual(sm.check_code(m, key), r[7])
 
     def test_empty_password_refused(self):
         with self.assertRaises(ValueError):
@@ -285,17 +279,20 @@ class KotlinVectors(unittest.TestCase):
                              "Vectors.kt is out of date: python3 tools/seedcoy.py vectors")
 
     def test_app_self_test_constants(self):
-        """The app's known answer (Seedcoy.kt) is the vector file's "selftest" row, like seedcoy.py's."""
-        r = next(r for r in rows("seedcoy-v1-vectors.tsv") if r[0] == "selftest")
-        with open(os.path.join(ROOT, "core/src/commonMain/kotlin/rs/zivke/seedcoy/core/Seedcoy.kt")) as f:
-            kt = f.read()
-        for value in (r[1], r[3], r[5]):
-            self.assertIn(f'"{value}"', kt.replace('"\n        "', ""))
-        self.assertEqual((sm.SELFTEST_PASSWORD, " ".join(sm.SELFTEST_WORDS), " ".join(sm.SELFTEST_MASKED)),
-                         (r[1], r[3], r[5]))
-        r2 = next(r for r in rows("seedcoy-v2-vectors.tsv") if r[0] == "selftest")
-        self.assertEqual((sm.SELFTEST_PASSWORD, " ".join(sm.SELFTEST_WORDS), " ".join(sm.SELFTEST_MASKED_V2),
-                          sm.SELFTEST_CHECK_V2), (r2[2], r2[4], r2[6], r2[7]))
+        """The app's known answer (Seedcoy.kt) is the vector files' "selftest" rows, like seedcoy.py's."""
+        a = next(r for r in rows("argon2-vectors.tsv") if r[0] == "selftest")
+        f = next(r for r in rows("feistel-v2-vectors.tsv") if r[0] == "selftest")
+        self.assertEqual(a[9], f[1])  # the Feistel row's key is the Argon2id row's tag
+        self.assertEqual((bytes.fromhex(a[1]).decode(), int(a[6]), bytes.fromhex(a[2])),
+                         (sm.SELFTEST_PASSWORD, sm.SELFTEST_M_KIB, sm.V2.salt))
+        words = sm.entropy_to_words(bytes.fromhex(f[2]))
+        masked = sm.entropy_to_words(bytes.fromhex(f[3]))
+        self.assertEqual((words, masked, f[4]), (sm.SELFTEST_WORDS, sm.SELFTEST_MASKED, sm.SELFTEST_CHECK))
+        with open(os.path.join(ROOT, "core/src/commonMain/kotlin/rs/zivke/seedcoy/core/Seedcoy.kt")) as fh:
+            kt = fh.read().replace('"\n        "', "")
+        for value in (sm.SELFTEST_PASSWORD, " ".join(words), " ".join(masked), f[4]):
+            self.assertIn(f'"{value}"', kt)
+        self.assertIn(f"SELFTEST_MEMORY_KIB = {sm.SELFTEST_M_KIB}", kt)
 
     def test_kotlin_strings(self):
         self.assertEqual(sm._kt('a"$\\é\U0001F600'), '"a\\"\\$\\\\\\u00e9\\ud83d\\ude00"')
@@ -324,26 +321,20 @@ class Cli(unittest.TestCase):
         self.assertEqual(self.printed_words(out.split("Check code")[0]), r[6])
         self.assertIn(f"Check code: {r[7]}", out)
         self.assertNotIn(r[2], out + err)
-        code, out, err = self.run_cli(["unmask"], ["", r[6], r[7].lower(), r[2]])
+        code, out, err = self.run_cli(["unmask"], [r[6], r[7].lower(), r[2]])
         self.assertEqual(code, 0, err)
         self.assertEqual(self.printed_words(out), r[4])
         self.assertIn("matches", err)
 
     def test_a_wrong_password_is_caught_by_the_check_code(self):
         r = next(r for r in rows("seedcoy-v2-vectors.tsv") if r[0] == "words")
-        code, out, err = self.run_cli(["unmask"], ["v2", r[6], r[7], r[2] + "!"])
+        code, out, err = self.run_cli(["unmask"], [r[6], r[7], r[2] + "!"])
         self.assertEqual((code, out), (1, ""))
         self.assertIn("doesn't match", err)
-        # Without the code it unmasks to some other phrase, as v1 does.
-        code, out, err = self.run_cli(["unmask"], ["v2", r[6], "", r[2] + "!"])
+        # Without the code it unmasks to some other phrase, with no error.
+        code, out, err = self.run_cli(["unmask"], [r[6], "", r[2] + "!"])
         self.assertEqual(code, 0, err)
         self.assertNotEqual(self.printed_words(out), r[4])
-
-    def test_unmask_v1(self):
-        r = rows("seedcoy-v1-vectors.tsv")[0]
-        code, out, err = self.run_cli(["unmask"], ["1", r[5], r[1]])  # v1 asks for no check code
-        self.assertEqual(code, 0, err)
-        self.assertEqual(self.printed_words(out), r[3])
 
     def test_other_lists_without_accents(self):
         r = next(r for r in rows("seedcoy-v2-vectors.tsv") if r[0] == "spanish")
@@ -357,29 +348,22 @@ class Cli(unittest.TestCase):
         """English and French share 123 words: rarely, a phrase of them is valid in both, and only then it asks."""
         both = "fragile puzzle ocean nation museum client public minute mobile general bonus rival"
         self.assertEqual(sm.languages_of(both.split()), ["english", "french"])
-        code, out, err = self.run_cli(["unmask"], ["v2", both, "french", "", "pw"])
+        code, out, err = self.run_cli(["unmask"], [both, "french", "", "pw"])
         self.assertEqual(code, 0, err)
         self.assertIn("French", out)
-        self.assertEqual(self.run_cli(["unmask"], ["v2", both, "klingon"])[:2], (1, ""))
+        self.assertEqual(self.run_cli(["unmask"], [both, "klingon"])[:2], (1, ""))
 
-    def test_v1_reads_english_only(self):
-        r = next(r for r in rows("seedcoy-v2-vectors.tsv") if r[0] == "french")
-        code, out, err = self.run_cli(["unmask"], ["v1", r[6]])
-        self.assertEqual((code, out), (1, ""))
-        self.assertIn("#1", err)
-
-    def test_bad_check_code_and_version(self):
+    def test_bad_check_code(self):
         r = next(r for r in rows("seedcoy-v2-vectors.tsv") if r[0] == "words")
-        self.assertEqual(self.run_cli(["unmask"], ["v2", r[6], "4GJU"])[:2], (1, ""))
-        self.assertEqual(self.run_cli(["unmask"], ["v3"])[:2], (1, ""))
+        self.assertEqual(self.run_cli(["unmask"], [r[6], "4GJU"])[:2], (1, ""))
 
     def test_mask_refuses_differing_passwords(self):
-        r = rows("seedcoy-v1-vectors.tsv")[0]
-        code, out, err = self.run_cli(["mask"], [r[3], "one", "two"])
+        r = rows("seedcoy-v2-vectors.tsv")[0]
+        code, out, err = self.run_cli(["mask"], [r[4], "one", "two"])
         self.assertEqual((code, out), (1, ""))
 
     def test_bad_phrase_fails_before_password(self):
-        code, out, err = self.run_cli(["unmask"], ["", "abandon " * 12])
+        code, out, err = self.run_cli(["unmask"], ["abandon " * 12])
         self.assertEqual((code, out), (1, ""))
         self.assertIn("checksum", err)
 

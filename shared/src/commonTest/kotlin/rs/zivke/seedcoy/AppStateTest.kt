@@ -3,7 +3,6 @@
 
 package rs.zivke.seedcoy
 
-import rs.zivke.seedcoy.core.FormatVersion
 import rs.zivke.seedcoy.core.WordList
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -19,7 +18,7 @@ class AppStateTest {
 
     @Test
     fun nfkdMatchesTheVectors() {
-        // As in vectors/seedcoy-v1-vectors.tsv: composed and decomposed umlauts, a ligature, a circled digit.
+        // As in vectors/seedcoy-v2-vectors.tsv: composed and decomposed umlauts, a ligature, a circled digit.
         fun hex(b: ByteArray) = b.joinToString("") { (it.toInt() and 0xFF).toString(16).padStart(2, '0') }
         fun nfkd(s: String) = hex(nfkdUtf8(s.toCharArray(), s.length))
         val composed = "p\u00e4ssw\u00f6rd \u00fcber \u00df"
@@ -143,12 +142,6 @@ class AppStateTest {
         assertFailsWith<CheckCodeMismatch> {
             Engine.run(masked, (pw + "!").toCharArray(), false, false, code = "PJE2") { _, _ -> }
         }
-        // v1 phrases still unmask: the "words" row of seedcoy-v1-vectors.tsv.
-        val v1Words = "cupboard demand result alter roast portion note brick book velvet popular retreat super hard absorb"
-        val v1Masked = "better duck half spike catch invite swap web find ride hint inch drift book hole"
-        val v1 = Engine.run(v1Masked.split(" "), pw.toCharArray(), false, false, FormatVersion.V1) { _, _ -> }
-        assertEquals(v1Words.split(" "), v1.words)
-        assertNull(v1.code)
     }
 
     /** A French phrase, typed without its accents: the words are the list's own, and mask as the vectors say. */
@@ -193,10 +186,9 @@ class AppStateTest {
     }
 
     @Test
-    fun unmaskingReadsTheVersionAndTheCheckCode() {
+    fun unmaskingReadsTheCheckCode() {
         val s = AppState()
         s.open(Screen.Unmask)
-        assertEquals(FormatVersion.V2, s.format)
         s.phrase.chooseList(WordList.French)
         s.phrase.chooseCount(12)
         s.password.type('x')
@@ -207,17 +199,8 @@ class AppStateTest {
         assertNull(s.passwordProblem())
         s.password.type('x')
         assertEquals(T.problemBadCode, s.passwordProblem())
-        // v1 has no check code (dropped) and reads English only.
-        s.chooseFormat(FormatVersion.V1)
-        assertTrue(s.password.code.isEmpty())
-        assertEquals(PwField.Main, s.password.active)
-        assertEquals(T.problemListNotInVersion("v1"), s.passwordProblem())
         s.wipe()
-        assertEquals(FormatVersion.V2, s.unmaskFormat)
-        // Masking always writes the current version.
-        s.open(Screen.Mask)
-        s.chooseFormat(FormatVersion.V1)
-        assertEquals(FormatVersion.V2, s.format)
+        assertTrue(s.password.code.isEmpty())
     }
 }
 

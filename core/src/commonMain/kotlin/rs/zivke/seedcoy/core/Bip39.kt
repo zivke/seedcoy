@@ -17,7 +17,7 @@ sealed class SeedcoyException(message: String) : Exception(message) {
 /** Minimal BIP39 (English): words ⇄ entropy. No seed derivation: Seedcoy only needs the entropy. */
 /**
  * The BIP39 word lists Seedcoy reads: those its a-z keypad can type (accents are dropped when typing: each list's
- * words stay unique that way, and so do their first four letters). v1 reads English only (FORMAT.md).
+ * words stay unique that way, and so do their first four letters; FORMAT.md section 7).
  */
 enum class WordList(
     /** The language's own name, as the list chooser shows it. */
@@ -47,7 +47,7 @@ enum class WordList(
 }
 
 object Bip39 {
-    /** The English list, which v1 and the passwords' words use. */
+    /** The English list, which the suggested passwords' words come from. */
     val wordlist: List<String> get() = WordList.English.words
 
     val validWordCounts = listOf(12, 15, 18, 21, 24)

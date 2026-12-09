@@ -17,8 +17,11 @@ First version.
   - A 4-character check code, written with the password, catches a mistyped password or word before anything is
     unmasked (optional: without it, unmasking works as before).
   - BIP39's English, Czech, French, Italian, Portuguese and Spanish lists, typed without accents.
-  - Phrases masked by the beta builds' v1 (64 MiB, English, no check code) still unmask: the version is chosen on
-    the password step, as written on the password's copy.
+  - The beta builds' format v1 (64 MiB, English, no check code) is withdrawn, and its labels are never reused. A
+    phrase masked by a beta build unmasks with `seedcoy.py` from commit 2322231 (`git show
+    2322231:tools/seedcoy.py`), which reads both.
+  - The app's self-test before the first mask: Argon2id at 64 MiB (the same code, a quarter of the wait), then v2's
+    Feistel network and check code, against a known answer in the vector files.
   - The fixed salt, and why a random one can't be had, said plainly (FORMAT.md, README, About), and the advice for
     a password of your own says what it means: made-up passwords are guessed against every masked phrase at once.
 - One Compose Multiplatform app for Android and iOS: mask, unmask, check a written copy, suggested 8-word password,
@@ -70,8 +73,8 @@ First version.
   *Nothing saved*) on the start page, a step bar in each task, segmented pickers for the word count and the safety
   level, faded edges and a ↓ button where a screen goes on, and the warnings about the phone scrolling with the screen
   instead of pushing it away.
-- The masked words are written down with no label: one saying "Seedcoy v1" would tell whoever finds them that
-  they're masked, so the decoy would fool nobody. The version goes on the password's copies ("Seedcoy v1
+- The masked words are written down with no label: one saying "Seedcoy v2" would tell whoever finds them that
+  they're masked, so the decoy would fool nobody. The version goes on the password's copies ("Seedcoy v2
   password") and the heir sheet instead.
 - Back, a wipe or leaving the app during *Working* stops Argon2id at its next segment (a twelfth of the work) and
   zeroes its memory, instead of letting it run to the end in the background.

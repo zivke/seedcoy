@@ -21,8 +21,7 @@
 seedcoy.py - desktop companion and recovery tool for the Seedcoy app.
 
 Masks a BIP39 seed phrase with a password into another valid BIP39 phrase of
-the same length, and unmasks it back (format v2, and v1 for unmasking; see
-FORMAT.md). Self-contained: BIP39's English, Czech, French, Italian, Portuguese
+the same length, and unmasks it back (format v2, see FORMAT.md). Self-contained: BIP39's English, Czech, French, Italian, Portuguese
 and Spanish word lists and an Argon2id are embedded. Argon2id comes from
 `cryptography` >= 44 if it has it, otherwise from `argon2-cffi`, otherwise from
 the slow built-in code below (several minutes per run at v2).
@@ -30,8 +29,8 @@ the slow built-in code below (several minutes per run at v2).
 Usage:
   python3 -I seedcoy.py mask       asks for the real phrase and the password (twice),
                                     prints the masked phrase and its check code (v2)
-  python3 -I seedcoy.py unmask     asks for the version (v2 or v1), the masked phrase,
-                                    the check code if there is one, and the password
+  python3 -I seedcoy.py unmask     asks for the masked phrase, the check code if you
+                                    have it, and the password
   python3 -I seedcoy.py selftest   checks this computer's Argon2id and Feistel
                                     against a known answer
   python3 -I -S seedcoy.py apk-cert APK
@@ -58,11 +57,10 @@ when it installs the app; this tells you whose signature it is.
 
     E   = BIP39 entropy of the phrase (16..32 bytes), h = len(E) / 2
     K   = Argon2id(NFKD(password) as UTF-8, "seedcoy-v2-salt", t=3, m=262144 KiB, p=1, len=32)
-          (v1: "seedcoy-v1-salt", m=65536 KiB)
-    F_i = HMAC-SHA256(K, "seedcoy-v2-round" | len(E) | i | X)[:h]       (v1: "seedcoy-v1-round")
+    F_i = HMAC-SHA256(K, "seedcoy-v2-round" | len(E) | i | X)[:h]
     mask:   L, R = E[:h], E[h:];  4 times (i = 0..3): L, R = R, L ^ F_i(R);  M = L | R
     unmask: the same rounds backwards
-    check code (v2): HMAC-SHA256(K, "seedcoy-v2-check" | len(M) | M), first 20 bits,
+    check code: HMAC-SHA256(K, "seedcoy-v2-check" | len(M) | M), first 20 bits,
           as 4 characters of 0123456789ABCDEFGHJKMNPQRSTVWXYZ
 """
 
@@ -75,22 +73,21 @@ import sys
 import unicodedata
 
 class Format:
-    """What a version fixes (FORMAT.md section 6). Masking always writes CURRENT; unmasking reads any."""
+    """What a version fixes (FORMAT.md section 6): its labels and Argon2id's memory. There is one, v2 (v1 was the
+    beta builds' and is withdrawn; its labels are never reused)."""
 
-    def __init__(self, name: str, m_kib: int, lists: "tuple[str, ...]", check: bool):
-        self.name, self.m_kib, self.lists = name, m_kib, lists
+    def __init__(self, name: str, m_kib: int):
+        self.name, self.m_kib = name, m_kib
         self.salt = f"seedcoy-{name}-salt".encode()
         self.round_label = f"seedcoy-{name}-round".encode()
-        self.check_label = f"seedcoy-{name}-check".encode() if check else None
+        self.check_label = f"seedcoy-{name}-check".encode()
 
     def __repr__(self) -> str:
         return self.name
 
 
 LANGUAGES = ("english", "czech", "french", "italian", "portuguese", "spanish")
-V1 = Format("v1", 65536, ("english",), check=False)
-V2 = Format("v2", 262144, LANGUAGES, check=True)
-FORMATS = {"v1": V1, "v2": V2}
+V2 = Format("v2", 262144)
 CURRENT = V2
 FORMAT = CURRENT.name
 ARGON_T, ARGON_P, KEY_LEN = 3, 1, 32
@@ -1501,9 +1498,7 @@ def unmask(words: "list[str]", password: str, fmt: Format = CURRENT, language: s
 
 
 def check_code(masked: bytes, key: bytes, fmt: Format = CURRENT) -> str:
-    """C of FORMAT.md (v2): 20 bits of HMAC-SHA256(K, "seedcoy-v2-check" | n | M), as 4 characters."""
-    if fmt.check_label is None:
-        raise ValueError(f"{fmt.name} has no check code")
+    """C of FORMAT.md: 20 bits of HMAC-SHA256(K, "seedcoy-v2-check" | n | M), as 4 characters."""
     if len(masked) not in ENTROPY_LENGTHS or len(key) != KEY_LEN:
         raise ValueError("bad entropy or key length")
     mac = hmac.new(key, fmt.check_label + bytes((len(masked),)) + masked, hashlib.sha256).digest()
@@ -1526,26 +1521,27 @@ def fingerprint(entropy: bytes) -> str:
 
 # ------------------------------------------------------------ self-test ----
 
-# Known answers, from the vector files (rows "selftest"): masking these words with this password must give exactly
-# these words, and for v2 this check code. A backend that computes something else (other parameters, a bug) fails.
+# A known answer, the app's as well (rows "selftest" of argon2-vectors.tsv and feistel-v2-vectors.tsv): Argon2id of
+# this password at a quarter of v2's memory (the same code, a quarter of the wait), then v2's Feistel network and
+# check code over these words, must give exactly these. A backend or a device that computes something else fails.
 SELFTEST_PASSWORD = "seedcoy selftest"
+SELFTEST_M_KIB = 65536
 SELFTEST_WORDS = ("abandon abandon abandon abandon abandon abandon "
                   "abandon abandon abandon abandon abandon about").split()
-SELFTEST_MASKED = "hobby beyond post glass skull snake symptom world quantum divide diet cash".split()  # v1
-SELFTEST_MASKED_V2 = "capital fan rail curtain divorce worth crystal uncle message deposit turn debate".split()
-SELFTEST_CHECK_V2 = "4GJ8"
+SELFTEST_MASKED = "hood east gym pioneer zero leader cool benefit diary primary promote mushroom".split()
+SELFTEST_CHECK = "WVE1"
+
+
+def _self_test_key() -> bytes:
+    return _argon2(password_bytes(SELFTEST_PASSWORD), V2.salt, SELFTEST_M_KIB)
 
 
 def self_test() -> bool:
+    key = _self_test_key()
     e = words_to_entropy(SELFTEST_WORDS)
-    for fmt, expected in ((V1, SELFTEST_MASKED), (V2, SELFTEST_MASKED_V2)):
-        key = derive_key(SELFTEST_PASSWORD, fmt)
-        m = mask_entropy(e, key, fmt)
-        if entropy_to_words(m) != expected or unmask_entropy(m, key, fmt) != e:
-            return False
-        if fmt is V2 and check_code(m, key, fmt) != SELFTEST_CHECK_V2:
-            return False
-    return True
+    m = mask_entropy(e, key)
+    return entropy_to_words(m) == SELFTEST_MASKED and unmask_entropy(m, key) == e and \
+        check_code(m, key) == SELFTEST_CHECK
 
 
 # -------------------------------------------------------------- vectors ----
@@ -1576,21 +1572,8 @@ def _argon2_general(pw, salt, t, m_kib, p, length, secret=b"", ad=b""):
 # RFC 9106 section 5.3, Argon2id.
 RFC9106_TAG = "0d640df58d78766c08c037a34a8b53c9d01ef0452d75b65eb52520e96b01e659"
 
-V1_PASSWORDS = (
-    ("selftest", SELFTEST_PASSWORD, " ".join(SELFTEST_WORDS)),
-    ("words", "angry crater lizard sample orbit velvet donkey frame", None),
-    ("ascii", "Tr0ub4dor&3 is not enough!", None),
-    ("nfkd-composed", "pässwörd über ß", None),
-    ("nfkd-decomposed", "pässwörd über ß", None),
-    ("nfkd-compat", "ﬁve ① Ａ", None),
-    ("one-char", "x", None),
-    ("long", "correct horse battery staple " * 4 + "!", None),
-    ("zero-24", "zero", "abandon " * 23 + "art"),
-    ("ones-24", "ones", "zoo " * 23 + "vote"),
-)
-
 V2_ROWS = (
-    ("selftest", "english", SELFTEST_PASSWORD, " ".join(SELFTEST_WORDS)),
+    ("zero-12", "english", SELFTEST_PASSWORD, " ".join(SELFTEST_WORDS)),
     ("words", "english", "angry crater lizard sample orbit velvet donkey frame", None),
     ("nfkd-composed", "english", "pässwörd über ß", None),
     ("nfkd-decomposed", "english", "pässwörd über ß", None),
@@ -1601,15 +1584,18 @@ V2_ROWS = (
     ("spanish", "spanish", "angry crater lizard sample orbit velvet donkey frame", None),
     ("zero-24", "english", "x", "abandon " * 23 + "art"),
     ("ones-24", "spanish", "x", " ".join(entropy_to_words(b"\xff" * 32, "spanish"))),
+    ("ascii", "english", "Tr0ub4dor&3 is not enough!", None),
+    ("nfkd-compat", "english", "ﬁve ① Ａ", None),
+    ("long", "english", "correct horse battery staple " * 4 + "!", None),
 )
 
 
 def write_vectors(root: str) -> None:
     """Rewrites vectors/*.tsv (except bip39-vectors.tsv) and the Kotlin test vectors."""
     vec = os.path.join(root, "vectors")
-    rows_a, rows_f, rows_v = [], [], []
+    rows_a = []
 
-    # Argon2id: RFC 9106, small parameters (fast tests of every code path), and the v1 parameters.
+    # Argon2id: RFC 9106, small parameters (fast tests of every code path), the self-test's and v2's parameters.
     one, two, three, four = b"\x01" * 32, b"\x02" * 16, b"\x03" * 8, b"\x04" * 12
     tag = _argon2_general(one, two, 3, 32, 4, 32, three, four)
     assert tag.hex() == RFC9106_TAG, "this cryptography's Argon2id doesn't give RFC 9106's answer"
@@ -1633,11 +1619,11 @@ def write_vectors(root: str) -> None:
         ad = _take(g, 1 + next(g) % 40) if next(g) % 3 == 0 else b""
         rows_a.append((f"random-{i:02}", pw, salt, secret, ad, t, m, p, length,
                        _argon2_general(pw, salt, t, m, p, length, secret, ad)))
+    pw = password_bytes(SELFTEST_PASSWORD)
+    selftest_key = _argon2_general(pw, V2.salt, ARGON_T, SELFTEST_M_KIB, ARGON_P, KEY_LEN)
+    rows_a.append(("selftest", pw, V2.salt, b"", b"", ARGON_T, SELFTEST_M_KIB, ARGON_P, KEY_LEN, selftest_key))
+    # (Both full-size rows are checked against the built-in code by test_seedcoy.py with SEEDCOY_SLOW=1: minutes.)
     pw = password_bytes("angry crater lizard sample orbit velvet donkey frame")
-    k = _argon2_general(pw, V1.salt, ARGON_T, V1.m_kib, ARGON_P, KEY_LEN)
-    assert k == argon2id_builtin(pw, V1.salt, ARGON_T, V1.m_kib, KEY_LEN), "built-in Argon2id disagrees"
-    rows_a.append(("v1", pw, V1.salt, b"", b"", ARGON_T, V1.m_kib, ARGON_P, KEY_LEN, k))
-    # (v2's 256 MiB is checked against the built-in code by test_seedcoy.py with SEEDCOY_SLOW=1: minutes here.)
     rows_a.append(("v2", pw, V2.salt, b"", b"", ARGON_T, V2.m_kib, ARGON_P, KEY_LEN,
                    _argon2_general(pw, V2.salt, ARGON_T, V2.m_kib, ARGON_P, KEY_LEN)))
     for r in rows_a[1:4]:
@@ -1664,27 +1650,6 @@ def write_vectors(root: str) -> None:
                 out = hashlib.blake2b(data, digest_size=length).digest()
             rows_h.append((f"{algo}-{j:02}", algo, key, data, length, out))
 
-    # Feistel alone, every length, with edge entropies.
-    g = _stream("feistel")
-    for n in ENTROPY_LENGTHS:
-        for j, e in enumerate((bytes(n), b"\xff" * n, *(_take(g, n) for _ in range(4)))):
-            key = _take(g, KEY_LEN)
-            m = mask_entropy(e, key, V1)
-            assert unmask_entropy(m, key, V1) == e and m != e
-            rows_f.append((f"n{n}-{j}", key, e, m))
-
-    # End to end, with the v1 Argon2id.
-    g = _stream("v1")
-    for name, password, words in V1_PASSWORDS:
-        if words is None:
-            n = ENTROPY_LENGTHS[next(g) % len(ENTROPY_LENGTHS)]
-            words = " ".join(entropy_to_words(_take(g, n)))
-        key = derive_key(password, V1)
-        masked = entropy_to_words(mask_entropy(words_to_entropy(words.split()), key, V1))
-        assert unmask(masked, password, V1) == words.split()
-        rows_v.append((name, password, password_bytes(password), words, key, " ".join(masked)))
-    assert rows_v[3][4] == rows_v[4][4], "NFKD: composed and decomposed must give the same key"
-
     # v2's Feistel network and check code alone, every length, with edge entropies.
     rows_f2 = []
     g = _stream("feistel-v2")
@@ -1692,8 +1657,14 @@ def write_vectors(root: str) -> None:
         for j, e in enumerate((bytes(n), b"\xff" * n, *(_take(g, n) for _ in range(4)))):
             key = _take(g, KEY_LEN)
             m = mask_entropy(e, key, V2)
-            assert unmask_entropy(m, key, V2) == e and m != e and m != mask_entropy(e, key, V1)
+            assert unmask_entropy(m, key, V2) == e and m != e
             rows_f2.append((f"n{n}-{j}", key, e, m, check_code(m, key, V2)))
+    # The self-test's known answer: its key, then v2's network and check code over its words.
+    e = words_to_entropy(SELFTEST_WORDS)
+    m = mask_entropy(e, selftest_key, V2)
+    rows_f2.append(("selftest", selftest_key, e, m, check_code(m, selftest_key, V2)))
+    assert entropy_to_words(m) == SELFTEST_MASKED and check_code(m, selftest_key) == SELFTEST_CHECK, \
+        "update SELFTEST_MASKED and SELFTEST_CHECK (here and in Seedcoy.kt) from feistel-v2-vectors.tsv's selftest row"
 
     # Every word list: entropy to words and back (the same BIP39 code, another list).
     rows_l = []
@@ -1721,8 +1692,6 @@ def write_vectors(root: str) -> None:
                         check_code(m, key, V2)))
     by = {r[0]: r for r in rows_v2}
     assert by["nfkd-composed"][5] == by["nfkd-decomposed"][5], "NFKD: composed and decomposed must give the same key"
-    assert by["selftest"][6] == " ".join(SELFTEST_MASKED_V2) and by["selftest"][7] == SELFTEST_CHECK_V2, \
-        "update SELFTEST_MASKED_V2 and SELFTEST_CHECK_V2 (here and in Seedcoy.kt) from the selftest row"
 
     def tsv(path, header, rows):
         with open(os.path.join(vec, path), "w", encoding="utf-8", newline="\n") as f:
@@ -1732,9 +1701,7 @@ def write_vectors(root: str) -> None:
 
     os.makedirs(vec, exist_ok=True)
     tsv("argon2-vectors.tsv", ("name", "password", "salt", "secret", "ad", "t", "m_kib", "p", "length", "tag"), rows_a)
-    tsv("feistel-vectors.tsv", ("name", "key", "entropy", "masked"), rows_f)
     tsv("hash-vectors.tsv", ("name", "algorithm", "key", "data", "length", "digest"), rows_h)
-    tsv("seedcoy-v1-vectors.tsv", ("name", "password", "password_nfkd_utf8", "words", "key", "masked_words"), rows_v)
     tsv("feistel-v2-vectors.tsv", ("name", "key", "entropy", "masked", "check_code"), rows_f2)
     tsv("wordlist-vectors.tsv", ("name", "language", "entropy", "words"), rows_l)
     tsv("seedcoy-v2-vectors.tsv", ("name", "language", "password", "password_nfkd_utf8", "words", "key",
@@ -1776,9 +1743,6 @@ def kotlin_vectors(root: str) -> str:
         "",
         "internal class Argon2Vector(val name: String, val password: String, val salt: String, val secret: String,",
         "    val ad: String, val t: Int, val mKib: Int, val p: Int, val length: Int, val tag: String)",
-        "internal class FeistelVector(val name: String, val key: String, val entropy: String, val masked: String)",
-        "internal class V1Vector(val name: String, val password: String, val passwordNfkdUtf8: String,",
-        "    val words: String, val key: String, val maskedWords: String)",
         "internal class Bip39Vector(val entropy: String, val words: String)",
         "internal class HashVector(val name: String, val algorithm: String, val key: String, val data: String,",
         "    val length: Int, val digest: String)",
@@ -1795,12 +1759,6 @@ def kotlin_vectors(root: str) -> str:
     for r in read_tsv(root, "argon2-vectors.tsv"):
         lines.append(f"        Argon2Vector({', '.join(_kt(x) for x in r[:5])}, {r[5]}, {int(r[6])}, {int(r[7])}, "
                      f"{int(r[8])}, {_kt(r[9])}),")
-    lines += ["    )", "    val feistel = listOf("]
-    for r in read_tsv(root, "feistel-vectors.tsv"):
-        lines.append(f"        FeistelVector({', '.join(_kt(x) for x in r)}),")
-    lines += ["    )", "    val v1 = listOf("]
-    for r in read_tsv(root, "seedcoy-v1-vectors.tsv"):
-        lines.append(f"        V1Vector(\n            " + ",\n            ".join(_kt(x) for x in r) + ",\n        ),")
     lines += ["    )", "    val hashes = listOf("]
     for r in read_tsv(root, "hash-vectors.tsv"):
         lines.append(f"        HashVector({', '.join(_kt(x) for x in r[:4])}, {int(r[4])}, {_kt(r[5])}),")
@@ -1824,7 +1782,7 @@ def kotlin_vectors(root: str) -> str:
 #
 # Last resort, for a machine where neither package can be installed: Argon2id (RFC 9106, one lane,
 # no secret or associated data) in plain Python, from SeedTag's seedtag.py. Slow (about four minutes per
-# password tried at v2, and 300 MB of memory; a quarter of each at v1) and not constant-time, which is no concern for your own
+# password tried, and 300 MB of memory) and not constant-time, which is no concern for your own
 # phrase on an offline machine. Checked against the same vectors as the packages.
 
 _M32, _M64 = 0xFFFFFFFF, 0xFFFFFFFFFFFFFFFF
@@ -2032,15 +1990,15 @@ def _apk_cert(argv: "list[str]") -> int:
 
 # ------------------------------------------------------------------ CLI ----
 
-def _read_words(prompt: str, fmt: Format) -> "tuple[list[str], str]":
+def _read_words(prompt: str) -> "tuple[list[str], str]":
     """The words and their list. Fails early, before the slow key derivation, naming a position, never a word."""
     words = normalize_words(getpass.getpass(prompt))
     if len(words) not in WORD_COUNTS:
         raise ValueError(f"expected 12/15/18/21/24 words, got {len(words)}")
-    found = [name for name in languages_of(words) if name in fmt.lists]
+    found = languages_of(words)
     if not found:
         # The list most of the words are in names the first word it lacks.
-        best = max(fmt.lists, key=lambda name: sum(_typed(w) in _INDEXES[name] for w in words))
+        best = max(LANGUAGES, key=lambda name: sum(_typed(w) in _INDEXES[name] for w in words))
         words_to_entropy(words, best)
     # The words are in each of these lists; the checksum almost always fits only one of them.
     fits = []
@@ -2059,15 +2017,6 @@ def _read_words(prompt: str, fmt: Format) -> "tuple[list[str], str]":
             raise ValueError(f"expected one of: {', '.join(fits)}")
         language = answer
     return words, language
-
-
-def _read_format() -> Format:
-    answer = input(f"Version on your password's copy ({' or '.join(reversed(FORMATS))}) [{CURRENT.name}]: ")
-    answer = answer.strip().lower() or CURRENT.name
-    fmt = FORMATS.get(answer if answer.startswith("v") else "v" + answer)
-    if fmt is None:
-        raise ValueError(f"unknown version {answer!r}: Seedcoy has {', '.join(FORMATS)}")
-    return fmt
 
 
 def _print_words(title: str, words: "list[str]") -> None:
@@ -2089,7 +2038,7 @@ def main(argv: "list[str]") -> int:
     try:
         if cmd == "mask" and len(args) == 1:
             fmt = CURRENT
-            words, language = _read_words("Real seed phrase (hidden): ", fmt)
+            words, language = _read_words("Real seed phrase (hidden): ")
             password = getpass.getpass("Password (hidden): ")
             if password != getpass.getpass("Password again: "):
                 print("The passwords differ. Nothing was masked.", file=sys.stderr)
@@ -2109,12 +2058,10 @@ def main(argv: "list[str]") -> int:
                   file=sys.stderr)
             return 0
         if cmd == "unmask" and len(args) == 1:
-            fmt = _read_format()
-            words, language = _read_words("Masked seed phrase (hidden): ", fmt)
-            code = None
-            if fmt.check_label is not None:
-                typed = input("Check code on your password's copy (Enter if you have none): ").strip()
-                code = read_check_code(typed) if typed else None
+            fmt = CURRENT
+            words, language = _read_words("Masked seed phrase (hidden): ")
+            typed = input("Check code on your password's copy (Enter if you have none): ").strip()
+            code = read_check_code(typed) if typed else None
             password = getpass.getpass("Password (hidden): ")
             key = derive_key(password, fmt)
             m = words_to_entropy(words, language)

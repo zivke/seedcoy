@@ -78,10 +78,8 @@ internal open class Texts {
     open val suggestStrongInstead = "Suggest a strong password instead"
     open val unmaskPasswordIntro = "Type it exactly as written: capitals and spaces count."
     open val straySpacesUnmask = "It starts or ends with a space, or has two in a row. If your copy doesn't, remove them."
-    open val unmaskAnyPassword = "Any password gives a valid phrase: a typo gives the wrong one, without an error."
     open val unmaskWithCode = "With the check code, Seedcoy tells a mistyped password or word from the right one before " +
         "it shows anything. Without it, any password gives a valid phrase: a typo gives the wrong one, without an error."
-    open val versionOnCopy = "Version on your password's copy"
     open val checkCodeField = "Check code, if your copy has one"
     open val changeList = "Change"
     open val wordListNote = "The masked phrase is in the same list. Accents aren't typed: é is e."
@@ -90,7 +88,7 @@ internal open class Texts {
     open val problemBadCode = "A check code is 4 letters and digits, such as 7K3Q (no I, L, O or U): check it against " +
         "your copy, or leave it out."
     open val errorCodeMismatch = "The check code doesn't match, so nothing was unmasked. The password, one of the masked " +
-        "words or the check code itself is mistyped, or the version is: compare each with your copies."
+        "words or the check code itself is mistyped: compare each with your copies."
     open val checkCodeTitle = "Check code"
     open val checkCodeHidden = "check code, hidden"
     open val codeMatchedTitle = "The check code matches"
@@ -487,10 +485,10 @@ internal open class Texts {
         "On an offline computer, with the same password, it gives back " +
             (if (masking) "your seed phrase." else "the masked phrase.") +
             " It asks for the words and the password without echo."
-    open fun writeMaskedText(format: String, code: Boolean) =
+    open fun writeMaskedText(format: String) =
         "On paper or metal, away from the password, with no label: nothing that says Seedcoy or hints at a password. " +
-            "To anyone else it's an ordinary wallet's seed phrase. The version ($format)" +
-            (if (code) " and the check code go" else " goes") + " on the password's copies and the heir sheet instead."
+            "To anyone else it's an ordinary wallet's seed phrase. The version ($format) and the check code go on the " +
+            "password's copies and the heir sheet instead."
     open fun checkCodeText(format: String) = "Write it on the password's copies and the heir sheet, after \"Seedcoy " +
         "$format\", never with the masked words: there it would show they're masked. Unmasking, it catches a " +
         "mistyped password or word."
@@ -498,9 +496,6 @@ internal open class Texts {
     open fun wordListLine(list: String) = "Word list: $list"
     open fun qListText(typed: Int, list: String) = "Changing to $list clears the " +
         (if (typed == 1) "word" else "$typed words") + " typed so far: a word of one list isn't a word of another."
-    open fun versionSpoken(format: String) = "version $format"
-    open fun problemListNotInVersion(format: String) = "Version $format reads English phrases only. Check the version on " +
-        "your password's copy, or go back and change the word list."
     open fun nextSteps(level: String) = "Next steps · $level level"
     open fun doneText(canClose: Boolean) = "Done clears everything here. " + if (canClose) {
         "Close Seedcoy (✕) also ends the app, then restart the phone before it goes back online: some malware " +
