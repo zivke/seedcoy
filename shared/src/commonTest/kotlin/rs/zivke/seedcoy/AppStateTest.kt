@@ -14,10 +14,10 @@ import kotlin.test.assertTrue
 
 /** The UI's state logic and the platform pieces. Runs on the iOS simulator and the Android host. */
 class AppStateTest {
-    // The word, then the moment a filled-in word is shown passes.
+    // The letters, then a tap on the first suggestion if the word isn't in yet (as a user would).
     private fun PhraseInput.typeWord(w: String) {
         w.forEach { type(it) }
-        endPause()
+        if (typedLength > 0) accept(suggestions().first())
     }
 
     @Test
@@ -43,12 +43,30 @@ class AppStateTest {
         assertEquals(0, secureRandomBelow(1))
     }
 
+    /** As in SeedTag: a word goes in when its suggestion is tapped, or when all its letters are typed and it's the only one. */
     @Test
-    fun phraseInputAutoCompletesAndChecks() {
+    fun phraseInputIsTypedAsInSeedTag() {
         val p = PhraseInput()
         p.chooseCount(12)
-        repeat(11) { p.typeWord("aban") } // four letters, one candidate: accepted
-        assertEquals(List(11) { "abandon" }, p.words.toList())
+        "aban".forEach { assertTrue(p.type(it)) }
+        assertEquals(emptyList(), p.words.toList()) // four letters, one candidate: still waits for the tap
+        assertEquals(listOf("abandon"), p.suggestions())
+        p.accept("abandon")
+        assertEquals(0, p.typedLength)
+        "zoo".forEach { p.type(it) } // every letter of the only word that starts so: in, without a tap
+        assertEquals(listOf("abandon", "zoo"), p.words.toList())
+        "act".forEach { p.type(it) } // a whole word, but "action" starts the same: it waits
+        assertEquals(2, p.words.size)
+        assertEquals(3, p.typedLength)
+        assertFalse(p.type('q')) // "actq" starts no word: ignored (the keyboard buzzes)
+        assertEquals(3, p.typedLength)
+        // A held ⌫ deletes this word's letters and stops at its start: entered words go one tap at a time.
+        while (p.backspaceLetter()) Unit
+        assertEquals(0, p.typedLength)
+        assertEquals(2, p.words.size)
+        assertTrue(p.backspace())
+        assertEquals(listOf("abandon"), p.words.toList())
+        repeat(10) { p.typeWord("aban") }
         p.typeWord("abou")
         assertTrue(p.complete)
         assertNull(p.error())
@@ -56,10 +74,10 @@ class AppStateTest {
         assertFalse(p.complete)
         p.backspace()
         assertTrue(p.complete)
-        // The last word only offers checksum-valid words: "able" isn't one here.
+        // The last word suggests every word its letters start, valid or not: the checksum is checked after.
         p.select(11)
-        p.typeWord("abl")
-        assertEquals(emptyList(), p.suggestions())
+        "abl".forEach { p.type(it) }
+        assertEquals(listOf("able"), p.suggestions())
         p.backspace(); p.backspace(); p.backspace()
         p.backspace() // nothing typed: stop retyping, back to the end
         assertEquals(12, p.words.size)
@@ -71,19 +89,6 @@ class AppStateTest {
         p.backspace() // removes the last word
         assertEquals(11, p.words.size)
         assertFalse(p.complete)
-    }
-
-    @Test
-    fun lastWordOffersOnlyChecksumWords() {
-        val p = PhraseInput()
-        p.chooseCount(24)
-        repeat(23) { p.typeWord("aban") }
-        assertEquals(8, p.suggestions().size) // 8 valid last words, shown before any letter
-        p.typeWord("ar")
-        assertEquals(listOf("art"), p.suggestions())
-        p.type('t') // typed in full: accepted
-        assertEquals(listOf("art"), p.words.drop(23))
-        assertNull(p.error())
     }
 
     @Test
@@ -271,50 +276,7 @@ class AppStateTest {
         assertTrue(s.password.code.isEmpty())
     }
 
-    /** A word filled in from its letters: the letters typed on are ignored until the moment passes. */
-    @Test
-    fun lettersAfterAFilledInWordAreIgnoredForAMoment() {
-        val p = PhraseInput()
-        p.chooseCount(12)
-        "aban".forEach { p.type(it) }
-        assertEquals(listOf("abandon"), p.words.toList())
-        assertEquals(0, p.autoAccepted)
-        "don".forEach { p.type(it) } // the rest of "abandon", typed on from the paper
-        assertEquals(0, p.typedLength)
-        assertEquals(1, p.words.size)
-        p.endPause() // the keyboard, a second later
-        assertNull(p.autoAccepted)
-        "zo".forEach { p.type(it) }
-        assertEquals(2, p.typedLength)
-        p.type('o') // "zoo": filled in at position 1
-        assertEquals(1, p.autoAccepted)
-        assertTrue(p.backspace()) // deliberate: ends the pause and takes the word back
-        assertNull(p.autoAccepted)
-        assertEquals(1, p.words.size)
-        "abou".forEach { p.type(it) }
-        p.accept("about") // a suggestion tapped (here after the auto fill): no pause
-        assertNull(p.autoAccepted)
-        "aban".forEach { p.type(it) }
-        p.clear() // a wipe forgets it
-        assertNull(p.autoAccepted)
-    }
 
-    /** French typed with English chosen: once the letters start no English word, the hint names French. */
-    @Test
-    fun lettersOfAnotherListGetAHint() {
-        val s = AppState()
-        s.open(Screen.Unmask)
-        s.phrase.chooseCount(12)
-        s.phrase.typeWord("aban") // in both lists
-        "ab".forEach { s.phrase.type(it) }
-        assertNull(s.phrase.likelyList()) // English still has words with "ab"
-        "ei".forEach { s.phrase.type(it) } // "abei": French "abeille"
-        assertEquals(WordList.French, s.phrase.likelyList())
-        repeat(4) { s.phrase.backspace() }
-        s.phrase.typeWord("zoo")
-        "abei".forEach { s.phrase.type(it) }
-        assertNull(s.phrase.likelyList()) // "zoo" isn't French: more likely a typo
-    }
 
     @Test
     fun changingTheListAsksOnlyWithWordsTyped() {
@@ -356,10 +318,10 @@ class AppStateTest {
 
 /** The guards from SeedTag: hidden words, what counts as holding secrets, the idle timeout, the veil. */
 class GuardsTest {
-    // The word, then the moment a filled-in word is shown passes.
+    // The letters, then a tap on the first suggestion if the word isn't in yet (as a user would).
     private fun PhraseInput.typeWord(w: String) {
         w.forEach { type(it) }
-        endPause()
+        if (typedLength > 0) accept(suggestions().first())
     }
 
     @Test
@@ -475,10 +437,10 @@ class GuardsTest {
 
 /** SeedTag's confirmations, asked in the app's own window: before Back, ✕, Settings or a link loses something. */
 class ConfirmTest {
-    // The word, then the moment a filled-in word is shown passes.
+    // The letters, then a tap on the first suggestion if the word isn't in yet (as a user would).
     private fun PhraseInput.typeWord(w: String) {
         w.forEach { type(it) }
-        endPause()
+        if (typedLength > 0) accept(suggestions().first())
     }
 
     @Test

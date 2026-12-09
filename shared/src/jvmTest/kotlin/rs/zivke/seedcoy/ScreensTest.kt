@@ -96,10 +96,10 @@ class ScreensTest {
     }
 }
 
-// The word, then the moment a filled-in word is shown passes.
+// The letters, then a tap on the first suggestion if the word isn't in yet (as a user would).
 private fun PhraseInput.typeWord(w: String) {
     w.forEach { type(it) }
-    endPause()
+    if (typedLength > 0) accept(suggestions().first())
 }
 
 /** A 12-word phrase typed, checked, and on to the password; at Careful unless [level] says otherwise, so masking starts with a suggestion. */
@@ -252,24 +252,8 @@ private val SCENES: List<Pair<String, (AppController) -> Unit>> = listOf(
         c.state.unmaskSelfTestRow("4GJ9")
     },
     "27-unsupported" to { c -> c.close = {}; c.device.memoryLimitMb = 256 },
-    "31-phrase-filled-in" to { c ->
-        c.close = {}
-        val s = c.state
-        s.open(Screen.Mask)
-        s.phrase.chooseCount(12)
-        s.phrase.typeWord("aban")
-        s.phrase.typeWord("zoo")
-        "abil".forEach { s.phrase.type(it) } // "ability", shown filled in
-    },
-    "30-phrase-other-list" to { c ->
-        c.close = {}
-        val s = c.state
-        s.open(Screen.Unmask)
-        s.phrase.chooseCount(12)
-        s.phrase.hidden = false
-        s.phrase.typeWord("aban")
-        s.phrase.typeWord("abei")
-    },
+
+
     "29-password-words" to { c ->
         c.close = {}
         val s = c.state

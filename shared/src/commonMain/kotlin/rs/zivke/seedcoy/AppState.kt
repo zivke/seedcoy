@@ -631,21 +631,6 @@ internal class PhraseInput {
     /** Any word or letter is in. */
     val holdsAny: Boolean get() = words.isNotEmpty() || typedLength > 0
 
-    /**
-     * The position of the word just filled in from the letters typed, or null. Fingers often go on typing the rest
-     * of it, so for a moment ([AUTO_PAUSE_MS]) the keyboard shows the word above the keys and letters are ignored;
-     * the keyboard then calls [endPause]. Backspace, a tap on a word or a suggestion end it at once.
-     */
-    var autoAccepted by mutableStateOf<Int?>(null)
-        private set
-
-    fun endPause() {
-        autoAccepted = null
-    }
-
-    private var lastWordKey: List<String>? = null
-    private var lastWordChoices: List<String> = emptyList()
-
     /** All words in, and none being retyped. */
     val complete: Boolean get() = words.size == count && cursor >= count
 
@@ -665,19 +650,34 @@ internal class PhraseInput {
 
     fun typedText(): String = typed.concatToString(0, typedLength)
 
-    fun type(c: Char) {
-        if (autoAccepted != null || typedLength >= MAX_WORD || (cursor >= count)) return
+    /**
+     * A letter of the word being typed, as in SeedTag: a letter that starts no word of the list is ignored (false: the
+     * keyboard buzzes). A word goes in when its suggestion is tapped ([accept]), or once all its letters are typed and
+     * no other word starts with them ("zoo", not "act", which also starts "action"); never from part of a word.
+     */
+    fun type(c: Char): Boolean {
+        if (typedLength >= MAX_WORD || (cursor >= count)) return false
         typed[typedLength++] = c
         val s = suggestions()
-        if (s.size == 1 && (Bip39.typedLength(s[0]) == typedLength || typedLength >= 4)) {
-            val at = minOf(cursor, words.size)
-            accept(s[0])
-            autoAccepted = at
+        if (s.isEmpty()) {
+            typed[--typedLength] = '\u0000'
+            return false
         }
+        if (s.size == 1 && Bip39.typedLength(s[0]) == typedLength) accept(s[0])
+        return true
+    }
+
+    /**
+     * One repeat of a held ⌫, as in SeedTag: deletes a letter of the word being typed, and stops (false) at the start
+     * of the word. Entered words go only one tap at a time, so holding the key can't wipe the phrase.
+     */
+    fun backspaceLetter(): Boolean {
+        if (typedLength == 0) return false
+        typed[--typedLength] = '\u0000'
+        return true
     }
 
     fun backspace(): Boolean {
-        autoAccepted = null
         when {
             typedLength > 0 -> typed[--typedLength] = '\u0000'
             cursor < words.size -> cursor = words.size
@@ -690,23 +690,9 @@ internal class PhraseInput {
         return true
     }
 
-    /** The word list's suggestions for the letters typed. The last word only offers checksum-valid words. */
-    fun suggestions(): List<String> {
-        val last = cursor == count - 1 && words.size >= count - 1
-        if (!last) return Bip39.suggest(typed, 0, typedLength, list = list)
-        val choices = lastWordChoices()
-        if (typedLength == 0) return if (choices.size <= 8) choices else emptyList()
-        return choices.filter { w -> Bip39.typedStartsWith(w, typed, 0, typedLength) }.take(8)
-    }
+    /** The word list's suggestions for the letters typed: the words they start, in the list's typed order. */
+    fun suggestions(): List<String> = Bip39.suggest(typed, 0, typedLength, list = list)
 
-    private fun lastWordChoices(): List<String> {
-        val first = words.take(count - 1)
-        if (first != lastWordKey) {
-            lastWordKey = first
-            lastWordChoices = Bip39.validLastWords(first, count, list)
-        }
-        return lastWordChoices
-    }
 
     fun accept(word: String) {
         if (cursor < words.size) words[cursor] = word else if (words.size < count) words.add(word)
@@ -721,19 +707,6 @@ internal class PhraseInput {
         }
     }
 
-    /**
-     * The list the phrase is more likely in, while the letters typed start no word of [list]: the first other list
-     * where they do and every word so far is a word too. Null otherwise.
-     */
-    fun likelyList(): WordList? {
-        @Suppress("UNUSED_VARIABLE")
-        val v = typedLength
-        if (typedLength < 2 || Bip39.suggest(typed, 0, typedLength, 1, list).isNotEmpty()) return null
-        return WordList.entries.firstOrNull { other ->
-            other != list && Bip39.suggest(typed, 0, typedLength, 1, other).isNotEmpty() &&
-                words.all { Bip39.typedAlsoIn(it, list, other) }
-        }
-    }
 
     /** Null if the phrase is fine or not finished; otherwise why not, never naming a word. */
     fun error(): String? {
@@ -749,7 +722,6 @@ internal class PhraseInput {
     private fun clearTyped() {
         typed.fill('\u0000')
         typedLength = 0
-        autoAccepted = null
     }
 
     fun clear() {
@@ -758,16 +730,11 @@ internal class PhraseInput {
         cursor = 0
         hidden = true
         list = WordList.English
-        lastWordKey = null
-        lastWordChoices = emptyList()
     }
 
     companion object {
         /** The longest word as typed, in any list (Italian has 9 letters; English, 8). */
         val MAX_WORD = WordList.entries.maxOf { it.longest }
-
-        /** How long a word filled in from its letters is shown, and letters ignored: see [autoAccepted]. */
-        const val AUTO_PAUSE_MS = 1000L
     }
 }
 

@@ -447,7 +447,6 @@ internal open class Texts {
     open fun wordTyping(n: Int, typed: String) = "word $n, typing, " + typed.ifEmpty { "empty" }
     open fun wordTypingHidden(n: Int, letters: Int) = "word $n, typing, " + (if (letters == 1) "1 letter" else "$letters letters") + ", hidden"
     open fun wordEmpty(n: Int) = "word $n, empty"
-    open fun wordFilledIn(n: Int, word: String?) = if (word == null) "word $n filled in" else "word $n filled in: $word"
     open fun passwordWordSpoken(n: Int, word: String) = "password word $n, $word"
     open fun wordCount(n: Int) = "$n words"
     open fun wordsOf(done: Int, count: Int) = "$done of $count"
@@ -509,8 +508,6 @@ internal open class Texts {
         "mistyped password or word."
     open fun checkCodeSpoken(code: String) = "check code, " + code.toList().joinToString(" ")
     open fun wordListLine(list: String) = "Word list: $list"
-    open fun otherListHint(list: String, other: String) = "No word of the list $list starts like this, but one of " +
-        "$other does. Wrong list? Change it above."
     open fun unsupportedText(limitMb: Int, needMb: Int) = "Android lets Seedcoy use $limitMb MB of memory on this " +
         "phone, and masking and unmasking need $needMb MB: Seedcoy can't do either here. Use another phone, or " +
         "seedcoy.py on an offline computer (How it works)."

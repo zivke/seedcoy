@@ -35,8 +35,10 @@
   - **O6** Six BIP39 lists (English, Czech, French, Italian, Portuguese, Spanish), typed without accents; the app's
     user picks the list, `seedcoy.py` detects it.
   - **O7** No text fields, dialogs, popups, clipboard or network; the only links are About's Source code and Donate.
-  - **O8** A word filled in from its letters pauses letters for a timed second (not "ignore only the rest of the
-    word").
+  - **O8** Words are typed as in SeedTag: a tap on a suggestion, or a whole word typed when no other word starts the
+    same way; letters that start no word are refused with a reject buzz; a held ⌫ deletes only the current word's
+    letters; tapping a word retypes it. No checksum-filtered last word, no wrong-list hint (2026-12-09, after A6,
+    A16, A17).
   - **O9** At Basic and with no safety advice, the password step starts with typing one's own password.
   - **O10** TODO.md's *For later consideration* items (duress helper, self-checking 9th word, recovering a nearly
     right password with the check code) are not findings.

@@ -79,5 +79,5 @@ class DoneTest {
 
 private fun PhraseInput.typeWord(w: String) {
     w.forEach { type(it) }
-    endPause()
+    if (typedLength > 0) accept(suggestions().first())
 }

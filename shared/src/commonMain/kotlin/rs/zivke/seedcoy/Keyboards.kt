@@ -65,7 +65,11 @@ private const val MAX_KEYBOARD_FONT_SCALE = 1.3f
 
 /** Lower-case letters and ⌫: enough for BIP39 words. */
 @Composable
-internal fun Keypad(onLetter: (Char) -> Unit, onBackspace: () -> Boolean) = KeyboardFontScale {
+internal fun Keypad(
+    onLetter: (Char) -> Unit,
+    onBackspace: () -> Boolean,
+    onBackspaceHeld: () -> Boolean = onBackspace,
+) = KeyboardFontScale {
     val rows = listOf("qwertyuiop", "asdfghjkl", "zxcvbnm")
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         rows.forEachIndexed { i, r ->
@@ -75,7 +79,7 @@ internal fun Keypad(onLetter: (Char) -> Unit, onBackspace: () -> Boolean) = Keyb
                 r.forEach { c -> Key(c.toString(), Modifier.weight(1f)) { onLetter(c) } }
                 if (i == 1) Spacer(Modifier.weight(0.5f))
                 if (i == 2) {
-                    Key("⌫", Modifier.weight(1.5f), kind = KeyKind.Function, spoken = T.keyDelete, onHold = onBackspace) {
+                    Key("⌫", Modifier.weight(1.5f), kind = KeyKind.Function, spoken = T.keyDelete, onHold = onBackspaceHeld) {
                         onBackspace()
                     }
                 }

@@ -35,10 +35,10 @@ tool to do the same on any computer.
 
 ## How to use it
 
-1. **Mask a seed phrase**: type your phrase on the app's keypad (the last word only offers the checksum-valid
-   choices). A word is filled in as soon as its letters fit only it, at most four: it flashes green above the keys
-   for a second, and letters typed in that second are ignored, so the rest of the word typed from the paper
-   doesn't start the next one. **Check the words** then shows the whole phrase: compare every word with your written seed, in order,
+1. **Mask a seed phrase**: type your phrase on the app's keypad, as in SeedTag: type a word's first letters and tap
+   it among the suggestions, or type it whole (it goes in by itself when no other word starts the same way: `zoo`,
+   but not `act`, which also starts `action`). A letter that starts no word is refused with a buzz; holding ⌫
+   deletes the letters of the word being typed, never the words already in. **Check the words** then shows the whole phrase: compare every word with your written seed, in order,
    and tap **They match** (it needs the words shown) or a word to fix it. The checksum catches most typos, but a
    wrong word that's another BIP39 word gets through about once in 16 times with 12 words (once in 256 with 24), and
    nothing after this step would notice. Unmasking has the same check of the masked words.
@@ -68,7 +68,7 @@ tool to do the same on any computer.
 
 **Word lists.** BIP39's English, Czech, French, Italian, Portuguese and Spanish lists (**Word list: Change** on the
 words' step; English unless you pick another). The masked phrase is in the same list. Accents aren't typed (`é` is
-`e`): four letters still pick each word. Not Chinese, Japanese or Korean phrases, nor Electrum, SLIP-39 or Monero
+`e`): the suggestions show the words with their accents. Not Chinese, Japanese or Korean phrases, nor Electrum, SLIP-39 or Monero
 seeds.
 
 Before anything clears what you typed or what's on screen, Seedcoy asks: Back from the words, the password, a result

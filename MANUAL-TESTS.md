@@ -21,15 +21,12 @@ differently there), a small one (360 dp wide or less), a tablet or a foldable, a
       then with a wrong code: each time *The check code doesn't match*, nothing shown, the password still there
       (and the message visible without scrolling, also on a small phone).
 - [ ] Unmask with no check code: the result, with the old *Check it in the wallet* advice.
-- [ ] Type a phrase quickly, every word in full, from the paper (*changed*): each word is filled in after its
-      first letters (four at most), flashes green above the keys with its number, with a short buzz, and the
-      letters typed on in that second don't show up in the next word. With **Show words** off, TalkBack says
-      "word 3 filled in" without the word; on, with it. On the last word, the keyboard stays for that second, then
-      **Check the words** appears.
+- [ ] Type a phrase quickly from the paper, every word in full (*changed*): no word goes in from its first
+      letters alone; a whole word goes in by itself only if no other word starts the same way (`zoo`), otherwise tap
+      its suggestion (`act`, `action`). A letter that starts no word gives a reject buzz and isn't typed. Holding ⌫
+      deletes the letters of the word being typed and stops there; the words already in stay.
 - [ ] **Done: clear everything** on a result, after masking and after unmasking, with TalkBack off and on
       (*changed*): back to the start page, the app still open. It used to crash, which looked like closing.
-- [ ] Unmask with English chosen, type `aban` then `abei` (*changed*): above the keys, a red hint names Français
-      instead of suggestions. After `zoo`, the same letters get no hint.
 - [ ] A password of words with capitals and double spaces (*changed*): the note *Read in lower case, one space
       apart* shows; the second field typed in lower case matches. Unmask with it typed in lower case, single
       spaces: the same phrase, and the check code matches. With a digit added, the note goes and stray spaces are
@@ -46,8 +43,8 @@ differently there), a small one (360 dp wide or less), a tablet or a foldable, a
 - [ ] **A phone that lets an app use less than 320 MB** (*changed*; `adb shell getprop dalvik.vm.heapsize` says 256m
       or less, often an Android Go phone): the start page says *This phone isn't supported*, with the number, and
       offers no Mask or Unmask. On a phone that says 384m or more, both are there.
-- [ ] **Word lists**: **Word list: Change** → French (or Spanish): type a vector's words without accents, 4 letters
-      each; the words show with their accents; mask: the vector's masked words and code. The French result's words
+- [ ] **Word lists**: **Word list: Change** → French (or Spanish): type a vector's words without accents, tapping
+      each one's suggestion; the words show with their accents; mask: the vector's masked words and code. The French result's words
       fit their boxes; an Italian 9-letter word too, at 2× font size.
 - [ ] Changing the list with words typed asks first (*Change the word list?*) and clears them; with none typed, it
       just changes. The unmasked phrase is in the same list.
@@ -130,7 +127,7 @@ differently there), a small one (360 dp wide or less), a tablet or a foldable, a
 
 ## Typing
 
-- [ ] Four letters always narrow the suggestions to the word; tapping a suggestion fills it in.
+- [ ] A few letters narrow the suggestions to the word; tapping a suggestion enters it.
 - [ ] Words show as dots until **Show words**; dots don't give away a word's length.
 - [ ] The password keyboard: shift (once, then caps lock), digits and symbols, more symbols, accented letters,
       space; holding ⌫ deletes repeatedly.

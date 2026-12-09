@@ -48,16 +48,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import rs.zivke.seedcoy.core.Bip39
 import rs.zivke.seedcoy.core.WordList
-import androidx.compose.runtime.LaunchedEffect
-import kotlinx.coroutines.delay
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
-import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.ui.graphics.lerp
 
 /**
  * The word count and the word list, then the words in a numbered grid; the word being typed is highlighted. A check
@@ -75,7 +67,7 @@ internal fun PhraseEditor(input: PhraseInput, countLocked: Boolean = false, onLi
         if (onList != null) WordListChooser(input.list, onList)
     }
     // While the words are hidden, so are the letters being typed: a dot each. The suggestions below still show the
-    // candidates for them, which is what makes four letters enough.
+    // candidates for them, to tap.
     WordGrid(
         count = input.count,
         word = { i ->
@@ -140,67 +132,19 @@ private fun WordListChooser(list: WordList, onList: (WordList) -> Unit) {
     }
 }
 
-/** The letter keypad with its suggestions, for [PhraseEditor]. */
-@Composable
-internal fun PhraseKeyboard(input: PhraseInput, listHint: Boolean = false) {
-    // A word just filled in from its letters: shown above the keys for a moment, while letters are ignored, since
-    // fingers often go on typing it.
-    val auto = input.autoAccepted
-    if (auto != null) {
-        val haptic = LocalHapticFeedback.current
-        LaunchedEffect(auto, input.words.size) {
-            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-            delay(PhraseInput.AUTO_PAUSE_MS)
-            input.endPause()
-        }
-        FilledIn(auto + 1, input.words.getOrNull(auto), input.hidden)
-        Keypad(onLetter = { input.type(it) }, onBackspace = { input.backspace() })
-        return
-    }
-    // A phrase typed in the wrong list: its letters start no word of this one, but do of another. Said where the
-    // suggestions would be (there are none), next to the keys being typed.
-    val other = if (listHint) input.likelyList() else null
-    if (other != null) {
-        Text(
-            T.otherListHint(input.list.title, other.title),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.error,
-            modifier = Modifier.fillMaxWidth().heightIn(min = 40.dp).padding(vertical = 4.dp),
-        )
-        Keypad(onLetter = { input.type(it) }, onBackspace = { input.backspace() })
-        return
-    }
-    Suggestions(input.suggestions()) { input.accept(it) }
-    Keypad(onLetter = { input.type(it) }, onBackspace = { input.backspace() })
-}
-
 /**
- * The word just filled in, where the suggestions go: green, a check mark, its number and the word, as tall as the
- * suggestions so nothing moves. Spelled out like the suggestions, also while the words are hidden; a screen reader
- * says the word only while they're shown.
+ * The letter keypad with its suggestions, for [PhraseEditor], as in SeedTag: tap a suggestion to enter the word. A
+ * letter that starts no word is ignored, with a reject buzz; a held ⌫ deletes letters of this word only.
  */
 @Composable
-private fun FilledIn(n: Int, word: String?, hidden: Boolean) {
-    val extra = LocalExtra.current
-    // A flash: bright green, fading to the success colour in half a second.
-    val flash = remember(n) { Animatable(1f) }
-    LaunchedEffect(flash) { flash.animateTo(0f, tween(500)) }
-    val bright = extra.success.copy(alpha = 0.45f).compositeOver(extra.successContainer)
-    Row(
-        Modifier.fillMaxWidth().heightIn(min = 40.dp).clip(RoundedCornerShape(8.dp))
-            .background(lerp(extra.successContainer, bright, flash.value))
-            .padding(horizontal = 12.dp, vertical = 6.dp)
-            .clearAndSetSemantics {
-                contentDescription = T.wordFilledIn(n, if (hidden) null else word)
-                liveRegion = LiveRegionMode.Polite
-            },
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Icon(Icons.Check, contentDescription = null, tint = extra.success, modifier = Modifier.size(18.dp))
-        Text("$n", color = extra.onSuccessContainer, style = MaterialTheme.typography.bodyMedium)
-        Text(word ?: "", color = extra.onSuccessContainer, fontFamily = FontFamily.Monospace, fontSize = 18.sp)
-    }
+internal fun PhraseKeyboard(input: PhraseInput) {
+    val haptic = LocalHapticFeedback.current
+    Suggestions(input.suggestions()) { input.accept(it) }
+    Keypad(
+        onLetter = { if (!input.type(it)) haptic.performHapticFeedback(HapticFeedbackType.Reject) },
+        onBackspace = { input.backspace() },
+        onBackspaceHeld = { input.backspaceLetter() },
+    )
 }
 
 /** What a hidden word shows: always the same length, so the dots don't tell how long the word is. */
@@ -240,8 +184,8 @@ internal fun WordGrid(
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
     // The widest cell: the number of the last position and the list's longest word in the monospace font, at the
-    // current font size (an accent takes no room of its own). A word being typed is shorter: 4 letters always pick a
-    // word, which then shows whole.
+    // current font size (an accent takes no room of its own). A word being typed is never longer: letters that start
+    // no word of the list are refused.
     val numberWidth = with(density) {
         maxOf(22.dp, measurer.measure("$count", TextStyle(fontSize = 12.sp)).size.width.toDp() + 8.dp)
     }
