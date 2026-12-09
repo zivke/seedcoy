@@ -68,3 +68,9 @@ Weighed, not planned. FORMAT.md, *Notes for a future version*, has the details.
       second wallet can be given up under pressure; advice and a guided flow in the app.
 - [ ] **A self-checking suggested password** (no format change): a 9th word that's a checksum of the 8 suggested
       ones, so a typo in the password is caught before Argon2id runs.
+- [ ] **Finding a nearly right password with the check code** (no format change): a `seedcoy.py recover` that tries
+      small corrections of a password that doesn't match (one word of a word password swapped for another list
+      word, or one character changed, added or dropped) and keeps those whose check code matches; the wallet
+      confirms. Each try is a full Argon2id: one wrong word of 8 is about 16,000 tries, an hour or two on a computer
+      (too slow for a phone), and a 20-bit code leaves about a 1 in 60 chance of a second, false match. Only helps
+      someone who already has the password almost right.
