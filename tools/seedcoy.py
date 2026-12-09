@@ -56,7 +56,8 @@ only, no password, nothing else read. Android checks the signature itself
 when it installs the app; this tells you whose signature it is.
 
     E   = BIP39 entropy of the phrase (16..32 bytes), h = len(E) / 2
-    K   = Argon2id(NFKD(password) as UTF-8, "seedcoy-v2-salt", t=3, m=262144 KiB, p=1, len=32)
+    P   = NFKD(password), but two or more words of only A-Z, a-z and spaces in lower case, single-spaced
+    K   = Argon2id(P as UTF-8, "seedcoy-v2-salt", t=3, m=262144 KiB, p=1, len=32)
     F_i = HMAC-SHA256(K, "seedcoy-v2-round" | len(E) | i | X)[:h]
     mask:   L, R = E[:h], E[h:];  4 times (i = 0..3): L, R = R, L ^ F_i(R);  M = L | R
     unmask: the same rounds backwards
@@ -1441,9 +1442,18 @@ def _argon2(pw: bytes, salt: bytes, m_kib: int) -> bytes:
     raise NoArgon2("no Argon2id available (" + "; ".join(why) + ")")
 
 
+def word_form(n: str) -> "str | None":
+    """A word password (FORMAT.md section 2: two or more words of only A-Z and a-z, separated by spaces, any number of
+    them) as the key reads it, in lower case with single spaces; None if n isn't one."""
+    if all(c == " " or "a" <= c <= "z" or "A" <= c <= "Z" for c in n) and len(n.split(" ")) - n.split(" ").count("") >= 2:
+        return " ".join(w for w in n.split(" ") if w).lower()
+    return None
+
+
 def password_bytes(password: str) -> bytes:
-    """P of FORMAT.md: the password, NFKD-normalized, as UTF-8."""
-    p = unicodedata.normalize("NFKD", password).encode("utf-8")
+    """P of FORMAT.md, as UTF-8: the password NFKD-normalized, and a word password in lower case, single-spaced."""
+    n = unicodedata.normalize("NFKD", password)
+    p = (word_form(n) or n).encode("utf-8")
     if not p:
         raise ValueError("the password is empty")
     return p
@@ -1587,6 +1597,12 @@ V2_ROWS = (
     ("ascii", "english", "Tr0ub4dor&3 is not enough!", None),
     ("nfkd-compat", "english", "ﬁve ① Ａ", None),
     ("long", "english", "correct horse battery staple " * 4 + "!", None),
+    # Word passwords: capitals and spaces don't count (the same key as "words"); anything else is read as typed.
+    ("words-capitals", "english", "  Angry CRATER  lizard Sample orbit velvet   donkey frame ", None),
+    ("words-one", "english", "Angry", None),
+    ("words-digit", "english", "Angry crater 7", None),
+    ("words-accent", "english", "Angry crate\u0301r", None),
+    ("words-fullwidth", "english", "\uff21ngry crater", None),
 )
 
 
@@ -1692,6 +1708,9 @@ def write_vectors(root: str) -> None:
                         check_code(m, key, V2)))
     by = {r[0]: r for r in rows_v2}
     assert by["nfkd-composed"][5] == by["nfkd-decomposed"][5], "NFKD: composed and decomposed must give the same key"
+    assert by["words-capitals"][5] == by["words"][5], "a word password: capitals and spaces don't count"
+    assert by["words-fullwidth"][3] == b"angry crater", "NFKD first, then the word form"
+    assert len({by[n][5] for n in ("words", "words-one", "words-digit", "words-accent")}) == 4
 
     def tsv(path, header, rows):
         with open(os.path.join(vec, path), "w", encoding="utf-8", newline="\n") as f:
@@ -1704,7 +1723,7 @@ def write_vectors(root: str) -> None:
     tsv("hash-vectors.tsv", ("name", "algorithm", "key", "data", "length", "digest"), rows_h)
     tsv("feistel-v2-vectors.tsv", ("name", "key", "entropy", "masked", "check_code"), rows_f2)
     tsv("wordlist-vectors.tsv", ("name", "language", "entropy", "words"), rows_l)
-    tsv("seedcoy-v2-vectors.tsv", ("name", "language", "password", "password_nfkd_utf8", "words", "key",
+    tsv("seedcoy-v2-vectors.tsv", ("name", "language", "password", "password_bytes", "words", "key",
                                    "masked_words", "check_code"), rows_v2)
     with open(os.path.join(root, KOTLIN_VECTORS), "w", encoding="ascii", newline="\n") as f:
         f.write(kotlin_vectors(root))
@@ -1750,7 +1769,7 @@ def kotlin_vectors(root: str) -> str:
         "    val checkCode: String)",
         "internal class WordlistVector(val name: String, val language: String, val entropy: String, val words: String)",
         "internal class V2Vector(val name: String, val language: String, val password: String,",
-        "    val passwordNfkdUtf8: String, val words: String, val key: String, val maskedWords: String,",
+        "    val passwordBytes: String, val words: String, val key: String, val maskedWords: String,",
         "    val checkCode: String)",
         "",
         "internal object Vectors {",

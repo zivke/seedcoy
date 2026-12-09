@@ -248,6 +248,14 @@ private val SCENES: List<Pair<String, (AppController) -> Unit>> = listOf(
         c.state.unmaskSelfTestRow("4GJ9")
     },
     "27-unsupported" to { c -> c.close = {}; c.device.memoryLimitMb = 256 },
+    "29-password-words" to { c ->
+        c.close = {}
+        val s = c.state
+        s.toPassword(true)
+        s.askOwnPassword()
+        s.confirmPasswordChoice()
+        "Velvet  Orbit donkey".forEach { s.password.type(it) }
+    },
     "28-check-code" to { c ->
         c.close = {}
         val s = c.state

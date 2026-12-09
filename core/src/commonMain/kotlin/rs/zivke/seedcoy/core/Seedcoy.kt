@@ -36,6 +36,8 @@ object Seedcoy {
 
     /**
      * K = Argon2id(P, "seedcoy-v2-salt", t = 3, m = 256 MiB, p = 1), 32 bytes. Slow on purpose: a few seconds.
+     * [password] is UTF-8(NFKD(password)); a word password is read in lower case with single spaces first
+     * ([Passphrase.keyForm], FORMAT.md section 2).
      */
     fun deriveKey(
         password: ByteArray,
@@ -43,10 +45,14 @@ object Seedcoy {
         onProgress: ((Float) -> Unit)? = null,
     ): ByteArray {
         if (password.isEmpty()) throw SeedcoyException.EmptyPassword()
-        return Argon2id.hash(
-            password, format.salt, ARGON2_ITERATIONS, format.memoryKib, ARGON2_LANES, KEY_LENGTH,
-            onProgress = onProgress,
-        )
+        val p = Passphrase.keyForm(password)
+        try {
+            return Argon2id.hash(
+                p, format.salt, ARGON2_ITERATIONS, format.memoryKib, ARGON2_LANES, KEY_LENGTH, onProgress = onProgress,
+            )
+        } finally {
+            if (p !== password) wipe(p)
+        }
     }
 
     /**

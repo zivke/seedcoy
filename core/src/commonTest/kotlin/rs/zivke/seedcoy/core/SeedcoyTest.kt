@@ -31,8 +31,14 @@ class SeedcoyTest {
         assertEquals(WordList.entries.map { it.name.lowercase() }.toSet(), Vectors.v2.map { it.language }.toSet())
         val keys = HashMap<String, ByteArray>()
         for (v in Vectors.v2) {
-            val key = keys.getOrPut(v.passwordNfkdUtf8) { Seedcoy.deriveKey(v.passwordNfkdUtf8.hexToBytes(), FormatVersion.V2) }
+            val key = keys.getOrPut(v.passwordBytes) { Seedcoy.deriveKey(v.passwordBytes.hexToBytes(), FormatVersion.V2) }
             assertEquals(v.key, key.toHex(), v.name)
+            // The password as typed, where it's its own NFKD (plain ASCII): the core reads a word password itself.
+            if (v.password.all { it.code < 0x80 }) {
+                assertEquals(v.key, keys.getOrPut("typed:" + v.password) {
+                    Seedcoy.deriveKey(v.password.encodeToByteArray())
+                }.toHex(), v.name)
+            }
             val list = WordList.entries.first { it.name.lowercase() == v.language }
             val words = v.words.split(" ").map { w -> list.words.first { it == w } }
             val masked = Seedcoy.mask(words, key, FormatVersion.V2, list)

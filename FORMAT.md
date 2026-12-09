@@ -28,7 +28,9 @@ E          = its entropy, n = 16, 20, 24, 28 or 32 bytes (the words' 11-bit inde
              checksum bits; the checksum must be valid on input)
 h          = n / 2                       (8, 10, 12, 14 or 16 bytes)
 
-P          = UTF-8(NFKD(password)), at least 1 byte
+N          = NFKD(password)
+P          = UTF-8(lower(join(" ", words of N)))  if N is a word password (below)
+             UTF-8(N)                           otherwise; at least 1 byte
 K          = Argon2id(password = P, salt = ASCII "seedcoy-v2-salt" (15 bytes),
                       t = 3, m = 262144 KiB (256 MiB), p = 1, version 0x13, output 32 bytes,
                       no secret, no associated data)
@@ -39,6 +41,13 @@ F(i, X)    = first h bytes of HMAC-SHA256(key = K,
 ```
 
 `byte(v)` is one byte with the value v. The message is 16 + 1 + 1 + h bytes.
+
+A **word password** is N made only of the letters `A`–`Z`, `a`–`z` and spaces (U+0020), with at least two words
+(runs of letters). Its words are joined with single spaces, with none at either end, and put in lower case: "Angry  CRATER lizard "
+and "angry crater lizard" give the same P. Writing a password down loses its capitals and
+spacing more often than anything else, and a phrase of words has little to lose from them. Any other N (one word,
+a digit, a symbol, an accent, any other space character) is P as it is: every character counts. The app says so when
+it reads a password as a word password.
 
 ## 3. Mask
 
@@ -86,7 +95,7 @@ C is optional: whoever has only the password and the masked words unmasks withou
 
 ## 6. Parameters are fixed by the version
 
-`v2` fixes everything above: the memory, the three labels (`seedcoy-v2-salt`, `-round`, `-check`), the lists, NFKD.
+`v2` fixes everything above: the memory, the three labels (`seedcoy-v2-salt`, `-round`, `-check`), the lists, NFKD, the word-password rule.
 Nothing is stored next to the words, and the masked phrase carries no version, so the user has to know which
 version masked it: Seedcoy's apps and `seedcoy.py` show it wherever they show a masked phrase, and advise writing
 it on the password's copies and the heir sheet, with the check code, never next to the masked words. A future
@@ -140,18 +149,14 @@ sixteen of the phrases made only of those words, for 12 words); then it asks.
   implementations that bring their own hashes.
 - `vectors/feistel-v2-vectors.tsv`: K, E, M and C for every length, no Argon2id (fast), and the apps' self-test
   (its K is the 64 MiB Argon2id row's).
-- `vectors/seedcoy-v2-vectors.tsv`: list, password (as typed, before NFKD), words, K, masked words and C.
+- `vectors/seedcoy-v2-vectors.tsv`: list, password (as typed) and P, words, K, masked words and C.
 
 All are made by `tools/seedcoy.py vectors`, and checked by the Kotlin tests and `tools/test_seedcoy.py`.
 
 ## 10. Notes for a future version
 
 v2 doesn't change. Anything that changes what an existing phrase unmasks to is a new version (new labels,
-`seedcoy-v3-…`), never a change to one. Worth weighing for a v3:
-
-- **Forgiving word passwords.** Lower-case the password and collapse its spaces before NFKD, so "Angry  Crater"
-  and "angry crater" give the same key: fewer lost passwords, at the cost of a little guessing space for passwords
-  that aren't words. It changes K, so it's a new version.
+`seedcoy-v3-…`), never a change to one.
 
 Ideas that need no new version, since the format already allows them:
 

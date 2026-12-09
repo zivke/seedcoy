@@ -23,6 +23,23 @@ class HelpersTest {
         }
     }
 
+    /** FORMAT.md section 2: two or more a–z words, any case and spacing, are read lower case, single-spaced. */
+    @Test
+    fun wordPasswordsAreReadLowerCaseSingleSpaced() {
+        fun form(s: String) = Passphrase.wordForm(s.toCharArray(), s.length)?.concatToString()
+        assertEquals("angry crater lizard", form("  Angry CRATER   lizard "))
+        assertEquals("angry crater", form("angry crater"))
+        for (other in listOf("Angry", "  Angry  ", "Angry crater 7", "angry-crater", "Angry cr\u00e9ter", "", "   ")) {
+            assertEquals(null, form(other), other)
+        }
+        fun key(s: String) = Passphrase.keyForm(s.encodeToByteArray()).decodeToString()
+        assertEquals("angry crater", key(" Angry  Crater"))
+        assertEquals("Angry crater 7", key("Angry crater 7"))
+        assertEquals("Angry cre\u0301ter", key("Angry cre\u0301ter")) // NFKD of an accent: not ASCII, as typed
+        val p = "Angry crater 7".encodeToByteArray()
+        assertTrue(Passphrase.keyForm(p) === p) // not a word password: the same array, nothing to wipe
+    }
+
     @Test
     fun strengthEstimate() {
         val gen = "a b c d e f g h".toCharArray()

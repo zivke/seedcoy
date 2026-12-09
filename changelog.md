@@ -20,6 +20,9 @@ First version.
   - The beta builds' format v1 (64 MiB, English, no check code) is withdrawn, and its labels are never reused. A
     phrase masked by a beta build unmasks with `seedcoy.py` from commit 2322231 (`git show
     2322231:tools/seedcoy.py`), which reads both.
+  - A password of two or more words of the letters a–z only is read in lower case with single spaces (FORMAT.md
+    section 2): its capitals and spacing can't lock anyone out. The password step says so when it applies; any
+    other password counts every character.
   - *Next steps* say to add the check code to the password's copies, and **Check what I wrote** checks the code as
     written there after the words: a miscopied code would later look like a wrong password.
   - A phone that lets an app use less than 320 MB of memory (Android's heap limit, `largeHeap` included) isn't

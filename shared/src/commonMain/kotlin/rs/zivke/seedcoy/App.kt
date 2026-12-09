@@ -599,6 +599,9 @@ private fun ColumnScope.OwnPassword(state: AppState, onSubmit: () -> Unit) {
                     NoticeKind.Error,
                 )
             }
+            if (pw.wordPassword() && !pw.generated) {
+                Notice(T.wordPasswordText, NoticeKind.Info, title = T.wordPasswordTitle)
+            }
             val shared = pw.sharedWith(state.phrase.words)
             if (shared.isNotEmpty()) {
                 Notice(
@@ -643,6 +646,9 @@ private fun ColumnScope.UnmaskPassword(state: AppState, onSubmit: () -> Unit) {
                     T.straySpacesUnmask,
                     NoticeKind.Advice,
                 )
+            }
+            if (pw.wordPassword()) {
+                Notice(T.wordPasswordText, NoticeKind.Info, title = T.wordPasswordTitle)
             }
             Notice(T.unmaskWithCode, NoticeKind.Info)
         },
@@ -1052,6 +1058,7 @@ private fun formatLines() = listOf(
     T.techRounds(Seedcoy.ROUNDS),
     T.techChecksum,
     T.techCheckCode,
+    T.techWordPassword,
 )
 
 /**

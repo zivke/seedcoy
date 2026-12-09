@@ -126,6 +126,58 @@ object Passphrase {
         return out
     }
 
+    /**
+     * FORMAT.md section 2: a password of two or more words made only of the letters a–z and A–Z, separated by spaces
+     * (any number of them, at either end too). The key reads it in lower case with single spaces, so capitals and
+     * spacing can't lock anyone out of it. Anything else (a digit, a symbol, an accent, one word) is read as typed.
+     */
+    fun isWordPassword(chars: CharArray, length: Int): Boolean {
+        var words = 0
+        for (i in 0 until length) {
+            val c = chars[i]
+            if (c != ' ' && c !in 'a'..'z' && c !in 'A'..'Z') return false
+            if (c != ' ' && (i == 0 || chars[i - 1] == ' ')) words++
+        }
+        return words >= 2
+    }
+
+    /** A word password ([isWordPassword]) as the key reads it, in a new array the caller zeroes; null if it isn't one. */
+    fun wordForm(chars: CharArray, length: Int): CharArray? {
+        if (!isWordPassword(chars, length)) return null
+        val out = CharArray(length)
+        var n = 0
+        tokens(chars, length) { _, from, to ->
+            if (n > 0) out[n++] = ' '
+            for (i in from until to) out[n++] = chars[i].lowercaseChar()
+        }
+        val form = out.copyOf(n)
+        out.fill('\u0000')
+        return form
+    }
+
+    /**
+     * P as the key reads it (FORMAT.md section 2), from UTF-8(NFKD(password)): the word form of a word password, in a
+     * new array the caller zeroes; [p] itself if it isn't one. On bytes, as [Seedcoy.deriveKey] gets the password.
+     */
+    fun keyForm(p: ByteArray): ByteArray {
+        val chars = CharArray(p.size)
+        try {
+            for (i in p.indices) {
+                val b = p[i].toInt() and 0xFF
+                if (b >= 0x80) return p // not ASCII: not a word password
+                chars[i] = b.toChar()
+            }
+            val form = wordForm(chars, chars.size) ?: return p
+            try {
+                return ByteArray(form.size) { form[it].code.toByte() }
+            } finally {
+                form.fill('\u0000')
+            }
+        } finally {
+            chars.fill('\u0000')
+        }
+    }
+
     /** Calls [each] with the number (from 1), start and end of every run of non-spaces; no Strings made. */
     private inline fun tokens(chars: CharArray, length: Int, each: (Int, Int, Int) -> Unit) {
         var n = 0

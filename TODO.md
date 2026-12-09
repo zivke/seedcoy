@@ -65,8 +65,6 @@ the record). Things to try on a phone are in [MANUAL-TESTS.md](MANUAL-TESTS.md).
 
 Weighed, not planned. FORMAT.md, *Notes for a future version*, has the details.
 
-- [ ] **Forgiving word passwords** (format v3): lower-case the password and collapse its spaces before NFKD, so a
-      word password's capitals and spacing can't lock anyone out. Changes the key, so a new version.
 - [ ] **A duress password helper** (no format change): mask a second, small phrase with another password, so a
       second wallet can be given up under pressure; advice and a guided flow in the app.
 - [ ] **A self-checking suggested password** (no format change): a 9th word that's a checksum of the 8 suggested

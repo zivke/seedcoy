@@ -48,7 +48,8 @@ tool to do the same on any computer.
    **I've written it down**, and type them again from the paper: the suggestion is hidden from then on (**Show
    again** brings it back and clears what you typed). **Different words** and **Type my own instead** ask first. A
    password you type yourself gets a strength meter, is refused with a space at either end or two in a row
-   (invisible on paper), gets a warning if it shares words with the seed, and is always asked about before masking:
+   (invisible on paper) unless it's words only: two or more words of the letters a–z are read in lower case with
+   single spaces, and the step says so. It gets a warning if it shares words with the seed, and is always asked about before masking:
    Seedcoy can't tell a random password from a chosen one. When unmasking, a password that looks like list words but has
    one off the list gets a hint with its position.
 3. Write the masked words down **with no label**: nothing on that paper may say Seedcoy, or that a password exists,

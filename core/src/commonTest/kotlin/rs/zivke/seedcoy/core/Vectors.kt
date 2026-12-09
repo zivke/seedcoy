@@ -13,7 +13,7 @@ internal class FeistelV2Vector(val name: String, val key: String, val entropy: S
     val checkCode: String)
 internal class WordlistVector(val name: String, val language: String, val entropy: String, val words: String)
 internal class V2Vector(val name: String, val language: String, val password: String,
-    val passwordNfkdUtf8: String, val words: String, val key: String, val maskedWords: String,
+    val passwordBytes: String, val words: String, val key: String, val maskedWords: String,
     val checkCode: String)
 
 internal object Vectors {
@@ -622,6 +622,56 @@ internal object Vectors {
             "a6554dfaf933738b27197350265e0d40195b4776f232c0589ff3665bf36919e9",
             "history error problem embark fragile oil ecology cup tomato shoulder release young",
             "B011",
+        ),
+        V2Vector(
+            "words-capitals",
+            "english",
+            "  Angry CRATER  lizard Sample orbit velvet   donkey frame ",
+            "616e67727920637261746572206c697a6172642073616d706c65206f726269742076656c76657420646f6e6b6579206672616d65",
+            "goddess increase then pelican filter toward panda oven youth expand citizen abuse",
+            "df275a79e4ec3829d4b8b64b93f1c23b29c6556ab9239c65765d6fd58cbfe1bd",
+            "melody eager example orbit wrap ecology bounce throw frozen champion tooth fat",
+            "Y6NJ",
+        ),
+        V2Vector(
+            "words-one",
+            "english",
+            "Angry",
+            "416e677279",
+            "hidden cram love regret column spice era review water size burden camera clap husband program youth slim trade",
+            "36f18a56aa448b74d5dc74d535eabe205e4f3cf488fd9b96ecc01d540f2caebc",
+            "beyond hint spend chat trash escape nature series tuition grain seminar bubble title hybrid divert area share verb",
+            "781R",
+        ),
+        V2Vector(
+            "words-digit",
+            "english",
+            "Angry crater 7",
+            "416e677279206372617465722037",
+            "agree equip equal brave upgrade clip lift wealth crush profit bind scatter wrap bench grain sound plate tattoo",
+            "a4411efd7c45f838f17e6592f9c0845e4b241cd72934d52fcbdc8b5239a623e2",
+            "mirror control avoid moon rigid mean marble bullet congress kiss gallery metal blood width bleak arrow circle brave",
+            "8MPH",
+        ),
+        V2Vector(
+            "words-accent",
+            "english",
+            "Angry crate\u0301r",
+            "416e677279206372617465cc8172",
+            "fresh sheriff elegant ticket then tide cotton prison trade access menu planet",
+            "978b81d64094645aa5d4ec4a10534b55f2d462cebec6878fad16627f6de3437d",
+            "wish assume neither diesel sausage blush topic village security muscle degree card",
+            "7ZDR",
+        ),
+        V2Vector(
+            "words-fullwidth",
+            "english",
+            "\uff21ngry crater",
+            "616e67727920637261746572",
+            "injury fantasy stone borrow general bulk decline hour oval initial van visa bamboo naive witness year brass world civil split tray grid spike release",
+            "835b836bb6731bb27ea2507fdb5842aa67e657b1251a33d1d6e2bf4425a9eee1",
+            "eyebrow outside stumble income attract file include obtain exile stool anxiety derive scatter spoil barely oil fix brand rural shoulder garden hammer token govern",
+            "AQ4P",
         ),
     )
 }

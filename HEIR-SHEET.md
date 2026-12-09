@@ -86,7 +86,7 @@ this into a website or a chat.
 - No support person, exchange, lawyer or "recovery service" ever needs the words or the password. Anyone who asks
   for them wants the funds.
 - If the wallet is empty or shows another address, the password was probably typed with a mistake: check every
-  character (capitals, spaces) against the written copy, and try the other copy. Nothing can unmask the words
+  character against the written copy (capitals and spaces too, if the password has a digit or a symbol), and try the other copy. Nothing can unmask the words
   without the password.
 - Restoring the **masked** words in a wallet shows only the decoy. That's expected: unmask them first.
 - If several copies of the masked words are listed, they're the same words: one is enough.

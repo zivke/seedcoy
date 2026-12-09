@@ -21,6 +21,10 @@ differently there), a small one (360 dp wide or less), a tablet or a foldable, a
       then with a wrong code: each time *The check code doesn't match*, nothing shown, the password still there
       (and the message visible without scrolling, also on a small phone).
 - [ ] Unmask with no check code: the result, with the old *Check it in the wallet* advice.
+- [ ] A password of words with capitals and double spaces (*changed*): the note *Read in lower case, one space
+      apart* shows; the second field typed in lower case matches. Unmask with it typed in lower case, single
+      spaces: the same phrase, and the check code matches. With a digit added, the note goes and stray spaces are
+      refused again.
 - [ ] *Next steps* after masking include *Add the check code to the password's copies* (*changed*). **Check what I
       wrote**: the words, then the code from the password's copy; a wrong code says so (reject buzz), the right one
       in lower case too (confirm buzz). Back with a code typed asks first.

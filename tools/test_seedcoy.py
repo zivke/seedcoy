@@ -12,6 +12,7 @@ import io
 import os
 import random
 import sys
+import unicodedata
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from unittest import mock
@@ -244,6 +245,16 @@ class V2(unittest.TestCase):
                 self.assertEqual(sm.entropy_to_words(m, language), masked.split())
                 self.assertEqual(sm.check_code(m, k), code)
                 self.assertEqual(sm.entropy_to_words(sm.unmask_entropy(m, k), language), words.split())
+
+    def test_word_passwords(self):
+        """FORMAT.md section 2: two or more a-z words, any case and spacing, are read lower case, single-spaced."""
+        self.assertEqual(sm.password_bytes("  Angry CRATER   lizard "), b"angry crater lizard")
+        for other in ("Angry", "  Angry  ", "Angry crater 7", "angry-crater", "Angry cr\u00e9ter"):
+            with self.subTest(other):
+                self.assertEqual(sm.password_bytes(other), unicodedata.normalize("NFKD", other).encode())
+        self.assertEqual(sm.password_bytes("\uff21ngry Crater"), b"angry crater")  # NFKD first
+        vs = {r[0]: r for r in rows("seedcoy-v2-vectors.tsv")}
+        self.assertEqual(vs["words-capitals"][5], vs["words"][5])
 
     def test_nfkd_variants_share_a_key(self):
         vs = {r[0]: r for r in rows("seedcoy-v2-vectors.tsv")}

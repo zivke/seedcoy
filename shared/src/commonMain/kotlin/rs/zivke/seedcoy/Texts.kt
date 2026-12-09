@@ -70,13 +70,20 @@ internal open class Texts {
     open val password = "Password"
     open val techHowRated = "How it's rated"
     open val techRatedTyped = "Typed text: about 2 bits a character, at most log2(alphabet), counting distinct characters only."
-    open val techRatedDice = "Distinct BIP39 words in lower case, one space apart: 11 bits a word (coins or dice)."
+    open val techRatedDice = "Distinct BIP39 words, in any case and spacing: 11 bits a word (coins or dice)."
+    open val techWordPassword = "A password of two or more words of the letters a–z only is read in lower case, one " +
+        "space apart; any other password, every character as typed."
     open val techRatedWords = "BIP39 words: rated as typed text below Paranoid, since they may be chosen."
     open val passwordAgain = "Password again"
     open val straySpacesOwn = "It starts or ends with a space, or has two spaces in a row. On paper they can't be seen, and the " +
         "password must be typed exactly: remove them."
     open val suggestStrongInstead = "Suggest a strong password instead"
-    open val unmaskPasswordIntro = "Type it exactly as written: capitals and spaces count."
+    open val unmaskPasswordIntro = "Type it as written. In a password of words only, capitals and extra spaces don't " +
+        "count; in any other, every character does."
+    open val wordPasswordTitle = "Read in lower case, one space apart"
+    open val wordPasswordText = "This password is words only, so Seedcoy reads it in lower case with one space between " +
+        "the words: capitals and extra spaces won't matter when you unmask. A digit or a symbol would make every " +
+        "character count again."
     open val straySpacesUnmask = "It starts or ends with a space, or has two in a row. If your copy doesn't, remove them."
     open val unmaskWithCode = "With the check code, Seedcoy tells a mistyped password or word from the right one before " +
         "it shows anything. Without it, any password gives a valid phrase: a typo gives the wrong one, without an error."
@@ -114,7 +121,8 @@ internal open class Texts {
     open val walletAccountText = "Funds can sit under another account, or another address type (legacy, SegWit, Taproot), than the " +
         "wallet shows first. Pick the one the wallet used before, or look in its advanced settings."
     open val walletTypoTitle = "A typo in the password"
-    open val walletTypoText = "Tap Try another password and type it again from your written copy: capitals and spaces count. " +
+    open val walletTypoText = "Tap Try another password and type it again from your written copy: every letter counts, " +
+        "and in a password with digits or symbols, capitals and spaces too. " +
         "The masked words stay."
     open val whenDone = "When you're done"
     open val checkWhatIWrote = "Check what I wrote"

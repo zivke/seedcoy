@@ -166,6 +166,31 @@ class AppStateTest {
         assertEquals(WordList.English, input.list)
     }
 
+    /** FORMAT.md section 2: a password of words only is read in lower case with single spaces, and the app says so. */
+    @Test
+    fun wordPasswordsIgnoreCapitalsAndSpaces() {
+        val s = AppState()
+        s.open(Screen.Mask)
+        s.phrase.chooseCount(12)
+        repeat(11) { s.phrase.typeWord("aban") }
+        s.phrase.typeWord("abou")
+        s.toReview()
+        s.toPassword()
+        s.passwordWritten()
+        s.password.clear()
+        " Angry  CRATER lizard sample orbit velvet donkey frame ".forEach { s.password.type(it) }
+        assertTrue(s.password.wordPassword())
+        assertFalse(s.password.straySpaces()) // its spaces don't count
+        s.password.select(PwField.Confirm)
+        "angry crater lizard sample orbit velvet donkey frame".forEach { s.password.type(it) }
+        assertTrue(s.password.matches())
+        assertEquals(null, s.passwordProblem())
+        s.password.clear()
+        " Angry crater 7".forEach { s.password.type(it) }
+        assertFalse(s.password.wordPassword())
+        assertTrue(s.password.straySpaces()) // with a digit, every character counts
+    }
+
     @Test
     fun aPhoneWithTooLittleMemoryCantMaskOrUnmask() {
         val s = AppState()
@@ -554,8 +579,10 @@ class ConfirmTest {
             s.password.select(PwField.Confirm)
             p.forEach { s.password.type(it) }
         }
-        typeBoth("zoo  wrong")
+        typeBoth("zoo  wrong 7") // a word password's spaces don't count; with a digit, they do
         assertTrue(s.passwordProblem()!!.contains("two spaces"))
+        typeBoth("zoo  wrong")
+        assertEquals(null, s.passwordProblem())
         typeBoth("abandon zoo about")
         assertEquals(listOf(1, 3), s.password.sharedWith(s.phrase.words))
         assertEquals(1, s.passwordStrength()!!.bars)

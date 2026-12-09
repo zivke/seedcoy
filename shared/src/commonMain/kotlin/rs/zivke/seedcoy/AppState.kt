@@ -404,7 +404,7 @@ internal class AppState {
     fun passwordStrength(): Strength? {
         if (password.main.isEmpty()) return null
         val bits = password.bits(diceWords)
-        val listed = password.main.use { chars, length -> Passphrase.bip39WordCount(chars, length) } > 0
+        val listed = password.bip39Words() > 0
         return when {
             password.generated -> Strength(3, T.strong, T.bitsRandom(bits))
             bits >= STRONG_BITS && diceWords && listed -> Strength(3, T.strong, T.bitsDice(bits))
@@ -829,24 +829,51 @@ internal class PasswordInput {
         Passphrase.listWords(chars, length) ?: emptyList()
     }
 
-    fun straySpaces(): Boolean = main.use { chars, length -> Passphrase.hasStraySpaces(chars, length) }
+    /**
+     * Calls [block] with [field] as the key reads it (FORMAT.md section 2): a word password in lower case with single
+     * spaces (a copy, zeroed after), anything else as typed.
+     */
+    private fun <T> keyForm(field: SecretChars, block: (CharArray, Int) -> T): T = field.use { chars, length ->
+        val form = Passphrase.wordForm(chars, length)
+        if (form == null) {
+            block(chars, length)
+        } else {
+            try {
+                block(form, form.size)
+            } finally {
+                form.fill('\u0000')
+            }
+        }
+    }
+
+    /** Two or more words of letters only: the key reads it in lower case with single spaces, and the app says so. */
+    fun wordPassword(): Boolean = main.use { chars, length -> Passphrase.isWordPassword(chars, length) }
+
+    /** Stray spaces that count: a word password's don't. */
+    fun straySpaces(): Boolean = !wordPassword() && main.use { chars, length -> Passphrase.hasStraySpaces(chars, length) }
+
+    /** Distinct BIP39 words, as the key reads them (for the dice rating); 0 if it isn't such words. */
+    fun bip39Words(): Int = keyForm(main) { chars, length -> Passphrase.bip39WordCount(chars, length) }
 
     /** Positions of the password's words that are also in [phrase]. */
     fun sharedWith(phrase: Collection<String>): List<Int> =
-        main.use { chars, length -> Passphrase.sharedWordPositions(chars, length, phrase) }
+        keyForm(main) { chars, length -> Passphrase.sharedWordPositions(chars, length, phrase) }
 
     /** For unmasking: positions of words off the list, if the password looks like one of list words. */
-    fun offListWords(): List<Int> = main.use { chars, length ->
+    fun offListWords(): List<Int> = keyForm(main) { chars, length ->
         if (Passphrase.isWordPassphrase(chars, length)) Passphrase.nonWordPositions(chars, length) else emptyList()
     }
 
-    fun matches(): Boolean = main.contentEquals(confirm)
+    /** Both fields give the same key: a word password's capitals and spacing don't count. */
+    fun matches(): Boolean = keyForm(main) { a, al ->
+        keyForm(confirm) { b, bl -> al == bl && (0 until al).all { a[it] == b[it] } }
+    }
 
     /** The check code typed, normalised (Crockford's rules), or null if none is, or it isn't one. */
     fun checkCode(): String? = code.use { chars, length -> Seedcoy.readCheckCode(chars, length) }
 
     /** The strength estimate; [diceWords]: BIP39 words count as made with coins or dice (Paranoid and up). */
-    fun bits(diceWords: Boolean = false): Int = main.use { chars, length ->
+    fun bits(diceWords: Boolean = false): Int = keyForm(main) { chars, length ->
         if (diceWords && !generated) Passphrase.estimateBitsDiceWords(chars, length)
         else Passphrase.estimateBits(chars, length, generated)
     }
