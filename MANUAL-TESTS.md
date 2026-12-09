@@ -1,0 +1,127 @@
+# Testing on a phone
+
+What the automated tests can't check: the real window, the phone's settings, other apps, the hardware. `make test`
+covers the format, the state logic, every question and every screen's layout (`ScreensTest`, off screen); this list
+is the rest. Run it on a release candidate (`make build-test`, RELEASING.md step 2), all of it before a first
+release, then the parts touched since the last one. Items marked **changed** are new since the last test APK
+that was tried on a phone.
+
+Use only test phrases and passwords: the known ones in `vectors/seedcoy-v1-vectors.tsv`, or a phrase made for
+testing. Never a real seed.
+
+**Phones:** at least one Android 12 or later; if you have them, one Android 8–11 (overlays and touches are handled
+differently there), a small one (360 dp wide or less), a tablet or a foldable, and an iPhone once iOS builds.
+
+## Masking and unmasking
+
+- [ ] Mask a phrase from the vectors with its password: the masked words match the vector's.
+- [ ] Unmask them back with the same password: the original phrase.
+- [ ] The same masked words and password through `python3 -I seedcoy.py unmask` on a computer: the same phrase.
+- [ ] Every word count (12, 15, 18, 21, 24) at least once.
+- [ ] A wrong password when unmasking: a different, valid phrase, with no error (that's by design).
+- [ ] A typo in a word: the checksum message names the position, never the word.
+- [ ] **Check what I wrote** with one word wrong (names its position, a reject buzz) and then all right (a confirm
+      buzz).
+
+## Long work (changed)
+
+- [ ] While masking or unmasking, the spinner turns all the time and the bar moves smoothly; nothing looks frozen,
+      even on the slowest phone you have. Note how long it takes.
+- [ ] Your own password, **Mask** → **Use your own password?** → **Mask with it**: it gets past "Checking this
+      device against a known answer…" and shows the result (this hung before).
+- [ ] The same with a weak password → **Weak password** → **Use it anyway**.
+- [ ] **←** while it works: back to the password at once, the password still there.
+- [ ] Home or screen off while it works: everything cleared; back in the app, the start page.
+- [ ] The screen doesn't dim or lock while it works, or while words are on screen.
+- [ ] An old or low-memory phone: no crash (Argon2id needs 64 MiB); if it fails, the message says to close other
+      apps.
+
+## The password step and the safety levels (changed)
+
+- [ ] **Basic:** the step starts with an empty field and the *Pick a strong password* card.
+- [ ] **Off:** an empty field, no card.
+- [ ] **Careful:** the 8 suggested words; **I've written it down**, then type them again.
+- [ ] **Paranoid** and **Maximum:** an empty field and *Type your own 8 words* (with *Learn more* on coins and dice).
+- [ ] At each level, switching asks first: **Suggest a strong password instead**, **Type my own instead**,
+      **Different words**. At Paranoid and Maximum the question to take suggested words is red and says why; if
+      taken, the suggested screen repeats the advice.
+- [ ] At Paranoid, 8 distinct list words rate about 88 bits; at Basic the same words rate much lower.
+- [ ] A space at the start or end, or two in a row: refused, with the reason. Words shared with the seed: a
+      warning.
+- [ ] The start page's checklist and the result's *Next steps* are numbered; the wallet checks have no marker.
+- [ ] Changing the level updates the checklist; the level resets when the app opens again.
+
+## Questions and leaving
+
+- [ ] **←** on every step asks before clearing anything (the phrase, the password, the result, your copy).
+- [ ] **✕** asks, then closes Seedcoy, and it's gone from Recents.
+- [ ] Tapping outside a question closes it, and nothing happens.
+- [ ] Behind a question the screen is blurred (Android 12+) or covered, and TalkBack reads only the question.
+- [ ] About → **Source code** and **Donate**: a question first; only then the browser. Back in Seedcoy, the start
+      page, everything cleared.
+- [ ] The banners' **Open settings** / **Open Developer options**: a question first (it clears what you typed);
+      the right Settings page opens.
+
+## Guards and banners
+
+- [ ] Airplane mode off: the red banner, with **Hide**. Airplane on but Wi-Fi or Bluetooth on: its own banner.
+      Airplane on and both off: the green *Airplane mode is on* on the start page.
+- [ ] Switching airplane mode from the quick-settings shade updates the banner without leaving the app.
+- [ ] USB debugging on, then wireless debugging on: the debugging banner each time.
+- [ ] An accessibility app installed and on (not TalkBack): a banner naming it. TalkBack on: the *Accessibility is
+      on* notice while typing or showing words.
+- [ ] An app drawing over others (a screen dimmer, chat bubbles): on Android 12+ its overlay disappears while
+      Seedcoy is in front; on 8–11 taps through it are ignored and the banner says so.
+- [ ] No touch for 3 minutes with words typed: *Still there?* with a 1:00 countdown; **Keep going** continues;
+      letting it run out clears everything and the start page says so.
+- [ ] With words typed, anything that pauses Seedcoy while it stays visible (another app's see-through window or
+      pop-up over it): its screen is veiled until you come back. Also try split screen and note what happens:
+      Android 10+ keeps both apps running there, so Seedcoy isn't paused and isn't veiled.
+
+## Screen capture and privacy
+
+- [ ] A screenshot: blocked or black. A screen recording and casting: black.
+- [ ] Recents: no picture of the app.
+- [ ] Home, Recents, screen off, another app opened: back in Seedcoy, everything cleared.
+- [ ] Notification shade pulled down: nothing cleared.
+- [ ] No system keyboard ever appears; long-pressing anything offers no copy, paste or autofill.
+
+## Typing
+
+- [ ] Four letters always narrow the suggestions to the word; tapping a suggestion fills it in.
+- [ ] Words show as dots until **Show words**; dots don't give away a word's length.
+- [ ] The password keyboard: shift (once, then caps lock), digits and symbols, more symbols, accented letters,
+      space; holding ⌫ deletes repeatedly.
+- [ ] Tapping a typed word lets you retype it.
+
+## Layout
+
+- [ ] The smallest phone you have: every word whole, nothing cut off, buttons reachable.
+- [ ] Settings → font size and display size at maximum: the screens still work (keyboards cap their font size).
+- [ ] Dark theme.
+- [ ] Gesture navigation and three-button navigation, and a phone with a notch or punch hole: nothing under the bars.
+- [ ] A tablet or an unfolded foldable, both orientations: a centred column, nothing stretched.
+
+## TalkBack
+
+- [ ] Hidden words are read as "word 3, hidden"; shown words by their word; the step header as "Step 2 of 4: …".
+- [ ] Exploring by touch counts as activity (no *Still there?* while you explore).
+- [ ] Every button and key has a name.
+
+## The release APK itself
+
+- [ ] Every screen of the R8-shrunk release build works (R8 can strip something the debug build keeps).
+- [ ] The signed release installs as an update over the previous release (RELEASING.md step 6), and masks a vector
+      right.
+- [ ] Installed size and start-up time are reasonable.
+
+## iPhone (once it builds: TODO.md)
+
+- [ ] Mask and unmask a vector; Python agrees.
+- [ ] A screenshot: the app's area comes out blank, and Seedcoy then says to delete it.
+- [ ] A screen recording or AirPlay mirroring: the app covers its screen.
+- [ ] The app switcher and Control Centre: covered; going to the background clears everything.
+- [ ] Taps, scrolling and the keyboards all work through the screenshot shield.
+- [ ] VoiceOver on: the *Accessibility is on* notice; VoiceOver can read and operate every screen.
+- [ ] No **✕** (iOS apps don't close themselves); the advice doesn't mention it.
+- [ ] The Dynamic Island, notch and home indicator don't cover anything; larger Dynamic Type sizes still work.

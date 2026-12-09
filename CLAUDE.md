@@ -32,7 +32,9 @@ Sister project of SeedTag (same owner), whose tooling, keyboards and APK checks 
   after a screenshot, VoiceOver state). The Xcode project is generated from `project.yml` with XcodeGen; don't
   commit it.
 - Docs: `README.md`, `FORMAT.md`, `SAFETY-LEVELS.md` (its table must match `SafetyStep`: `SafetyLevelTest` reads
-  it), `HEIR-SHEET.md`, `RELEASING.md`, `changelog.md`.
+  it), `HEIR-SHEET.md`, `RELEASING.md`, `changelog.md`, `TODO.md` (what's left: delete an item when it's done),
+  `MANUAL-TESTS.md` (what to try on a phone: add to it when a change can't be tested off the phone, and mark it
+  *changed*).
 
 ## Rules
 

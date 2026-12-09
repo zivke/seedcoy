@@ -98,7 +98,7 @@ The first release is the exception (see below).
 2. **Test a release candidate on the phone.** `make build-test` builds the release build (R8 on), signed with the
    debug key, as `seedcoy-release-test.apk`; install it with `adb install -r seedcoy-release-test.apk`. A phone with
    the release-signed app needs `adb uninstall rs.zivke.seedcoy` first: the signatures differ. Seedcoy stores
-   nothing, so nothing is lost. At least:
+   nothing, so nothing is lost. The full list is [MANUAL-TESTS.md](MANUAL-TESTS.md). At least:
    - mask a known phrase from `vectors/seedcoy-v1-vectors.tsv` with its password, and get the vector's masked words;
    - unmask them back, and **Check what I wrote** with them;
    - the guards: airplane mode off, USB debugging on, an accessibility app on (each shows its banner); *Still there?*
