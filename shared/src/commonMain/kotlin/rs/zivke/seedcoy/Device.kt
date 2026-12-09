@@ -37,6 +37,15 @@ class DeviceState {
     /** Airplane mode, Wi-Fi and Bluetooth, if the platform can read them (Android); null if it can't (iOS). */
     var radios by mutableStateOf<Radios?>(null)
 
+    /**
+     * The most memory the platform lets Seedcoy's heap use, in MB (Android: `Runtime.maxMemory()`, `largeHeap`
+     * included); null where the platform doesn't say (iOS).
+     */
+    var memoryLimitMb by mutableStateOf<Int?>(null)
+
+    /** Too little for Argon2id's 256 MiB and the app around it: Seedcoy can't mask or unmask on this phone. */
+    val tooLittleMemory: Boolean get() = memoryLimitMb?.let { it < MIN_MEMORY_MB } == true
+
     /** Paused but maybe still visible, under another app's translucent window, say: the screen is veiled. */
     var paused by mutableStateOf(false)
 
@@ -55,6 +64,9 @@ class DeviceState {
         if (!on) speakingHidden = false
     }
 }
+
+/** Argon2id's 256 MiB, plus room for the app itself. Android's common limits are 256, 384 and 512 MB. */
+internal const val MIN_MEMORY_MB = 320
 
 /** An app with an accessibility service switched on: its own name (chosen by whoever made it) and package. */
 data class AccessApp(val name: String, val pkg: String)

@@ -90,6 +90,7 @@ internal open class Texts {
     open val errorCodeMismatch = "The check code doesn't match, so nothing was unmasked. The password, one of the masked " +
         "words or the check code itself is mistyped: compare each with your copies."
     open val checkCodeTitle = "Check code"
+    open val unsupportedTitle = "This phone isn't supported"
     open val checkCodeHidden = "check code, hidden"
     open val codeMatchedTitle = "The check code matches"
     open val codeMatchedText = "This is the phrase that was masked with this password. Restore it in your wallet to use it."
@@ -494,6 +495,9 @@ internal open class Texts {
         "mistyped password or word."
     open fun checkCodeSpoken(code: String) = "check code, " + code.toList().joinToString(" ")
     open fun wordListLine(list: String) = "Word list: $list"
+    open fun unsupportedText(limitMb: Int, needMb: Int) = "Android lets Seedcoy use $limitMb MB of memory on this " +
+        "phone, and masking and unmasking need $needMb MB: Seedcoy can't do either here. Use another phone, or " +
+        "seedcoy.py on an offline computer (How it works)."
     open fun qListText(typed: Int, list: String) = "Changing to $list clears the " +
         (if (typed == 1) "word" else "$typed words") + " typed so far: a word of one list isn't a word of another."
     open fun nextSteps(level: String) = "Next steps · $level level"

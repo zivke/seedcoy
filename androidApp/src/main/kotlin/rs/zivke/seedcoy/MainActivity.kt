@@ -66,6 +66,8 @@ class MainActivity : ComponentActivity() {
         controller.version = runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull()
         device.hidesFromNonTools = Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE
         device.debuggingCanMirror = Build.VERSION.SDK_INT <= Build.VERSION_CODES.R
+        // The heap limit this process actually has (largeHeap included): too small, and Seedcoy says it can't run here.
+        device.memoryLimitMb = (Runtime.getRuntime().maxMemory() / (1024 * 1024)).toInt()
         setContent { App(controller) }
         val root = window.decorView
         // Touches that come through another app's (partly transparent) window are ignored. dispatchTouchEvent below

@@ -19,6 +19,8 @@ tool to do the same on any computer.
 - Nothing is stored anywhere: no salt, no file, no account. The words are all there is. A 4-character check code,
   written with the password, catches a mistyped password or word when unmasking.
 - BIP39 phrases in English, Czech, French, Italian, Portuguese or Spanish, typed without accents.
+- Needs a phone that lets an app use 320 MB of memory (Argon2id takes 256 MiB): most with 3 GB of RAM or more. On
+  one that doesn't, Android's Seedcoy says so on its start page and offers neither task.
 - **No network permission.** No text fields (the app's own keyboards), no clipboard, no backups; on Android, no
   screenshots or screen recording, other apps' overlays hidden. iOS has no network permission to leave out, so the
   build checks the app itself instead (`tools/check-ios.sh`): it fails if the app links a networking or web

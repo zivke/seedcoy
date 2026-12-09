@@ -20,6 +20,8 @@ First version.
   - The beta builds' format v1 (64 MiB, English, no check code) is withdrawn, and its labels are never reused. A
     phrase masked by a beta build unmasks with `seedcoy.py` from commit 2322231 (`git show
     2322231:tools/seedcoy.py`), which reads both.
+  - A phone that lets an app use less than 320 MB of memory (Android's heap limit, `largeHeap` included) isn't
+    supported: the start page says so, with the numbers, instead of offering tasks that would fail every time.
   - The app's self-test before the first mask: Argon2id at 64 MiB (the same code, a quarter of the wait), then v2's
     Feistel network and check code, against a known answer in the vector files.
   - The fixed salt, and why a random one can't be had, said plainly (FORMAT.md, README, About), and the advice for

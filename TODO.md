@@ -55,6 +55,9 @@ the record). Things to try on a phone are in [MANUAL-TESTS.md](MANUAL-TESTS.md).
 - [ ] **256 MiB on real phones**: the part of v2 most likely to fail. MANUAL-TESTS.md, *Format v2*, on the oldest
       Android phone available and on an iPhone. If a phone that should work can't, the choice is between asking for
       less memory there (no: it would be another version) and saying which phones Seedcoy needs.
+- [ ] iOS has no memory check like Android's (`DeviceState.memoryLimitMb` stays null): iOS ends an app that takes
+      too much, with no limit an app can read before it starts. Every iPhone iOS 16 runs on has 2 GB or more, which
+      should be enough; MANUAL-TESTS.md's iPhone section checks it.
 - [ ] `SEEDCOY_SLOW=1 make test-py` once: the built-in Python Argon2id at v2's 256 MiB against the vectors (minutes,
       and about 300 MB of memory).
 

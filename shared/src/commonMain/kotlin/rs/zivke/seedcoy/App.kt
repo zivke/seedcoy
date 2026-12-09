@@ -193,17 +193,23 @@ private fun ColumnScope.HomeScreen(state: AppState) {
             }
             Hero()
             SectionLabel(T.homeWhatToDo)
-            TaskCard(
-                Icons.Lock,
-                T.maskTitle,
-                T.maskTaskText,
-                prominent = true,
-            ) { state.open(Screen.Mask) }
-            TaskCard(
-                Icons.Unlock,
-                T.unmaskTitle,
-                T.unmaskTaskText,
-            ) { state.open(Screen.Unmask) }
+            val limit = state.device.memoryLimitMb
+            if (state.device.tooLittleMemory && limit != null) {
+                // Instead of the tasks: masking would fail every time here, so it isn't offered.
+                Notice(T.unsupportedText(limit, MIN_MEMORY_MB), NoticeKind.Error, title = T.unsupportedTitle)
+            } else {
+                TaskCard(
+                    Icons.Lock,
+                    T.maskTitle,
+                    T.maskTaskText,
+                    prominent = true,
+                ) { state.open(Screen.Mask) }
+                TaskCard(
+                    Icons.Unlock,
+                    T.unmaskTitle,
+                    T.unmaskTaskText,
+                ) { state.open(Screen.Unmask) }
+            }
             SectionLabel(T.homeGoodToKnow)
             MaskDiagram()
             InfoCard(

@@ -27,6 +27,9 @@ differently there), a small one (360 dp wide or less), a tablet or a foldable, a
 - [ ] **An old or low-memory phone** (2–3 GB, Android 8 if you have one): masking and unmasking finish, more than
       once in a row, with other apps open. If it fails, the message says to close other apps. This is the part most
       likely to fail: tell the maintainer the phone and the Android version.
+- [ ] **A phone that lets an app use less than 320 MB** (*changed*; `adb shell getprop dalvik.vm.heapsize` says 256m
+      or less, often an Android Go phone): the start page says *This phone isn't supported*, with the number, and
+      offers no Mask or Unmask. On a phone that says 384m or more, both are there.
 - [ ] **Word lists**: **Word list: Change** → French (or Spanish): type a vector's words without accents, 4 letters
       each; the words show with their accents; mask: the vector's masked words and code. The French result's words
       fit their boxes; an Italian 9-letter word too, at 2× font size.

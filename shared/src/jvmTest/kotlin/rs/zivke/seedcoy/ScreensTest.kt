@@ -247,6 +247,7 @@ private val SCENES: List<Pair<String, (AppController) -> Unit>> = listOf(
         c.close = {}
         c.state.unmaskSelfTestRow("4GJ9")
     },
+    "27-unsupported" to { c -> c.close = {}; c.device.memoryLimitMb = 256 },
 )
 
 /** Unmasks the "zero-12" row of vectors/seedcoy-v2-vectors.tsv with check code [code]: right, or not. */

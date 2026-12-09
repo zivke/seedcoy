@@ -167,6 +167,25 @@ class AppStateTest {
     }
 
     @Test
+    fun aPhoneWithTooLittleMemoryCantMaskOrUnmask() {
+        val s = AppState()
+        s.device.memoryLimitMb = 256
+        assertTrue(s.device.tooLittleMemory)
+        s.open(Screen.Mask)
+        assertEquals(Screen.Home, s.screen)
+        s.open(Screen.Unmask)
+        assertEquals(Screen.Home, s.screen)
+        s.open(Screen.About) // How it works still opens: it explains seedcoy.py
+        assertEquals(Screen.About, s.screen)
+        s.device.memoryLimitMb = 384
+        s.open(Screen.Mask)
+        assertEquals(Screen.Mask, s.screen)
+        s.device.memoryLimitMb = null // iOS: not known, not refused
+        s.open(Screen.Unmask)
+        assertEquals(Screen.Unmask, s.screen)
+    }
+
+    @Test
     fun changingTheListAsksOnlyWithWordsTyped() {
         val s = AppState()
         s.open(Screen.Mask)

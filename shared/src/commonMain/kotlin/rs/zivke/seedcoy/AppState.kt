@@ -193,6 +193,8 @@ internal class AppState {
     val secretsOnScreen: Boolean get() = wordsOnScreen || (inFlow && step == Step.Password)
 
     fun open(target: Screen) {
+        // A phone with too little memory for Argon2id can't mask or unmask at all: the start page says so.
+        if ((target == Screen.Mask || target == Screen.Unmask) && device.tooLittleMemory) return
         wipe()
         idleCleared = false
         screen = target
