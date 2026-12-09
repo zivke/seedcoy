@@ -4,7 +4,6 @@
 package rs.zivke.seedcoy
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.size
@@ -49,7 +48,7 @@ private val LEVEL_COLORS_DARK = listOf(
 
 @Composable
 private fun levelColor(position: Int): Pair<Color, Color> =
-    if (isSystemInDarkTheme()) LEVEL_COLORS_DARK[position] to Color(0xFF0E1220)
+    if (isDarkTheme()) LEVEL_COLORS_DARK[position] to Color(0xFF0E1220)
     else LEVEL_COLORS_LIGHT[position] to Color.White
 
 /** *Before you start* on the start page: the level, then its advice. */

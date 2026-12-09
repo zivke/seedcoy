@@ -40,9 +40,8 @@ the record). Things to try on a phone are in [MANUAL-TESTS.md](MANUAL-TESTS.md).
 
 - [ ] **F-Droid**, after the first signed release: a merge request to `fdroiddata` (RELEASING.md, *Other
       channels*). With `Binaries:` and `AllowedAPKSigningKeys:` it becomes an independent second builder.
-- [ ] **Refresh the F-Droid screenshots** (`fastlane/.../phoneScreenshots/`, copied from `make screenshots`): `4.png`
-      still shows the advice cards with the old empty ring, and none shows Basic's password step or the spinner.
-- [ ] A `fastlane/.../changelogs/<versionCode>.txt` with each release (500 characters at most).
+- [ ] A `fastlane/.../changelogs/<versionCode>.txt` with each release (500 characters at most), and fresh
+      `phoneScreenshots/` from `make screenshots` when the screens change.
 
 ## Translations
 
@@ -53,9 +52,6 @@ the record). Things to try on a phone are in [MANUAL-TESTS.md](MANUAL-TESTS.md).
 
 ## Small things
 
-- [ ] `ScreensTest` uses `LocalSystemTheme`/`SystemTheme`, which Compose deprecates ("made public by mistake"):
-      find another way to force the dark theme before it's removed.
-- [ ] The changelog has no entry for the shorter in-task texts (6a1c392).
 - [ ] *Off* (no advice) starts the password step like Basic, with your own password but without Basic's advice card.
       Confirm that's what's wanted.
 

@@ -205,10 +205,17 @@ private val AppShapes = Shapes(
     extraLarge = RoundedCornerShape(28.dp),
 )
 
+/** Light or dark regardless of the phone's setting, where it's set: only ScreensTest, to draw both themes. */
+internal val LocalDarkTheme = staticCompositionLocalOf<Boolean?> { null }
+
+/** Whether Seedcoy is drawn dark: as the phone is set, unless [LocalDarkTheme] says otherwise. */
+@Composable
+internal fun isDarkTheme(): Boolean = LocalDarkTheme.current ?: isSystemInDarkTheme()
+
 /** Seedcoy's look, light or dark as the phone is set. */
 @Composable
 internal fun SeedcoyTheme(content: @Composable () -> Unit) {
-    val dark = isSystemInDarkTheme()
+    val dark = isDarkTheme()
     CompositionLocalProvider(LocalExtra provides if (dark) DarkExtra else LightExtra) {
         MaterialTheme(
             colorScheme = if (dark) DarkColors else LightColors,

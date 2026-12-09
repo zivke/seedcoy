@@ -99,6 +99,9 @@ First version.
   a 2x font's and a tablet's size; it fails if one throws or draws nothing. `make screenshots` keeps the 144
   pictures, light and dark, in `build/screenshots`. A test-only desktop target in `shared` (nothing of it ships),
   with Compose Hot Reload turned off so its development server stays out of the build.
+- Shorter questions and notices where people are mid-task: the password's own-password and use-password questions,
+  going back from the result, the notices on the password and result steps, and the debugging, accessibility and
+  airplane mode banners say the same in fewer words.
 - The password step starts with what the safety level advises: a password of your own at Basic (and with no
   advice), the suggested 8 random words at Careful, your own coin or dice words from Paranoid on. Switching is
   always possible and always asks first; from Paranoid on, the question says why a suggestion isn't the advice.

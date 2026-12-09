@@ -6,8 +6,6 @@ package rs.zivke.seedcoy
 
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.ImageComposeScene
-import androidx.compose.ui.LocalSystemTheme
-import androidx.compose.ui.SystemTheme
 import androidx.compose.ui.unit.Density
 import kotlinx.coroutines.runBlocking
 import org.jetbrains.skia.EncodedImageFormat
@@ -72,7 +70,7 @@ class ScreensTest {
         val scene = ImageComposeScene(
             width = (size.width * d).toInt(), height = (size.height * d).toInt(), density = Density(d, size.fontScale),
         ) {
-            CompositionLocalProvider(LocalSystemTheme provides if (dark) SystemTheme.Dark else SystemTheme.Light) {
+            CompositionLocalProvider(LocalDarkTheme provides dark) {
                 App(controller)
             }
         }
