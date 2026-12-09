@@ -7,7 +7,7 @@
   phone and unmasking years later with the app or `seedcoy.py`, and could an heir with only the heir sheet, the
   masked words and the password's copy get the funds back? Under which conditions?
 - **Reports:** `reports/`, named `<YYYY-MM-DD>-expert-board-review.md`
-- **ID letters used:** none yet. Next board: A.
+- **ID letters used:** A (2026-12-09, `reports/2026-12-09-expert-board-review.md`). Next board: B.
 - **Commands the seats may run:** `make test`, `make check`, `python3 tools/test_seedcoy.py`, the Gradle test
   tasks (`./gradlew :core:jvmTest :shared:testAndroidHostTest :shared:jvmTest`), read-only git (log, show, diff,
   grep, blame).
