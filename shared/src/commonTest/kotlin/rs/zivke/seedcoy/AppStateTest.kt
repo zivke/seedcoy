@@ -175,9 +175,11 @@ class AppStateTest {
         repeat(11) { s.phrase.typeWord("aban") }
         s.phrase.typeWord("abou")
         s.toReview()
+        s.phrase.hidden = false
         s.toPassword()
-        s.passwordWritten()
-        s.password.clear()
+        assertEquals(Step.Password, s.step)
+        s.askOwnPassword()
+        s.confirmPasswordChoice()
         " Angry  CRATER lizard sample orbit velvet donkey frame ".forEach { s.password.type(it) }
         assertTrue(s.password.wordPassword())
         assertFalse(s.password.straySpaces()) // its spaces don't count
@@ -189,6 +191,25 @@ class AppStateTest {
         " Angry crater 7".forEach { s.password.type(it) }
         assertFalse(s.password.wordPassword())
         assertTrue(s.password.straySpaces()) // with a digit, every character counts
+    }
+
+    /** A check code alone is something typed: Back asks, and the guards count it. */
+    @Test
+    fun aTypedCheckCodeIsKeptLikeThePassword() {
+        val s = AppState()
+        s.open(Screen.Unmask)
+        s.phrase.chooseCount(12)
+        repeat(11) { s.phrase.typeWord("aban") }
+        s.phrase.typeWord("abou")
+        s.toReview()
+        s.phrase.hidden = false
+        s.toPassword()
+        assertEquals(Step.Password, s.step)
+        assertFalse(s.backLoses)
+        s.password.select(PwField.Code)
+        "4GJ".forEach { s.password.type(it) }
+        assertTrue(s.backLoses)
+        assertTrue(s.holdsSecrets)
     }
 
     @Test

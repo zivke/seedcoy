@@ -183,7 +183,7 @@ internal class AppState {
             @Suppress("UNUSED_VARIABLE")
             val v = password.version
             return phrase.holdsAny || check.holdsAny || result.isNotEmpty() || step == Step.Working ||
-                !password.main.isEmpty() || !password.confirm.isEmpty()
+                !password.main.isEmpty() || !password.confirm.isEmpty() || !password.code.isEmpty()
         }
 
     /** Words are typed or shown: the phrase, the result, or the copy being checked. */
@@ -222,7 +222,7 @@ internal class AppState {
             Step.Phrase -> phrase.holdsAny
             Step.Review -> false // back to the words, which are kept
             // A suggested password counts as soon as it's shown: it may be written down already.
-            Step.Password -> !password.main.isEmpty() || !password.confirm.isEmpty()
+            Step.Password -> !password.main.isEmpty() || !password.confirm.isEmpty() || !password.code.isEmpty()
             Step.Result -> result.isNotEmpty()
             Step.Check -> check.holdsAny || !password.code.isEmpty()
             Step.Working -> false // Back cancels the work and returns to the password, which is kept

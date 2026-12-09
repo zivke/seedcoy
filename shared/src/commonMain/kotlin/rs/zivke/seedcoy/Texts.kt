@@ -87,7 +87,7 @@ internal open class Texts {
     open val straySpacesUnmask = "It starts or ends with a space, or has two in a row. If your copy doesn't, remove them."
     open val unmaskWithCode = "With the check code, Seedcoy tells a mistyped password or word from the right one before " +
         "it shows anything. Without it, any password gives a valid phrase: a typo gives the wrong one, without an error."
-    open val checkCodeField = "Check code, if your copy has one"
+    open val checkCodeField = "Check code (optional)"
     open val changeList = "Change"
     open val wordListNote = "The masked phrase is in the same list. Accents aren't typed: é is e."
     open val qListTitle = "Change the word list?"
