@@ -247,6 +247,9 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        // A configuration change the manifest doesn't handle recreates the activity with a new controller: this one's
+        // secrets are zeroed before it's dropped (onStop skipped the wipe for the change).
+        if (isChangingConfigurations) controller.wipe()
         super.onDestroy()
         if (closing) Process.killProcess(Process.myPid())
     }

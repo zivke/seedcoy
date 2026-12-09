@@ -28,6 +28,9 @@ differently there), a small one (360 dp wide or less), a tablet or a foldable, a
 - [ ] Leaving the app ends it (*changed*): with words typed, press Home, then open Seedcoy again: a cold start at
       the start page, and Seedcoy isn't in Recents. The same after the screen goes off, after a banner's Settings
       link (after its question) and after About's links. Rotating a tablet or folding a phone doesn't end it.
+- [ ] A configuration change the app handles itself (*changed*): with words typed, `adb shell settings put secure
+      font_weight_adjustment 300` (bold text) while Seedcoy is in front: the words stay, the text turns bold. Reset
+      with `adb shell settings delete secure font_weight_adjustment`.
 - [ ] **Done: clear everything** on a result, after masking and after unmasking, with TalkBack off and on
       (*changed*): back to the start page, the app still open. It used to crash, which looked like closing.
 - [ ] A password of words with capitals and double spaces (*changed*): the note *Read in lower case, one space

@@ -20,6 +20,8 @@ First version.
   - The beta builds' format v1 (64 MiB, English, no check code) is withdrawn, and its labels are never reused. A
     phrase masked by a beta build unmasks with `seedcoy.py` from commit 2322231 (`git show
     2322231:tools/seedcoy.py`), which reads both.
+  - Android: the activity handles every configuration change itself (a SIM change, a display or DeX, bold text);
+    if one still recreates it, the old one's secrets are zeroed first.
   - Android: leaving the app ends its process, as ✕ does, so the copies a wipe can't zero go with it.
   - Words are typed as in SeedTag: a word goes in when its suggestion is tapped, or once it's typed whole and no
     other word starts the same way, never from its first letters alone (they used to fill in a word at four
