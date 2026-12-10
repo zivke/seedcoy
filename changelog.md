@@ -20,6 +20,8 @@ First version.
   - The beta builds' format v1 (64 MiB, English, no check code) is withdrawn, and its labels are never reused. A
     phrase masked by a beta build unmasks with `seedcoy.py` from commit 2322231 (`git show
     2322231:tools/seedcoy.py`), which reads both.
+  - After unmasking with a matching check code, *If the wallet looks empty* still shows the wallet passphrase and
+    account advice: the right phrase opens an empty wallet without them.
   - A check code that doesn't match says what to do if everything matches the copies: the code may be miscopied,
     so unmask without it and check the wallet. `seedcoy.py unmask` lets the code pick the list when the words are a
     phrase in several, instead of asking.

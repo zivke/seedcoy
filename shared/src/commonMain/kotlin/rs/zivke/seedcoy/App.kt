@@ -750,15 +750,18 @@ private fun ColumnScope.ResultStep(state: AppState) {
                     SectionLabel(T.nextSteps(state.adviceLevel?.title.orEmpty()))
                     steps.forEachIndexed { i, step -> AdviceItem(step, i + 1) }
                 }
-            } else if (state.resultCode != null) {
-                // The check code matched: this password and these words are the ones it was made with.
-                Notice(T.codeMatchedText, NoticeKind.Success, title = T.codeMatchedTitle)
             } else {
-                Notice(
-                    T.resultUnmaskedCheck,
-                    NoticeKind.Warning,
-                    title = T.checkInWallet,
-                )
+                if (state.resultCode != null) {
+                    // The check code matched: this password and these words are the ones it was made with.
+                    Notice(T.codeMatchedText, NoticeKind.Success, title = T.codeMatchedTitle)
+                } else {
+                    Notice(
+                        T.resultUnmaskedCheck,
+                        NoticeKind.Warning,
+                        title = T.checkInWallet,
+                    )
+                }
+                // Even the right phrase opens an empty wallet without its passphrase or account.
                 SectionLabel(T.walletLooksEmpty)
                 AdviceItem(
                     Advice(
