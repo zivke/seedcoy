@@ -20,6 +20,9 @@ First version.
   - The beta builds' format v1 (64 MiB, English, no check code) is withdrawn, and its labels are never reused. A
     phrase masked by a beta build unmasks with `seedcoy.py` from commit 2322231 (`git show
     2322231:tools/seedcoy.py`), which reads both.
+  - iOS: under the privacy cover the screen is hidden from VoiceOver too. `tools/check-ios.sh` checks every binary
+    in the bundle, refuses code loaded by name (`dlopen`, `dlsym`) and allows only listed Info.plist keys instead of
+    refusing known bad ones.
   - The unsupported-phone notice explains the per-app memory limit without naming Android, and says what to do
     instead: another phone (3 GB or more usually works), or `seedcoy.py` with the heir sheet's steps.
   - FORMAT.md: §2 says the word-password rule applies after NFKD (a no-break space or a ligature counts), §7

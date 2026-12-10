@@ -26,6 +26,17 @@ the record). Things to try on a phone are in [MANUAL-TESTS.md](MANUAL-TESTS.md).
       `Platform.ios.kt` is new and never compiled), and `tools/check-ios.sh` passes on the built app. Tighten its
       lists if it flags something that's fine, never by loosening them blindly.
 - [ ] `make deps-metadata-ios`: until it's run, iOS-only dependencies are verified leniently.
+- [ ] `tools/check-ios.sh` on the **Release** build too (an archive for a device), not only the simulator's Debug
+      build `make ios-build` checks; add a Makefile target for it. The script now checks every binary in the bundle,
+      allows only listed Info.plist keys and refuses `dlopen`/`dlsym`: if one of those trips on something that's
+      fine (Kotlin/Native's runtime or Skiko might import `dlsym`), find what imports it before allowing it.
+- [ ] Debug builds make Argon2id much slower: time a Release build on the oldest iPhone, and the memory check iOS
+      lacks (Android refuses below `MIN_MEMORY_MB`; an iPhone with 2 GB has about a 2x margin): decide on one, e.g.
+      `os_proc_available_memory()` before the first run.
+- [ ] `make ios-test` runs the NFKD known answer (`AppStateTest.theSelfTestsNfkdPassesHere`) on iOS's own NFKD:
+      it has never run there.
+- [ ] Accessibility tools other than VoiceOver (Switch Control, Voice Control, Full Keyboard Access) aren't
+      detected: only VoiceOver turns the notice on.
 - [ ] The first `ios.yml` run on GitHub (macOS runners are sometimes short: re-run from the Actions tab).
 - [ ] The screenshot shield (`SecureHostController` in `ContentView.swift`): it relies on the private layer iOS uses
       for password fields ("CanvasView"). Check on a real device that screenshots and recordings come out blank,

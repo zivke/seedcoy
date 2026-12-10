@@ -173,5 +173,8 @@ differently there), a small one (360 dp wide or less), a tablet or a foldable, a
 - [ ] The app switcher and Control Centre: covered; going to the background clears everything.
 - [ ] Taps, scrolling and the keyboards all work through the screenshot shield.
 - [ ] VoiceOver on: the *Accessibility is on* notice; VoiceOver can read and operate every screen.
+- [ ] VoiceOver on, words shown, then the app switcher or Control Centre (*changed*): under the cover VoiceOver
+      reads nothing of the screen beneath.
+- [ ] A Release build (not only Debug): masking takes about as long as on Android; `tools/check-ios.sh` passes on it.
 - [ ] No **✕** (iOS apps don't close themselves); the advice doesn't mention it.
 - [ ] The Dynamic Island, notch and home indicator don't cover anything; larger Dynamic Type sizes still work.

@@ -27,6 +27,8 @@ struct ContentView: View {
         ZStack {
             ComposeView(controller: controller)
                 .ignoresSafeArea(.all)
+                // Under the cover, VoiceOver could still read the words: hidden from it while the cover is up.
+                .accessibilityHidden(scenePhase != .active || captured)
             if scenePhase != .active || captured {
                 PrivacyCover(captured: captured)
             }
