@@ -82,6 +82,12 @@ if sets_attr debuggable && ! has_attr debuggable false && [ "$DEBUG" = 0 ]; then
 android:debuggable is set, not to false (a debug build?)"; fi
 if sets_attr testOnly && ! has_attr testOnly false; then problems="$problems
 android:testOnly is set, not to false"; fi
+# Argon2id needs 256 MiB on the heap at once: without largeHeap most phones refuse it.
+if ! has_attr largeHeap true; then problems="$problems
+android:largeHeap isn't true (Argon2id's 256 MiB would fail on most phones)"; fi
+# <profileable android:shell="true"> lets the shell (adb) profile the app, heap dumps included, without debuggable.
+if printf '%s\n' "$manifest" | grep -q '^ *E: profileable '; then problems="$problems
+a <profileable> element (the shell could profile the app and dump its heap)"; fi
 if ! has_attr allowBackup false; then problems="$problems
 android:allowBackup isn't false"; fi
 if ! has_attr fullBackupContent false; then problems="$problems
@@ -188,7 +194,7 @@ fi
 if [ "$UNSIGNED" = 1 ]; then state="unsigned"; else state="signed"; fi
 if [ "$DEBUG" = 1 ]; then state="$state debug build"; fi
 echo ">> $APK: $state, permissions OK (HIDE_OVERLAY_WINDOWS only, no network)"
-echo ">> manifest OK: $(if [ "$DEBUG" = 1 ]; then echo "debuggable (debug build)"; else echo "not debuggable"; fi), not test-only, no backups, only MainActivity, no component factory, known libraries only"
+echo ">> manifest OK: $(if [ "$DEBUG" = 1 ]; then echo "debuggable (debug build)"; else echo "not debuggable"; fi), not test-only, not profileable, large heap, no backups, only MainActivity, no component factory, known libraries only"
 echo ">> also OK: no Application class, process or shared user, launcher intent filter only, its own task (singleTask, no affinity), no <queries>, no declared permission but androidx's, minSdk $min_sdk, targetSdk $target_sdk, no cleartext, known native libraries"
 if command -v sha256sum >/dev/null 2>&1; then sum="$(sha256sum "$APK")"; else sum="$(shasum -a 256 "$APK")"; fi
 echo ">> SHA-256: ${sum%% *}"
