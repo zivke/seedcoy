@@ -360,9 +360,10 @@ Everything the build downloads is checked against a pinned checksum, so a tamper
 - **iOS:** the Kotlin/Native libraries for iOS can only be downloaded and recorded on a Mac
   (`make deps-metadata-ios`). Until they are, iOS builds verify leniently: what's recorded is checked, what isn't is
   allowed, and `make ios-build` says so.
-- **Dev container:** the base image is pinned by digest, and the Android command-line tools zip and the SDK files the
-  build reads (`android.jar`, `core-lambda-stubs.jar`, aapt2, apksigner) are checked against SHA-256s in the
-  Dockerfile; `sdkmanager` checks the SDK packages itself.
+- **Dev container:** the base image is pinned by digest, and the Android command-line tools zip the SDK files the
+  build reads (`android.jar`, `core-lambda-stubs.jar`) and the tools `check-apk.sh` uses (the SDK's aapt2 and
+  apksigner) are checked against SHA-256s in the Dockerfile; `sdkmanager` checks the SDK packages itself. The aapt2
+  the build itself runs is AGP's own, from Google's Maven repository, verified like every dependency.
 - **Workflows:** every action is pinned by commit SHA, with read-only permissions, on GitHub's own runners;
   `make check-workflows` (part of `make check`) enforces it. `test.yml` runs the tests on every branch push that
   changes more than Markdown (SAFETY-LEVELS.md counts, since a test reads it), and weekly on `main`, so a pinned
@@ -372,7 +373,7 @@ Everything the build downloads is checked against a pinned checksum, so a tamper
   picked up shouldn't make the Android result look red. Re-run it from the Actions tab.
 - **Independent build:** the release build is reproducible, and `build.yml` checks it on every tag: two runner
   images (Ubuntu 24.04 and 26.04) build the APK, and the run fails unless they're byte-identical. Two clones of the same commit build byte-identical
-  unsigned APKs in the dev container's image (its JDK, Android SDK and pinned aapt2 are part of what makes the
+  unsigned APKs in the dev container's image (its JDK, Android SDK and AGP's aapt2 are part of what makes the
   bytes; `.gitattributes` keeps line endings LF). `.github/workflows/build.yml` runs `make test`, then `make build` in a fresh container (the
   rebuild's recipe), for every pushed `v*` tag, or when started by hand, in an image built from the same Dockerfile, and shows the APK's SHA-256
   in the run's summary. The APK records the commit it was built from (`META-INF/version-control-info.textproto`), so

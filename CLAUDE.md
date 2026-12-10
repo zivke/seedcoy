@@ -48,6 +48,9 @@ Sister project of SeedTag (same owner), whose tooling, keyboards and APK checks 
 - Secrets: words are the wordlist's own String objects; typed letters and passwords stay in char arrays
   (`SecretChars`, `PhraseInput.typed`) and are zeroed. Error messages name positions, never words.
 - No text fields, no dialogs or popups (a new window on Android lacks FLAG_SECURE), no clipboard, no network.
+  Two exceptions, both in `iosApp/ContentView.swift`: a `UITextField` that is never focused and never shows a
+  keyboard, used only as the screenshot shield; and the privacy cover's and screenshot warning's few English texts,
+  drawn by SwiftUI over Compose, outside `Texts.kt`.
   The only links are About's **Source code** and **Donate** (LocalUriHandler, the browser, only when tapped and
   confirmed through `AppState.confirm`); leaving the app wipes. Licence texts are generated from `LICENSES/` at
   build time (`:shared:generateLicenseTexts`); a licence added there must be listed in `LICENSE_USES` (a test checks).

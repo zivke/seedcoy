@@ -281,7 +281,8 @@ There is no earlier release, signed or not, so there is nothing to review agains
   `fastlane/metadata/android/en-US/` (title, descriptions, icon, a changelog per `versionCode` and phone
   screenshots from `make screenshots`). To submit, after the first signed release (the maintainer, not from the
   container): a merge request to `fdroiddata` with `metadata/rs.zivke.seedcoy.yml` building the tag's
-  `androidApp` with `make build`, `Binaries:` pointing at the GitHub release's `seedcoy-<version>.apk`, and
+  `androidApp` with `make build`, `Binaries:` pointing at the GitHub release's `seedcoy.apk`
+  (`https://github.com/zivke/seedcoy/releases/download/v%v/seedcoy.apk`), and
   `AllowedAPKSigningKeys:` set to `tools/release-cert.sha256`. F-Droid then publishes only if its own build
   matches the signed APK byte for byte.
   Add `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt` (500 characters at most) with each release.
