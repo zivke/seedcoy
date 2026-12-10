@@ -227,7 +227,9 @@ your seed and password:
 - **The phone's own screen reader.** TalkBack, Select to Speak or VoiceOver, when on, can read the words aloud and
   hand what it reads to a text-to-speech app, which may be another company's. Where words or a password are typed
   or shown, Seedcoy says so in a neutral notice (**Hide** puts it away until accessibility is turned off or Seedcoy
-  closes). With the words hidden, as they are by default, a screen reader hears only positions and word lengths.
+  closes). Hiding the words doesn't hide them from it: the grid then speaks only positions and the number of letters
+  typed, but each key is spoken as it's tapped, and so are the suggestions, which show the words being typed. With
+  a screen reader on, anyone who can hear it hears the phrase.
 - **Other windows in front.** While another window is in front of Seedcoy (a translucent app or a permission prompt,
   say), Seedcoy covers its own screen until you come back to it. In Recents its card is blank (on Android 13+
   there's no snapshot at all), and no keyboard app can open over it: it has no text fields.

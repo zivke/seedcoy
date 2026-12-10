@@ -317,8 +317,8 @@ internal open class Texts {
     open val openSettings = "Open settings"
     open val accessibilityTitle = "Accessibility is on"
     open val accessibilityText = "A screen reader or similar feature is on (TalkBack, Select to Speak, VoiceOver). It may read the " +
-        "words, or each key of a password, aloud. If you don't need it now, turn it off before you enter a " +
-        "seed phrase."
+        "words aloud, even while they're hidden (each key and suggestion is spoken), and each key of a password. " +
+        "If you don't need it now, turn it off before you enter a seed phrase."
     open val accessAppsTitle = "Apps that can read your screen"
 
     // Inputs (Inputs.kt)

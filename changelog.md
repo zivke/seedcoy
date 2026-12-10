@@ -20,6 +20,8 @@ First version.
   - The beta builds' format v1 (64 MiB, English, no check code) is withdrawn, and its labels are never reused. A
     phrase masked by a beta build unmasks with `seedcoy.py` from commit 2322231 (`git show
     2322231:tools/seedcoy.py`), which reads both.
+  - README and the screen-reader notice no longer say hidden words are safe from a screen reader: keys and
+    suggestions are spoken as they're tapped.
   - Android 14+: every node that shows or speaks a word, a letter or the password is marked sensitive, so
     accessibility services that aren't tools get neither the node nor its events (Compose flags events by the
     node, not the window). A test walks the drawn screens' semantics.
