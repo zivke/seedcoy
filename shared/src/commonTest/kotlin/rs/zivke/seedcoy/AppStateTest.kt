@@ -656,6 +656,40 @@ class ConfirmTest {
         assertEquals(3, s.passwordStrength()!!.bars)
     }
 
+    /** A check code that doesn't match: nothing shown, back to the password, which stays with the code to fix. */
+    @Test
+    fun aCodeThatDoesntMatchShowsNothingAndKeepsWhatWasTyped() = kotlinx.coroutines.runBlocking {
+        val words = List(11) { "abandon" } + "about"
+        val pw = "zoo wrong 7"
+        val out = Engine.run(words, pw.toCharArray(), masking = true, selfTest = false) { _, _ -> }
+        val wrong = (if (out.code!![0] == 'Z') 'Y' else 'Z') + out.code.drop(1)
+        val s = AppState()
+        s.open(Screen.Unmask)
+        s.phrase.chooseCount(12)
+        out.words.forEach { s.phrase.accept(it) }
+        s.toReview()
+        s.phrase.hidden = false
+        s.toPassword()
+        pw.forEach { s.password.type(it) }
+        s.password.select(PwField.Code)
+        wrong.forEach { s.password.type(it) }
+        s.submit(this)
+        s.job?.join()
+        assertEquals(Step.Password, s.step)
+        assertEquals(T.errorCodeMismatch, s.error)
+        assertTrue(s.result.isEmpty())
+        assertNull(s.resultCode)
+        assertEquals(pw.length, s.password.main.length)
+        assertEquals(wrong, s.password.checkCode())
+        // The right code, typed over the wrong one: the real words.
+        repeat(4) { s.password.backspace() }
+        out.code.forEach { s.password.type(it) }
+        s.submit(this)
+        s.job?.join()
+        assertEquals(Step.Result, s.step)
+        assertEquals(words, s.result)
+    }
+
     @Test
     fun anotherPasswordKeepsTheMaskedWords() = kotlinx.coroutines.runBlocking {
         val s = AppState()
