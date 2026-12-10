@@ -20,6 +20,8 @@ First version.
   - The beta builds' format v1 (64 MiB, English, no check code) is withdrawn, and its labels are never reused. A
     phrase masked by a beta build unmasks with `seedcoy.py` from commit 2322231 (`git show
     2322231:tools/seedcoy.py`), which reads both.
+  - Heir sheet: the check code and the word list in the recovery steps, typing without accents, and how long
+    `seedcoy.py` takes (several minutes, about 300 MB); a wrong password is refused when the code is typed.
   - The unmask step, *A typo in the password* and the heir sheet state the capitals rule exactly: only a password
     of two or more separate words of a–z ignores capitals and extra spaces (they said any password of words, or any
     without digits or symbols).

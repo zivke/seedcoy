@@ -18,8 +18,9 @@ anyone can take the real wallet's funds**, so keep both safe and never give them
 The words were masked with Seedcoy, a free app for Android and iOS (github.com/zivke/seedcoy). They can be unmasked
 with that app, or with `seedcoy.py`, a small program for any computer with Python 3.
 
-**Every password unmasks every phrase:** a wrong password gives other, valid-looking words, with no error message.
-The only test is the wallet: restored from the right words, it shows the funds.
+**Every password unmasks every phrase:** a wrong password gives other, valid-looking words. Only the **check code**
+(section 3) tells a wrong password apart: typed in with it, a wrong one is refused. Without the code, the only test
+is the wallet: restored from the right words, it shows the funds.
 
 ## 2. Where the pieces are
 
@@ -68,14 +69,17 @@ Do this somewhere private, with no cameras, ideally on a device that's offline.
 1. Install Python 3 (python.org). Copy `seedcoy.py` from the USB stick or type it from the printout. Check it:
    `sha256sum seedcoy.py` (on Windows: `certutil -hashfile seedcoy.py SHA256`) must print the SHA-256 in section 3.
 2. Disconnect the computer from the internet. Run `python3 -I seedcoy.py unmask` (on Windows `py` instead of
-   `python3`). Type the masked words, then the password; neither is shown. It can take a minute.
+   `python3`). Type the masked words, then the check code from section 3 when asked, then the password; the words
+   and the password aren't shown. It can take several minutes and about 300 MB of memory: let it run.
 3. It prints the real words. When you've written them down, close the terminal window: until then anyone at the
    computer can scroll back to them.
 
 **With a phone:** install Seedcoy from the `seedcoy.apk` kept with `seedcoy.py`, or from github.com/zivke/seedcoy,
 never from an app store (Seedcoy isn't in any) or a link someone sends you. Before installing it, on a computer:
 `python3 -I -S seedcoy.py apk-cert seedcoy.apk` must say *OK* and show the certificate in section 3. Turn on airplane
-mode, open Seedcoy, tap **Unmask a phrase**, type the masked words and the password.
+mode, open Seedcoy and tap **Unmask a phrase**. Choose the number of words and, under *Word list*, **Change** to the
+list in section 3. Type the masked words without accents (é is e), then the password and, under *Check code*, the
+code from section 3.
 
 **Then:** type the real words into the wallet named in section 4 (a fresh install), add the wallet passphrase if
 there is one, check the first address against section 3, and move the funds to a wallet of your own. Write nothing of
