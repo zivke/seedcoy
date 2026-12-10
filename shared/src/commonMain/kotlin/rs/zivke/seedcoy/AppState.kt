@@ -581,7 +581,8 @@ internal object Engine {
         var base = 0f
         if (selfTest) {
             progress(0f, T.progressSelfTest)
-            if (!Seedcoy.selfTest { progress(it / 2, T.progressSelfTest) }) {
+            // The phone's NFKD too: it makes the key's input, and a wrong one fails only later, elsewhere.
+            if (!Seedcoy.nfkdSelfTest(::nfkdUtf8) || !Seedcoy.selfTest { progress(it / 2, T.progressSelfTest) }) {
                 throw SelfTestFailed()
             }
             base = 0.5f

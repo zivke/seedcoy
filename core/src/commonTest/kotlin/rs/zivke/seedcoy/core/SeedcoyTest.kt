@@ -7,6 +7,7 @@ import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
@@ -73,6 +74,16 @@ class SeedcoyTest {
         var last = 0f
         assertTrue(Seedcoy.selfTest { last = it })
         assertEquals(1f, last)
+    }
+
+    /** The NFKD known answer: the keyboard's characters and their hash are nfkd-vectors.tsv's (seedcoy.py's too). */
+    @Test
+    fun nfkdSelfTestMatchesTheVectors() {
+        val v = Vectors.nfkd.first { it.name == "keyboard" }
+        assertEquals(v.text, Seedcoy.NFKD_CHECK_TEXT)
+        assertEquals(v.sha256, Seedcoy.NFKD_CHECK_SHA256)
+        assertTrue(Seedcoy.nfkdSelfTest { _, _ -> v.nfkdUtf8.hexToBytes() })
+        assertFalse(Seedcoy.nfkdSelfTest { c, n -> c.concatToString(0, n).encodeToByteArray() }) // no NFKD at all
     }
 
     @Test

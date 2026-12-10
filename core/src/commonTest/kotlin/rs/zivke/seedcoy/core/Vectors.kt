@@ -12,6 +12,7 @@ internal class HashVector(val name: String, val algorithm: String, val key: Stri
 internal class FeistelV2Vector(val name: String, val key: String, val entropy: String, val masked: String,
     val checkCode: String)
 internal class WordlistVector(val name: String, val language: String, val entropy: String, val words: String)
+internal class NfkdVector(val name: String, val text: String, val nfkdUtf8: String, val sha256: String)
 internal class V2Vector(val name: String, val language: String, val password: String,
     val passwordBytes: String, val words: String, val key: String, val maskedWords: String,
     val checkCode: String)
@@ -480,6 +481,14 @@ internal object Vectors {
             "spanish",
             "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
             "zurdo zurdo zurdo zurdo zurdo zurdo zurdo zurdo zurdo zurdo zurdo zurdo zurdo zurdo zurdo zurdo zurdo zurdo zurdo zurdo zurdo zurdo zurdo varo\u0301n",
+        ),
+    )
+    val nfkd = listOf(
+        NfkdVector(
+            "keyboard",
+            "\u00a3\u00a5\u00a7\u00b0\u00c0\u00c1\u00c2\u00c3\u00c4\u00c5\u00c6\u00c7\u00c8\u00c9\u00ca\u00cb\u00cc\u00cd\u00ce\u00cf\u00d1\u00d2\u00d3\u00d4\u00d5\u00d6\u00d8\u00d9\u00da\u00db\u00dc\u00dd\u00df\u00e0\u00e1\u00e2\u00e3\u00e4\u00e5\u00e6\u00e7\u00e8\u00e9\u00ea\u00eb\u00ec\u00ed\u00ee\u00ef\u00f1\u00f2\u00f3\u00f4\u00f5\u00f6\u00f8\u00f9\u00fa\u00fb\u00fc\u00fd\u00ff\u0104\u0105\u0106\u0107\u010c\u010d\u0110\u0111\u0118\u0119\u011a\u011b\u0141\u0142\u0143\u0144\u0147\u0148\u0152\u0153\u0158\u0159\u015a\u015b\u0160\u0161\u0164\u0165\u016e\u016f\u0178\u0179\u017a\u017b\u017c\u017d\u017e\u20ac",
+            "c2a3c2a5c2a7c2b041cc8041cc8141cc8241cc8341cc8841cc8ac38643cca745cc8045cc8145cc8245cc8849cc8049cc8149cc8249cc884ecc834fcc804fcc814fcc824fcc834fcc88c39855cc8055cc8155cc8255cc8859cc81c39f61cc8061cc8161cc8261cc8361cc8861cc8ac3a663cca765cc8065cc8165cc8265cc8869cc8069cc8169cc8269cc886ecc836fcc806fcc816fcc826fcc836fcc88c3b875cc8075cc8175cc8275cc8879cc8179cc8841cca861cca843cc8163cc8143cc8c63cc8cc490c49145cca865cca845cc8c65cc8cc581c5824ecc816ecc814ecc8c6ecc8cc592c59352cc8c72cc8c53cc8173cc8153cc8c73cc8c54cc8c74cc8c55cc8a75cc8a59cc885acc817acc815acc877acc875acc8c7acc8ce282ac",
+            "a640a28bb0ecb1110d09da1d0e5e6e71074aeaabc2c33ff73f6245cf1d76319b",
         ),
     )
     val v2 = listOf(

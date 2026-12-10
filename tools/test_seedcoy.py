@@ -305,6 +305,14 @@ class KotlinVectors(unittest.TestCase):
             self.assertIn(f'"{value}"', kt)
         self.assertIn(f"SELFTEST_MEMORY_KIB = {sm.SELFTEST_M_KIB}", kt)
 
+    def test_nfkd_known_answer(self):
+        """The NFKD check's text and hash are nfkd-vectors.tsv's, and Seedcoy.kt has the same hash."""
+        r = next(r for r in rows("nfkd-vectors.tsv") if r[0] == "keyboard")
+        self.assertEqual((r[1], r[3]), (sm.NFKD_CHECK_TEXT, sm.NFKD_CHECK_SHA256))
+        self.assertTrue(sm.nfkd_self_test())
+        with open(os.path.join(ROOT, "core/src/commonMain/kotlin/rs/zivke/seedcoy/core/Seedcoy.kt"), encoding="utf-8") as f:
+            self.assertIn(f'NFKD_CHECK_SHA256 = "{sm.NFKD_CHECK_SHA256}"', f.read())
+
     def test_kotlin_strings(self):
         self.assertEqual(sm._kt('a"$\\é\U0001F600'), '"a\\"\\$\\\\\\u00e9\\ud83d\\ude00"')
 

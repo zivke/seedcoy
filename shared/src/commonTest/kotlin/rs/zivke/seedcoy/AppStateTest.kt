@@ -37,6 +37,12 @@ class AppStateTest {
         }
     }
 
+    /** The self-test's NFKD known answer, on this platform's NFKD (the Android host here; iOS in make ios-test). */
+    @Test
+    fun theSelfTestsNfkdPassesHere() {
+        assertTrue(rs.zivke.seedcoy.core.Seedcoy.nfkdSelfTest(::nfkdUtf8))
+    }
+
     @Test
     fun secureRandomStaysInRange() {
         repeat(1000) { assertTrue(secureRandomBelow(2048) in 0 until 2048) }

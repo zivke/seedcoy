@@ -20,6 +20,9 @@ First version.
   - The beta builds' format v1 (64 MiB, English, no check code) is withdrawn, and its labels are never reused. A
     phrase masked by a beta build unmasks with `seedcoy.py` from commit 2322231 (`git show
     2322231:tools/seedcoy.py`), which reads both.
+  - The self-test before the first mask also checks the phone's NFKD: every non-ASCII character the keyboard
+    types must normalise to a known answer (`vectors/nfkd-vectors.tsv`, which `seedcoy.py selftest` checks too).
+    A phone whose NFKD differed would mask and unmask fine on itself, and fail only in `seedcoy.py` or elsewhere.
   - `seedcoy.py` runs on Python 3.9 (it needed 3.10, and failed only after the password and Argon2id); an older one
     gets a plain message. CI tests it on the oldest Python of the runner too; the heir sheet and README name 3.9.
   - The decoy advice no longer puts the masked phrase in an online wallet app: read its first address on a hardware

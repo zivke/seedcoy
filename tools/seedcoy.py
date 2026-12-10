@@ -1545,11 +1545,24 @@ SELFTEST_MASKED = "hood east gym pioneer zero leader cool benefit diary primary 
 SELFTEST_CHECK = "WVE1"
 
 
+# The other known answer: every non-ASCII character the app's keyboard types (KeyboardLayout.typeable, in code point
+# order; a Kotlin test checks they're the same), through NFKD and UTF-8, must hash to this. Python's NFKD and the
+# phone's both make P (FORMAT.md section 2), and a phrase masked where they differ unmasks only there.
+NFKD_CHECK_TEXT = "£¥§°ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÑÒÓÔÕÖØÙÚÛÜÝßàáâãäåæçèéêëìíîïñòóôõöøùúûüýÿĄąĆćČčĐđĘęĚěŁłŃńŇňŒœŘřŚśŠšŤťŮůŸŹźŻżŽž€"
+NFKD_CHECK_SHA256 = "a640a28bb0ecb1110d09da1d0e5e6e71074aeaabc2c33ff73f6245cf1d76319b"
+
+
 def _self_test_key() -> bytes:
     return _argon2(password_bytes(SELFTEST_PASSWORD), V2.salt, SELFTEST_M_KIB)
 
 
+def nfkd_self_test() -> bool:
+    return hashlib.sha256(unicodedata.normalize("NFKD", NFKD_CHECK_TEXT).encode()).hexdigest() == NFKD_CHECK_SHA256
+
+
 def self_test() -> bool:
+    if not nfkd_self_test():
+        return False
     key = _self_test_key()
     e = words_to_entropy(SELFTEST_WORDS)
     m = mask_entropy(e, key)
@@ -1685,6 +1698,12 @@ def write_vectors(root: str) -> None:
     assert entropy_to_words(m) == SELFTEST_MASKED and check_code(m, selftest_key) == SELFTEST_CHECK, \
         "update SELFTEST_MASKED and SELFTEST_CHECK (here and in Seedcoy.kt) from feistel-v2-vectors.tsv's selftest row"
 
+    # NFKD over the keyboard's non-ASCII characters: the app's self-test checks the phone's against this.
+    nfkd = unicodedata.normalize("NFKD", NFKD_CHECK_TEXT).encode()
+    rows_n = [("keyboard", NFKD_CHECK_TEXT, nfkd, hashlib.sha256(nfkd).digest())]
+    assert rows_n[0][3].hex() == NFKD_CHECK_SHA256, \
+        "update NFKD_CHECK_SHA256 (here and in Seedcoy.kt) from nfkd-vectors.tsv's keyboard row"
+
     # Every word list: entropy to words and back (the same BIP39 code, another list).
     rows_l = []
     g = _stream("lists")
@@ -1726,6 +1745,7 @@ def write_vectors(root: str) -> None:
     tsv("hash-vectors.tsv", ("name", "algorithm", "key", "data", "length", "digest"), rows_h)
     tsv("feistel-v2-vectors.tsv", ("name", "key", "entropy", "masked", "check_code"), rows_f2)
     tsv("wordlist-vectors.tsv", ("name", "language", "entropy", "words"), rows_l)
+    tsv("nfkd-vectors.tsv", ("name", "text", "nfkd_utf8", "sha256"), rows_n)
     tsv("seedcoy-v2-vectors.tsv", ("name", "language", "password", "password_bytes", "words", "key",
                                    "masked_words", "check_code"), rows_v2)
     with open(os.path.join(root, KOTLIN_VECTORS), "w", encoding="ascii", newline="\n") as f:
@@ -1771,6 +1791,7 @@ def kotlin_vectors(root: str) -> str:
         "internal class FeistelV2Vector(val name: String, val key: String, val entropy: String, val masked: String,",
         "    val checkCode: String)",
         "internal class WordlistVector(val name: String, val language: String, val entropy: String, val words: String)",
+        "internal class NfkdVector(val name: String, val text: String, val nfkdUtf8: String, val sha256: String)",
         "internal class V2Vector(val name: String, val language: String, val password: String,",
         "    val passwordBytes: String, val words: String, val key: String, val maskedWords: String,",
         "    val checkCode: String)",
@@ -1793,6 +1814,9 @@ def kotlin_vectors(root: str) -> str:
     lines += ["    )", "    val wordlists = listOf("]
     for r in read_tsv(root, "wordlist-vectors.tsv"):
         lines.append(f"        WordlistVector(\n            " + ",\n            ".join(_kt(x) for x in r) + ",\n        ),")
+    lines += ["    )", "    val nfkd = listOf("]
+    for r in read_tsv(root, "nfkd-vectors.tsv"):
+        lines.append(f"        NfkdVector(\n            " + ",\n            ".join(_kt(x) for x in r) + ",\n        ),")
     lines += ["    )", "    val v2 = listOf("]
     for r in read_tsv(root, "seedcoy-v2-vectors.tsv"):
         lines.append(f"        V2Vector(\n            " + ",\n            ".join(_kt(x) for x in r) + ",\n        ),")

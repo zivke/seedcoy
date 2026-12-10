@@ -69,6 +69,26 @@ object Seedcoy {
         "hood east gym pioneer zero leader cool benefit diary primary promote mushroom"
     private const val SELFTEST_CHECK = "WVE1"
 
+    /**
+     * The NFKD known answer (row "keyboard" of nfkd-vectors.tsv; seedcoy.py's NFKD_CHECK_SHA256): SHA-256 of
+     * UTF-8(NFKD(...)) of every non-ASCII character the keyboard types, in code point order ([NFKD_CHECK_TEXT]).
+     */
+    const val NFKD_CHECK_SHA256 = "a640a28bb0ecb1110d09da1d0e5e6e71074aeaabc2c33ff73f6245cf1d76319b"
+
+    /** The characters [nfkdSelfTest] normalises: [KeyboardLayout.typeable]'s non-ASCII ones, in code point order. */
+    val NFKD_CHECK_TEXT: String get() = KeyboardLayout.typeable.filter { it.code >= 0x80 }.sorted().joinToString("")
+
+    /**
+     * True if [nfkdUtf8] (the platform's NFKD, which makes P of FORMAT.md section 2) gives the known answer for every
+     * non-ASCII character the keyboard types. Nothing else on the device checks it: a phone whose NFKD differed would
+     * mask and unmask fine on itself, and fail only later in seedcoy.py or on another phone.
+     */
+    fun nfkdSelfTest(nfkdUtf8: (CharArray, Int) -> ByteArray): Boolean {
+        val chars = NFKD_CHECK_TEXT.toCharArray()
+        val digest = Sha256.digest(nfkdUtf8(chars, chars.size))
+        return digest.joinToString("") { (it.toInt() and 0xFF).toString(16).padStart(2, '0') } == NFKD_CHECK_SHA256
+    }
+
     /** True if masking the known phrase gives the known answer and code, and unmasking gives it back. One Argon2id. */
     fun selfTest(onProgress: ((Float) -> Unit)? = null): Boolean {
         val format = CURRENT

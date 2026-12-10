@@ -153,6 +153,8 @@ sixteen of the phrases made only of those words, for 12 words); then it asks.
 - `vectors/feistel-v2-vectors.tsv`: K, E, M and C for every length, no Argon2id (fast), and the apps' self-test
   (its K is the 64 MiB Argon2id row's).
 - `vectors/seedcoy-v2-vectors.tsv`: list, password (as typed) and P, words, K, masked words and C.
+- `vectors/nfkd-vectors.tsv`: every non-ASCII character the app's keyboard types, its NFKD in UTF-8 and that's
+  SHA-256: the apps' self-test checks the platform's NFKD against it.
 
 All are made by `tools/seedcoy.py vectors`, and checked by the Kotlin tests and `tools/test_seedcoy.py`.
 
