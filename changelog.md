@@ -20,6 +20,8 @@ First version.
   - The beta builds' format v1 (64 MiB, English, no check code) is withdrawn, and its labels are never reused. A
     phrase masked by a beta build unmasks with `seedcoy.py` from commit 2322231 (`git show
     2322231:tools/seedcoy.py`), which reads both.
+  - The decoy advice no longer puts the masked phrase in an online wallet app: read its first address on a hardware
+    wallet or an offline device, and send the decoy amount there.
   - The meter never rates a typed password *Strong*: only random words (the suggestion, or coins and dice from
     Paranoid on) are. A password of words gets at most 7 bits a word, so a famous sentence rates weak or fair, and
     the text says quotes, lyrics and sayings are tried first.

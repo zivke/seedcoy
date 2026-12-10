@@ -83,8 +83,8 @@ Everything in **Basic**, plus, and with one change:
       `apksigner verify --print-certs seedcoy.apk`) shows the SHA-256 in the README, *Signing a release*.
 - [ ] A private place: nobody, and no camera, can see the screen.
 - [ ] Accessibility apps, screen dimmers, blue-light filters and chat bubbles you don't need turned off.
-- [ ] The decoy: the masked phrase restored once in a wallet app on another device, and a small amount you can afford
-      to lose sent to it. If it's ever emptied, your masked phrase was found: move your real funds to a new seed.
+- [ ] The decoy: the masked phrase's first receiving address read on a hardware wallet or an offline device (never
+      kept in a wallet app on an online device), and a small amount you can afford to lose sent to it. If it's ever emptied, your masked phrase was found: move your real funds to a new seed.
 - [ ] The [heir sheet](HEIR-SHEET.md) filled in.
 - [ ] Afterwards: **Close Seedcoy** (✕, Android) and restart the phone before it goes back online.
 

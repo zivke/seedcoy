@@ -142,10 +142,12 @@ internal open class Texts {
         "password, and come out as another valid BIP39 phrase of the same length. The same password runs " +
         "it backwards. Nothing else is stored anywhere: no salt, no file, no account."
     open val aboutDecoyTitle = "The decoy wallet"
-    open val aboutDecoyText = "The masked phrase is a real seed phrase. Restore it once in a wallet app and send its wallet a " +
-        "small amount you can afford to lose. Whoever finds your masked phrase sees an ordinary wallet " +
-        "with a little in it, and has no sign there's anything else. If that decoy is ever emptied, your " +
-        "masked phrase was found: move your real funds to a new seed."
+    open val aboutDecoyText = "The masked phrase is a real seed phrase. Read its first receiving address on a hardware " +
+        "wallet or an offline device, and send that address a small amount you can afford to lose, from another wallet. " +
+        "Never keep the masked phrase in a wallet app on an online phone or computer: malware there harvests seed " +
+        "phrases. Whoever finds your masked phrase sees an ordinary wallet with a little in it, and has no sign " +
+        "there's anything else. If that decoy is ever emptied, your masked phrase was found: move your real funds to " +
+        "a new seed."
     open val aboutPasswordTitle = "Your password"
     open val aboutPasswordText = "It's the only thing protecting the masked phrase, and it can't be reset. Seedcoy's salt is the " +
         "same for everyone, since there's nowhere to keep a random one: a list of the passwords people make up, worked " +
@@ -398,8 +400,9 @@ internal open class Texts {
     open val adviceComputerText = "On an offline computer, python3 -I seedcoy.py unmask must give your real seed phrase. That rules out a " +
         "tampered app that masked with something only it could undo."
     open val adviceDecoyTitle = "Set up the decoy"
-    open val adviceDecoyText = "Restore the masked phrase once in a wallet app (on another device) and send its wallet a small amount " +
-        "you can afford to lose. If it's ever emptied, your masked phrase was found."
+    open val adviceDecoyText = "Read the masked phrase's first receiving address on a hardware wallet or an offline device, " +
+        "and send it a small amount you can afford to lose. Never keep the masked phrase in a wallet app on an online " +
+        "device. If the decoy is ever emptied, your masked phrase was found."
     open val adviceTwoCopiesTitle = "Two copies of the masked phrase"
     open val adviceTwoCopiesText = "Keep them in two different places, on metal if you can."
     open val adviceDestroyTitle = "Destroy what you don't need"

@@ -85,8 +85,11 @@ restored in your wallet app, it must show your addresses.
 
 ### The decoy wallet
 
-The masked phrase is a real seed phrase. Restore it once in a wallet app and send its wallet a small amount you can
-afford to lose. Whoever finds your masked phrase sees an ordinary wallet with a little in it, and nothing points to
+The masked phrase is a real seed phrase. Read its first receiving address on a hardware wallet or an offline device
+(restore it there, note the address, then wipe it), and send that address a small amount you can afford to lose,
+from another wallet. Never keep the masked phrase in a wallet app on an online phone or computer: malware there
+harvests seed phrases in bulk, cloud backups copy them, and a harvested masked phrase leaves only the password
+between an attacker and your real funds. Whoever finds your masked phrase sees an ordinary wallet with a little in it, and nothing points to
 anything else. If the decoy is ever emptied, your masked phrase was found: move your real funds to a new seed.
 
 A phrase in another list than English masks to a phrase in that list, and many wallet apps take only English
