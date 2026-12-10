@@ -245,7 +245,7 @@ The safest setup is a spare phone that was factory-reset, has nothing else insta
 
 ## Unmasking without the app
 
-`tools/seedcoy.py` is one file of Python 3 (3.9 or newer), free to use for any purpose (0BSD), with the BIP39 wordlist and an
+`tools/seedcoy.py` is one file of Python 3 (3.9 or newer), free to use for any purpose (0BSD), with the six BIP39 word lists and an
 Argon2id built in. On an offline computer:
 
 ```bash
@@ -451,4 +451,4 @@ it and **Source code** are the app's only links, and open in the browser only wh
 ## License
 
 GPL-3.0-or-later, except `FORMAT.md`, `tools/seedcoy.py` and the vector files, which are 0BSD, so anyone can
-implement the format or recover a phrase, under any license. The BIP39 wordlist is MIT (BIP-0039's authors).
+implement the format or recover a phrase, under any license. The BIP39 word lists are MIT (BIP-0039's authors).

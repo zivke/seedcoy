@@ -93,8 +93,8 @@ internal open class Texts {
     open val wordListNote = "The masked phrase is in the same list. Accents aren't typed: é is e."
     open val qListTitle = "Change the word list?"
     open val qListAction = "Change and clear"
-    open val problemBadCode = "A check code is 4 letters and digits, such as 7K3Q (no I, L, O or U): check it against " +
-        "your copy, or leave it out."
+    open val problemBadCode = "A check code is 4 letters and digits, such as 7K3Q (never U; O is read as 0, I and L as " +
+        "1): check it against your copy, or leave it out."
     open val errorCodeMismatch = "The check code doesn't match, so nothing was unmasked. The password, one of the masked " +
         "words or the check code itself is mistyped: compare each with your copies. If all three match them, the code " +
         "itself may have been written down wrong: clear it, unmask without it, and check the result in the wallet."

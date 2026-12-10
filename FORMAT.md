@@ -42,6 +42,12 @@ F(i, X)    = first h bytes of HMAC-SHA256(key = K,
 
 `byte(v)` is one byte with the value v. The message is 16 + 1 + 1 + h bytes.
 
+NFKD is Unicode's, and has been stable since Unicode 3.1 for every assigned character (the normalization
+stability policy), so any version since gives the same N for the characters a keyboard types; `vectors/` pins the
+ones Seedcoy's keyboard has. NFKD doesn't touch typographic punctuation: a "smart" quote (U+2019, U+201C) or a dash
+(U+2013, U+2014) that a phone or a word processor put in place of `'`, `"` or `-` is a different character, and a
+different password. Type the password where no autocorrection runs.
+
 A **word password** is N made only of the letters `A`–`Z`, `a`–`z` and spaces (U+0020), with at least two words
 (runs of letters). Its words are joined with single spaces, with none at either end, and put in lower case: "Angry  CRATER lizard "
 and "angry crater lizard" give the same P. Writing a password down loses its capitals and
@@ -87,7 +93,8 @@ C = the first 20 bits of HMAC-SHA256(key = K, message = ASCII "seedcoy-v2-check"
 ```
 
 That alphabet is Crockford's base 32: no I, L, O or U. Reading a code, ignore case, spaces and dashes, and read
-O as 0 and I or L as 1.
+O as 0 and I or L as 1. A wrong password matches the code by chance once in 2^20 (about a million) tries, so a
+matching code is near-certain, not proof: an attacker trying passwords would find many that match.
 
 C belongs on the password's copies and on the heir sheet, **never next to the masked words**: there it would mark
 them as masked, and the decoy would fool nobody. It doesn't help an attacker who has only the masked words, and

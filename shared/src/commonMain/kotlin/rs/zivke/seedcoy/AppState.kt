@@ -140,7 +140,7 @@ internal class AppState {
     var progressLabel by mutableStateOf("")
         private set
     var error by mutableStateOf<String?>(null)
-    /** The password is weak and the user is being asked whether to use it anyway. */
+
     /** The question being asked before leaving a screen or the app, if any. */
     var confirm by mutableStateOf<Confirm?>(null)
 

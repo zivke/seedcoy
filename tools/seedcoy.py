@@ -4,8 +4,8 @@
 #
 # This file alone is under the BSD Zero Clause license, unlike the rest of Seedcoy
 # (GPL-3.0-or-later), so anyone can always use it to unmask a phrase, for any purpose
-# (the BIP39 wordlist embedded below is BIP-0039's, under the MIT License, also free
-# for any purpose; its notice is next to it):
+# (the six BIP39 word lists embedded below are BIP-0039's, under the MIT License, also free
+# for any purpose; their notice is next to them):
 #
 # Permission to use, copy, modify, and/or distribute this software for any
 # purpose with or without fee is hereby granted.
@@ -1539,7 +1539,7 @@ def read_check_code(s: str) -> str:
     """A check code as typed: any case, spaces or a dash anywhere, O for 0, I or L for 1. Raises if it isn't one."""
     t = "".join(c for c in s.upper() if c not in " -").replace("O", "0").replace("I", "1").replace("L", "1")
     if len(t) != 4 or any(c not in CHECK_ALPHABET for c in t):
-        raise ValueError("a check code is 4 letters and digits (no I, L, O or U), such as 7K3Q")
+        raise ValueError("a check code is 4 letters and digits, such as 7K3Q (never U; O is read as 0, I and L as 1)")
     return t
 
 
