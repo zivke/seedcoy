@@ -342,6 +342,7 @@ class Cli(unittest.TestCase):
         code, out, err = self.run_cli(["unmask"], [r[6], r[7], r[2] + "!"])
         self.assertEqual((code, out), (1, ""))
         self.assertIn("doesn't match", err)
+        self.assertIn("press Enter at the check code", err)
         # Without the code it unmasks to some other phrase, with no error.
         code, out, err = self.run_cli(["unmask"], [r[6], "", r[2] + "!"])
         self.assertEqual(code, 0, err)
@@ -359,10 +360,16 @@ class Cli(unittest.TestCase):
         """English and French share 123 words: rarely, a phrase of them is valid in both, and only then it asks."""
         both = "fragile puzzle ocean nation museum client public minute mobile general bonus rival"
         self.assertEqual(sm.languages_of(both.split()), ["english", "french"])
-        code, out, err = self.run_cli(["unmask"], [both, "french", "", "pw"])
+        code, out, err = self.run_cli(["unmask"], [both, "", "french", "pw"])
         self.assertEqual(code, 0, err)
         self.assertIn("French", out)
-        self.assertEqual(self.run_cli(["unmask"], [both, "klingon"])[:2], (1, ""))
+        self.assertEqual(self.run_cli(["unmask"], [both, "", "klingon"])[:2], (1, ""))
+        # With the check code, the code picks the list: no question.
+        key = sm.derive_key("pw", sm.CURRENT)
+        fr = sm.check_code(sm.words_to_entropy(both.split(), "french"), key, sm.CURRENT)
+        code, out, err = self.run_cli(["unmask"], [both, fr, "pw"])
+        self.assertEqual(code, 0, err)
+        self.assertIn("French", out)
 
     def test_bad_check_code(self):
         r = next(r for r in rows("seedcoy-v2-vectors.tsv") if r[0] == "words")

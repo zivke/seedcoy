@@ -2009,8 +2009,11 @@ def _apk_cert(argv: "list[str]") -> int:
 
 # ------------------------------------------------------------------ CLI ----
 
-def _read_words(prompt: str) -> "tuple[list[str], str]":
-    """The words and their list. Fails early, before the slow key derivation, naming a position, never a word."""
+def _read_words(prompt: str) -> "tuple[list[str], list[str]]":
+    """
+    The words and the lists they're a phrase in (almost always one). Fails early, before the slow key derivation,
+    naming a position, never a word.
+    """
     words = normalize_words(getpass.getpass(prompt))
     if len(words) not in WORD_COUNTS:
         raise ValueError(f"expected 12/15/18/21/24 words, got {len(words)}")
@@ -2029,13 +2032,17 @@ def _read_words(prompt: str) -> "tuple[list[str], str]":
             pass
     if not fits:
         words_to_entropy(words, found[0])  # raises: the checksum
-    language = fits[0]
-    if len(fits) > 1:
-        answer = input(f"These words are a phrase in several lists ({', '.join(fits)}). Which one? ").strip().lower()
-        if answer not in fits:
-            raise ValueError(f"expected one of: {', '.join(fits)}")
-        language = answer
-    return words, language
+    return words, fits
+
+
+def _choose_list(fits: "list[str]") -> str:
+    """The one list, or the one the user names when the words are a phrase in several."""
+    if len(fits) == 1:
+        return fits[0]
+    answer = input(f"These words are a phrase in several lists ({', '.join(fits)}). Which one? ").strip().lower()
+    if answer not in fits:
+        raise ValueError(f"expected one of: {', '.join(fits)}")
+    return answer
 
 
 def _print_words(title: str, words: "list[str]") -> None:
@@ -2057,7 +2064,8 @@ def main(argv: "list[str]") -> int:
     try:
         if cmd == "mask" and len(args) == 1:
             fmt = CURRENT
-            words, language = _read_words("Real seed phrase (hidden): ")
+            words, fits = _read_words("Real seed phrase (hidden): ")
+            language = _choose_list(fits)
             password = getpass.getpass("Password (hidden): ")
             if password != getpass.getpass("Password again: "):
                 print("The passwords differ. Nothing was masked.", file=sys.stderr)
@@ -2078,16 +2086,23 @@ def main(argv: "list[str]") -> int:
             return 0
         if cmd == "unmask" and len(args) == 1:
             fmt = CURRENT
-            words, language = _read_words("Masked seed phrase (hidden): ")
+            words, fits = _read_words("Masked seed phrase (hidden): ")
             typed = input("Check code on your password's copy (Enter if you have none): ").strip()
             code = read_check_code(typed) if typed else None
+            # Without a code, a phrase valid in several lists needs the user's choice; with one, the code picks it.
+            language = _choose_list(fits) if code is None else None
             password = getpass.getpass("Password (hidden): ")
             key = derive_key(password, fmt)
+            if code is not None:
+                matching = [name for name in fits if check_code(words_to_entropy(words, name), key, fmt) == code]
+                if not matching:
+                    print("The check code doesn't match: the password, a word or the check code itself is wrong. "
+                          "Nothing is shown. If all three match your copies, the code itself may have been written "
+                          "down wrong: run this again, press Enter at the check code, and check the result in the "
+                          "wallet.", file=sys.stderr)
+                    return 1
+                language = _choose_list(matching)
             m = words_to_entropy(words, language)
-            if code is not None and check_code(m, key, fmt) != code:
-                print("The check code doesn't match: the password, a word or the check code itself is wrong. "
-                      "Nothing is shown.", file=sys.stderr)
-                return 1
             _print_words(f"Unmasked phrase (Seedcoy {fmt.name}, {language.capitalize()}, {len(words)} words):",
                          entropy_to_words(unmask_entropy(m, key, fmt), language))
             if code is not None:
