@@ -20,6 +20,7 @@ First version.
   - The beta builds' format v1 (64 MiB, English, no check code) is withdrawn, and its labels are never reused. A
     phrase masked by a beta build unmasks with `seedcoy.py` from commit 2322231 (`git show
     2322231:tools/seedcoy.py`), which reads both.
+  - Release CI: the build job builds the APK in a fresh container after the tests, as the rebuild does.
   - Release CI: the rebuild moves from Ubuntu 22.04 (the oldest image GitHub keeps) to 26.04; `build.yml` also
     runs monthly; RELEASING.md and the summary say to sign only when all three jobs are green.
   - Build integrity: `android.jar` pinned in the Dockerfile; the second CI build runs elsewhere on purpose (path,

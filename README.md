@@ -371,8 +371,8 @@ Everything the build downloads is checked against a pinned checksum, so a tamper
 - **Independent build:** the release build is reproducible, and `build.yml` checks it on every tag: two runner
   images (Ubuntu 24.04 and 26.04) build the APK, and the run fails unless they're byte-identical. Two clones of the same commit build byte-identical
   unsigned APKs in the dev container's image (its JDK, Android SDK and pinned aapt2 are part of what makes the
-  bytes; `.gitattributes` keeps line endings LF). `.github/workflows/build.yml` runs `make test build` for every
-  pushed `v*` tag, or when started by hand, in an image built from the same Dockerfile, and shows the APK's SHA-256
+  bytes; `.gitattributes` keeps line endings LF). `.github/workflows/build.yml` runs `make test`, then `make build` in a fresh container (the
+  rebuild's recipe), for every pushed `v*` tag, or when started by hand, in an image built from the same Dockerfile, and shows the APK's SHA-256
   in the run's summary. The APK records the commit it was built from (`META-INF/version-control-info.textproto`), so
   build from a real clone, not a worktree or an archive. If two hashes differ, unzip both APKs and `diff -r` them
   before signing anything. The second build runs on purpose elsewhere: another checkout path, time zone, umask

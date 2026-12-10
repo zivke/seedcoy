@@ -40,10 +40,16 @@ jobs:
       - name: Build the dev container image
         run: docker build -t seedcoy-dev .devcontainer
 
-      - name: Test and build the unsigned release APK
+      # Two containers: the tests', then a cold `make build`, the rebuild job's exact recipe. Built in the tests'
+      # container, the APK would come from warm Gradle and Kotlin daemons and caches, and a cross-effect would be a
+      # mismatch nobody could reproduce with `make build`.
+      - name: Test
         run: |
           chmod -R a+rwX .
-          docker run --rm -v "$PWD:/src" -w /src seedcoy-dev make test build
+          docker run --rm -v "$PWD:/src" -w /src seedcoy-dev make test
+
+      - name: The unsigned release APK
+        run: docker run --rm -v "$PWD:/src" -w /src seedcoy-dev make build
 
       - name: Verification settings unchanged
         run: git diff --exit-code -- gradle/ gradle.properties
