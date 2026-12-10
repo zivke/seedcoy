@@ -383,6 +383,19 @@ class Cli(unittest.TestCase):
         r = next(r for r in rows("seedcoy-v2-vectors.tsv") if r[0] == "words")
         self.assertEqual(self.run_cli(["unmask"], [r[6], "4GJU"])[:2], (1, ""))
 
+    def test_mask_follows_the_apps_password_rules(self):
+        r = next(r for r in rows("seedcoy-v2-vectors.tsv") if r[0] == "words")
+        for pw in (" Tr0ub4dor", "Tr0ub4dor ", "Tr0  ub4dor"):  # stray spaces, not a word password: refused
+            code, out, err = self.run_cli(["mask"], [r[4], pw, pw])
+            self.assertEqual((code, out), (1, ""), pw)
+            self.assertIn("remove them", err)
+        # A word password: entered twice with other capitals and spacing, it's the same key, and the note says so.
+        code, out, err = self.run_cli(["mask"], [r[4], r[2].upper(), "  " + r[2].replace(" ", "   ")])
+        self.assertEqual(code, 0, err)
+        self.assertIn(f"Check code: {r[7]}", out)
+        self.assertIn("lower case", err)
+        self.assertIn("tried first", err)
+
     def test_mask_refuses_differing_passwords(self):
         r = rows("seedcoy-v2-vectors.tsv")[0]
         code, out, err = self.run_cli(["mask"], [r[4], "one", "two"])

@@ -2094,9 +2094,21 @@ def main(argv: "list[str]") -> int:
             words, fits = _read_words("Real seed phrase (hidden): ")
             language = _choose_list(fits)
             password = getpass.getpass("Password (hidden): ")
-            if password != getpass.getpass("Password again: "):
+            word_password = word_form(unicodedata.normalize("NFKD", password)) is not None
+            # As the app: stray spaces can't be seen on paper, so only a word password (which ignores them) may have them.
+            if not word_password and (password != password.strip(" ") or "  " in password):
+                print("The password starts or ends with a space, or has two spaces in a row. On paper they can't be "
+                      "seen, and it must be typed exactly: remove them. Nothing was masked.", file=sys.stderr)
+                return 1
+            # Compared as the key reads them: a word password's capitals and spacing don't count.
+            if password_bytes(password) != password_bytes(getpass.getpass("Password again, from your written copy: ")):
                 print("The passwords differ. Nothing was masked.", file=sys.stderr)
                 return 1
+            if word_password:
+                print("This password is words only: it's read in lower case with one space between the words, so "
+                      "capitals and extra spaces won't matter when you unmask.", file=sys.stderr)
+            print("Only random words (8 made with coins or dice: about 88 bits) are safe from guessing; quotes, lyrics, "
+                  "sayings and names are tried first, against every masked phrase at once.", file=sys.stderr)
             key = derive_key(password, fmt)
             e = words_to_entropy(words, language)
             m = mask_entropy(e, key, fmt)

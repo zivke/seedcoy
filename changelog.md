@@ -20,6 +20,8 @@ First version.
   - The beta builds' format v1 (64 MiB, English, no check code) is withdrawn, and its labels are never reused. A
     phrase masked by a beta build unmasks with `seedcoy.py` from commit 2322231 (`git show
     2322231:tools/seedcoy.py`), which reads both.
+  - `seedcoy.py mask` follows the app: stray spaces refused unless it's a word password, the two entries compared
+    as the key reads them, the word-password note, and a warning that only random words are safe from guessing.
   - Heir sheet: `seedcoy.py`'s SHA-256 is checked by a command that compares all 64 characters and prints OK,
     instead of by eye.
   - Heir sheet §1: Seedcoy isn't in any app store, and iPhone users go to a computer (iOS isn't released).
