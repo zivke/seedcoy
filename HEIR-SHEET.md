@@ -71,8 +71,12 @@ Do this somewhere private, with no cameras, ideally on a device that's offline.
 
 1. Install Python 3.9 or newer (python.org; `python3 --version` shows the one you have). Copy `seedcoy.py` from the
    USB stick or type it from the printout; if both are lost, download it from the release of the version in
-   section 3 (github.com/zivke/seedcoy/releases). Check it:
-   `sha256sum seedcoy.py` (on Windows: `certutil -hashfile seedcoy.py SHA256`) must print the SHA-256 in section 3.
+   section 3 (github.com/zivke/seedcoy/releases). Check it: type the SHA-256 from section 3 in place of `HASH` in
+
+   `python3 -I -c "import hashlib,sys; print('OK' if hashlib.sha256(open('seedcoy.py','rb').read()).hexdigest() == sys.argv[1].lower() else 'DIFFERENT: do not use it')" HASH`
+
+   (on Windows `py` instead of `python3`). It must print **OK**: it compares all 64 characters, which the eye
+   doesn't; a fake can be made to match the first and last few.
 2. Disconnect the computer from the internet. Run `python3 -I seedcoy.py unmask` (on Windows `py` instead of
    `python3`). Type the masked words, then the check code from section 3 when asked, then the password; the words
    and the password aren't shown. It can take several minutes and about 300 MB of memory: let it run.
