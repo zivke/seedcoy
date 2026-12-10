@@ -4,7 +4,9 @@
 package rs.zivke.seedcoy.core
 
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 class CryptoTest {
@@ -93,5 +95,22 @@ class CryptoTest {
         Argon2id.hash(ByteArray(4), ByteArray(8), 2, 32, 2, 32, onProgress = { seen += it })
         assertEquals(2 * 4 * 2, seen.size)
         assertEquals(1f, seen.last())
+    }
+
+    /** Inside a segment too, every PROGRESS_BLOCKS blocks: a cancel (a throw from it) stops Argon2id soon. */
+    @Test
+    fun argon2idReportsWithinSegmentsAndStopsWhenItThrows() {
+        val seen = ArrayList<Float>()
+        // 16 MiB, one lane: segments of 4,096 blocks, so 4 reports inside each and one after it.
+        val tag = Argon2id.hash(ByteArray(4), ByteArray(8), 1, 16384, 1, 32, onProgress = { seen += it })
+        assertEquals(4 * 5, seen.size)
+        assertEquals(seen.sorted(), seen)
+        assertEquals(1f, seen.last())
+        assertContentEquals(tag, Argon2id.hash(ByteArray(4), ByteArray(8), 1, 16384, 1, 32)) // the same tag
+        var calls = 0
+        assertFailsWith<IllegalStateException> {
+            Argon2id.hash(ByteArray(4), ByteArray(8), 1, 16384, 1, 32, onProgress = { if (++calls == 2) error("cancel") })
+        }
+        assertEquals(2, calls)
     }
 }

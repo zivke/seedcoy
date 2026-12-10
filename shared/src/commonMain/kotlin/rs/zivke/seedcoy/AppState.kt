@@ -161,6 +161,12 @@ internal class AppState {
 
     /** The running mask or unmask, if any. */
     var job: Job? = null
+
+    /**
+     * The last job [run] started, even after Back or a wipe dropped [job]: a cancelled Argon2id still holds its 256 MiB
+     * until it reaches its next progress report, so the next run waits for it instead of needing twice the memory.
+     */
+    private var lastRun: Job? = null
         private set
     private var selfTested = false
 
@@ -456,9 +462,11 @@ internal class AppState {
         val testFirst = !selfTested
         step = Step.Working
         progress = 0f
+        val previous = lastRun
         job = scope.launch {
             val self = coroutineContext[Job]
             try {
+                previous?.join()
                 val out = withContext(Dispatchers.Default) {
                     val work = coroutineContext
                     Engine.run(words, pw, masking, testFirst, list, code) { p, label ->
@@ -506,6 +514,7 @@ internal class AppState {
                 pw.fill('\u0000')
             }
         }
+        lastRun = job
     }
 
     /** *Back to the result* once the copy is checked: nothing is asked, the check has done its job. */

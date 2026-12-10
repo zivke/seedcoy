@@ -25,6 +25,8 @@ differently there), a small one (360 dp wide or less), a tablet or a foldable, a
       letters alone; a whole word goes in by itself only if no other word starts the same way (`zoo`), otherwise tap
       its suggestion (`act`, `action`). A letter that starts no word gives a reject buzz and isn't typed. Holding ⌫
       deletes the letters of the word being typed and stops there; the words already in stay.
+- [ ] Back while masking, then **Mask** again at once, a few times (*changed*), best on a phone with little memory:
+      no *Couldn't finish*; the second run's progress starts only once the first has stopped.
 - [ ] Your own password (*changed*): above the second field, *Write it down now*, and the field says *Typed from your
       copy*; type it from the paper. *Use your own password?* no longer asks to write it down afterwards.
 - [ ] Leaving the app ends it (*changed*): with words typed, press Home, then open Seedcoy again: a cold start at

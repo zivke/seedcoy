@@ -14,6 +14,9 @@ package rs.zivke.seedcoy.core
 object Argon2id {
     private const val BLOCK_WORDS = 128 // 1024 bytes
     private const val SYNC_POINTS = 4
+
+    /** Blocks between progress reports inside a segment: 64 of v2's 65,536 a segment, about 1/700 of the work. */
+    const val PROGRESS_BLOCKS = 1024
     private const val VERSION = 0x13
     private const val TYPE_ID = 2
 
@@ -21,7 +24,8 @@ object Argon2id {
      * The tag for [password] and [salt], [tagLength] bytes, [iterations] passes over [memoryKib] KiB
      * in [lanes] lanes, with an optional [secret] and associated data [ad].
      *
-     * [onProgress] gets the fraction done (0..1) after each segment: 12 times at p = 1, t = 3.
+     * [onProgress] gets the fraction done (0..1) every [PROGRESS_BLOCKS] blocks and after each segment: often enough
+     * that a caller who throws from it (to cancel) stops within a fraction of a second, not a twelfth of the work.
      */
     fun hash(
         password: ByteArray,
@@ -99,6 +103,9 @@ object Argon2id {
                             val refOff = (refLane * laneLength + refCol) * BLOCK_WORDS
                             val outOff = (lane * laneLength + col) * BLOCK_WORDS
                             fill(mem, prevOff, refOff, outOff, xorInto = pass > 0, r, q)
+                            if (onProgress != null && index % PROGRESS_BLOCKS == PROGRESS_BLOCKS - 1) {
+                                onProgress((step + (index + 1).toFloat() / segment) / steps)
+                            }
                         }
                         step++
                         onProgress?.invoke(step.toFloat() / steps)

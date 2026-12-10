@@ -498,7 +498,8 @@ internal open class Texts {
     open fun bitsFair(bits: Int) = "about $bits bits at most; 8 words made with coins or dice give 88"
     open fun bitsWeak(bits: Int) =
         "about $bits bits at most. Someone who finds the masked phrase can try passwords like this by the billion."
-    open fun errorCouldntFinish(error: String) = "Couldn't finish ($error). Close other apps to free memory and try again."
+    open fun errorCouldntFinish(error: String) = "Couldn't finish ($error), most likely for lack of memory. Close Seedcoy, " +
+        "open it again and retry; if it fails again, use another phone or seedcoy.py on a computer."
 
     open fun resultSummary(masking: Boolean, n: Int, format: String) =
         if (masking) "Masked: $n words, Seedcoy $format" else "Unmasked: $n words"

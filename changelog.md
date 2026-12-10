@@ -20,6 +20,10 @@ First version.
   - The beta builds' format v1 (64 MiB, English, no check code) is withdrawn, and its labels are never reused. A
     phrase masked by a beta build unmasks with `seedcoy.py` from commit 2322231 (`git show
     2322231:tools/seedcoy.py`), which reads both.
+  - Back while masking, then Mask again at once, no longer runs two 256 MiB Argon2id at the same time (which could
+    run out of memory on a small phone): the new run waits for the old one, and Argon2id now stops within about
+    1/700 of its work when cancelled. The out-of-memory message says to reopen Seedcoy, then try another phone or
+    `seedcoy.py`, instead of "close other apps".
   - Release CI: the build job builds the APK in a fresh container after the tests, as the rebuild does.
   - Release CI: the rebuild moves from Ubuntu 22.04 (the oldest image GitHub keeps) to 26.04; `build.yml` also
     runs monthly; RELEASING.md and the summary say to sign only when all three jobs are green.
