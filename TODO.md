@@ -11,6 +11,9 @@ the record). Things to try on a phone are in [MANUAL-TESTS.md](MANUAL-TESTS.md).
       and the reason.
 - [ ] **Rebuild the dev container** from `.devcontainer/Dockerfile`. This container got libgl1, libfontconfig1 and
       fonts-dejavu-core by hand; a fresh one shows that the Dockerfile alone is enough (`make test-shared`).
+- [ ] **Ubuntu's packages to a snapshot date** (board A13): `apt-get update --snapshot <YYYYMMDDTHHMMSSZ>` in the
+      Dockerfile, so two image builds get the same JDK and Python. Not done in the container: it can't build the
+      image to check that the snapshot works. Then the README's *Not pinned* line changes.
 - [ ] **Run [MANUAL-TESTS.md](MANUAL-TESTS.md) on a phone** with `make build-test`, at least the parts marked
       *changed*.
 

@@ -40,9 +40,9 @@ ARG ANDROID_BUILD_TOOLS=36.0.0
 # apksigner (the script and its jar; verifies the signature).
 # sdkmanager installs whatever revision Google's index currently lists, so a new revision
 # fails the build here instead of slipping in. Change them with the ARGs above.
-# android.jar of android-37.1: not pinned yet (SeedTag pins android-37.0's). The build prints its SHA-256: put it
-# here after checking it, and it's checked from then on.
-ARG ANDROID_JAR_SHA256=
+# android.jar of android-37.1 (r1): it shapes the APK (manifest attributes, R8's library), so a different one would
+# build a different app. Read in the dev container on 2026-12-09 and 2026-12-10 (the board's SC seat, then again).
+ARG ANDROID_JAR_SHA256=d827b4304f0144ad6332f7a236ccf0659f6bd845f5ba739db475d9e822272c85
 ARG LAMBDA_STUBS_SHA256=2feb8df434cae3218ed9ffe9bae01ddec101d1dc5e12824c4209f61e283e0d3d
 ARG AAPT2_SHA256=1a6a396b9cd071f7040071fdd108718cb98c3c9f4960044f373b288993d19eb7
 ARG APKSIGNER_SHA256=b47549e373b895ce6ca620d0c7887e674d9615ffa837a86ac601dcfd04adb0f0

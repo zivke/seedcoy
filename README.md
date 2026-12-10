@@ -359,8 +359,8 @@ Everything the build downloads is checked against a pinned checksum, so a tamper
   (`make deps-metadata-ios`). Until they are, iOS builds verify leniently: what's recorded is checked, what isn't is
   allowed, and `make ios-build` says so.
 - **Dev container:** the base image is pinned by digest, and the Android command-line tools zip and the SDK files the
-  build reads (`core-lambda-stubs.jar`, aapt2, apksigner) are checked against SHA-256s in the Dockerfile; `sdkmanager`
-  checks the SDK packages itself.
+  build reads (`android.jar`, `core-lambda-stubs.jar`, aapt2, apksigner) are checked against SHA-256s in the
+  Dockerfile; `sdkmanager` checks the SDK packages itself.
 - **Workflows:** every action is pinned by commit SHA, with read-only permissions, on GitHub's own runners;
   `make check-workflows` (part of `make check`) enforces it. `test.yml` runs the tests on every branch push that
   changes more than Markdown (SAFETY-LEVELS.md counts, since a test reads it), and weekly on `main`, so a pinned
@@ -375,7 +375,12 @@ Everything the build downloads is checked against a pinned checksum, so a tamper
   pushed `v*` tag, or when started by hand, in an image built from the same Dockerfile, and shows the APK's SHA-256
   in the run's summary. The APK records the commit it was built from (`META-INF/version-control-info.textproto`), so
   build from a real clone, not a worktree or an archive. If two hashes differ, unzip both APKs and `diff -r` them
-  before signing anything.
+  before signing anything. The second build runs on purpose elsewhere: another checkout path, time zone, umask
+  and CPU count.
+- **Comparing with a release:** build the release's tag in the dev container (`make build`), then
+  `python3 -I -S tools/compare-apk.py seedcoy.apk seedcoy-unsigned.apk`. Signing adds the signature block and pads
+  stored entries for alignment; the script compares what the app is made of, entry by entry (names, order,
+  compression and the stored bytes), and says IDENTICAL or DIFFERENT. Standard library only.
 
 Not pinned: Claude Code's installer in `post-create.sh` and Ubuntu's packages (signed by Ubuntu's apt keys). Neither
 is part of the app, and the release key isn't in the container.

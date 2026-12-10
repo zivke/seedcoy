@@ -20,6 +20,8 @@ First version.
   - The beta builds' format v1 (64 MiB, English, no check code) is withdrawn, and its labels are never reused. A
     phrase masked by a beta build unmasks with `seedcoy.py` from commit 2322231 (`git show
     2322231:tools/seedcoy.py`), which reads both.
+  - Build integrity: `android.jar` pinned in the Dockerfile; the second CI build runs elsewhere on purpose (path,
+    time zone, umask, CPU count); `tools/compare-apk.py` tells whether a signed release is your own build.
   - Heir sheet: a row for the version of the `seedcoy.py` kept with it, and where to download that version if the
     copies are lost. RELEASING.md: immutable releases, and the tag key's fingerprint in README and the notes.
   - The self-test before the first mask also checks the phone's NFKD: every non-ASCII character the keyboard

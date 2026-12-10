@@ -7,8 +7,9 @@
 # (RELEASING.md). No secrets: nothing here can sign anything.
 #
 # A second job builds the same commit on another runner image (another Ubuntu, so another kernel and Docker), and
-# the run fails unless both APKs are byte-identical: a check, on every tag, that the build is reproducible, which is
-# what lets anyone (or F-Droid) rebuild a release and compare.
+# on purpose somewhere else: another checkout path, time zone, umask and CPU count, as a stranger's machine would
+# differ. The run fails unless both APKs are byte-identical: a check, on every tag, that the build is reproducible,
+# which is what lets anyone (or F-Droid) rebuild a release and compare (tools/compare-apk.py).
 name: build
 
 on:
@@ -78,10 +79,11 @@ jobs:
       - name: Build the dev container image
         run: docker build -t seedcoy-dev .devcontainer
 
-      - name: The unsigned release APK, again
+      - name: The unsigned release APK, again, somewhere else
         run: |
           chmod -R a+rwX .
-          docker run --rm -v "$PWD:/src" -w /src seedcoy-dev make build
+          docker run --rm -v "$PWD:/home/vscode/elsewhere/seedcoy" -w /home/vscode/elsewhere/seedcoy \
+            -e TZ=Asia/Kathmandu --cpus 2 seedcoy-dev sh -c 'umask 002 && make build'
 
       - name: SHA-256
         id: sum
