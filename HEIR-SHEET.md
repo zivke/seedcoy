@@ -16,7 +16,7 @@ The masked words alone, or the password alone, give nothing. **With the masked w
 anyone can take the real wallet's funds**, so keep both safe and never give them to anyone who offers to "help".
 
 The words were masked with Seedcoy, a free app for Android and iOS (github.com/zivke/seedcoy). They can be unmasked
-with that app, or with `seedcoy.py`, a small program for any computer with Python 3.
+with that app, or with `seedcoy.py`, a small program for any computer with Python 3.9 or newer.
 
 **Every password unmasks every phrase:** a wrong password gives other, valid-looking words. Only the **check code**
 (section 3) tells a wrong password apart: typed in with it, a wrong one is refused. Without the code, the only test
@@ -66,7 +66,7 @@ Do this somewhere private, with no cameras, ideally on a device that's offline.
 
 **With a computer:**
 
-1. Install Python 3 (python.org). Copy `seedcoy.py` from the USB stick or type it from the printout. Check it:
+1. Install Python 3.9 or newer (python.org; `python3 --version` shows the one you have). Copy `seedcoy.py` from the USB stick or type it from the printout. Check it:
    `sha256sum seedcoy.py` (on Windows: `certutil -hashfile seedcoy.py SHA256`) must print the SHA-256 in section 3.
 2. Disconnect the computer from the internet. Run `python3 -I seedcoy.py unmask` (on Windows `py` instead of
    `python3`). Type the masked words, then the check code from section 3 when asked, then the password; the words

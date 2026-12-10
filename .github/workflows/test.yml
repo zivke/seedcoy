@@ -42,6 +42,21 @@ jobs:
       # the runner's tool cache (no extra action), with the hash-pinned packages. If they have no wheel for it yet,
       # that's when the standard-library recovery path matters: the tests that need no package run, the slow
       # built-in Argon2id one included, and a warning says what was left out.
+      # And on the oldest, with only the standard library (the packages' wheels may not cover it): what an heir with
+      # an old Mac or Debian has. It must be at most seedcoy.py's MIN_PYTHON, or the minimum isn't tested.
+      - name: seedcoy.py on the oldest Python in the runner's tool cache
+        run: |
+          py="$(ls -d /opt/hostedtoolcache/Python/3.*/x64 2>/dev/null | sort -V | head -n 1)"
+          if [ -z "$py" ]; then echo "::warning::no Python in the runner's tool cache; skipped"; exit 0; fi
+          "$py/bin/python3" --version
+          min="$(sed -n 's/^MIN_PYTHON = (\([0-9]*\), \([0-9]*\))$/\1.\2/p' tools/seedcoy.py)"
+          old="$("$py/bin/python3" -c 'import sys; print("%d.%d" % sys.version_info[:2])')"
+          if [ "$(printf '%s\n%s\n' "$old" "$min" | sort -V | head -n 1)" != "$old" ] && [ "$old" != "$min" ]; then
+            echo "::warning::the oldest Python here is $old, newer than seedcoy.py's minimum $min: the minimum is untested"
+          fi
+          SEEDCOY_SLOW=1 "$py/bin/python3" -I -S tools/test_seedcoy.py \
+            Bip39 Feistel KotlinVectors ApkCert Argon2.test_rfc9106 Argon2.test_builtin_small Argon2.test_builtin_v2
+
       - name: seedcoy.py on the newest Python in the runner's tool cache
         run: |
           py="$(ls -d /opt/hostedtoolcache/Python/3.*/x64 2>/dev/null | sort -V | tail -n 1)"
@@ -50,7 +65,7 @@ jobs:
           if ! "$py/bin/python3" -m pip install --require-hashes --only-binary :all: --target "$RUNNER_TEMP/py-new" -r tools/requirements-ci.txt; then
             echo "::warning::the pinned packages don't install on $("$py/bin/python3" --version); only the tests that need no package"
             SEEDCOY_SLOW=1 "$py/bin/python3" -I -S -W error tools/test_seedcoy.py \
-              Bip39 Feistel KotlinVectors ApkCert Argon2.test_rfc9106 Argon2.test_builtin_small Argon2.test_builtin_v1
+              Bip39 Feistel KotlinVectors ApkCert Argon2.test_rfc9106 Argon2.test_builtin_small Argon2.test_builtin_v2
             exit $?
           fi
           PYTHONPATH="$RUNNER_TEMP/py-new" "$py/bin/python3" -W error tools/test_seedcoy.py

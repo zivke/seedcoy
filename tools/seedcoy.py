@@ -1472,7 +1472,10 @@ def _f(fmt: Format, key: bytes, n: int, i: int, x: bytes) -> bytes:
 
 
 def _xor(a: bytes, b: bytes) -> bytes:
-    return bytes(x ^ y for x, y in zip(a, b, strict=True))
+    # Not zip(strict=True): that needs Python 3.10, and this file runs on 3.9 (MIN_PYTHON).
+    if len(a) != len(b):
+        raise ValueError("_xor: lengths differ")
+    return bytes(x ^ y for x, y in zip(a, b))
 
 
 def mask_entropy(entropy: bytes, key: bytes, fmt: Format = CURRENT) -> bytes:
@@ -2132,5 +2135,12 @@ def main(argv: "list[str]") -> int:
     return 64
 
 
+# The oldest Python this file is tested on (CI, .github/workflows/test.yml): a Mac's Command Line Tools have 3.9.
+MIN_PYTHON = (3, 9)
+
 if __name__ == "__main__":
+    if sys.version_info < MIN_PYTHON:
+        print(f"seedcoy.py needs Python {MIN_PYTHON[0]}.{MIN_PYTHON[1]} or newer; this is "
+              f"{sys.version_info[0]}.{sys.version_info[1]}. Install a newer one from python.org.", file=sys.stderr)
+        sys.exit(64)
     sys.exit(main(sys.argv[1:]))
