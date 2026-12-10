@@ -16,12 +16,14 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,20 +34,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.isSensitiveData
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import rs.zivke.seedcoy.core.KeyboardLayout
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.Density
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.foundation.layout.heightIn
 
 // The app's own keyboards (from SeedTag). There are no text fields anywhere, so the system keyboard never
 // opens, and no keyboard app, clipboard or autofill service ever sees a word or a password.
@@ -101,9 +102,15 @@ internal fun Suggestions(words: List<String>, onPick: (String) -> Unit) = Keyboa
                 Modifier.clip(RoundedCornerShape(8.dp))
                     .background(MaterialTheme.colorScheme.primaryContainer)
                     .clickable(role = Role.Button) { onPick(w) }
+                    .semantics { isSensitiveData = true } // a word: see WordGrid
                     .padding(horizontal = 14.dp, vertical = 8.dp),
             ) {
-                Text(w, color = MaterialTheme.colorScheme.onPrimaryContainer, fontSize = 16.sp)
+                Text(
+                    w,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    fontSize = 16.sp,
+                    modifier = Modifier.semantics { isSensitiveData = true },
+                )
             }
         }
     }
@@ -162,6 +169,7 @@ private fun Key(
             .semantics {
                 spoken?.let { contentDescription = it }
                 state?.let { stateDescription = it }
+                isSensitiveData = true // the keys typed spell a secret: see WordGrid
             }
             .clickable(interactionSource = interaction, indication = LocalIndication.current, role = Role.Button) {
                 if (repeated) {
@@ -175,7 +183,7 @@ private fun Key(
     ) {
         Text(
             label,
-            modifier = if (spoken != null) Modifier.clearAndSetSemantics {} else Modifier,
+            modifier = if (spoken != null) Modifier.clearAndSetSemantics {} else Modifier.semantics { isSensitiveData = true },
             fontSize = if (label.length > 1 && kind != KeyKind.Char) 14.sp else 18.sp,
             color = fg,
             maxLines = 1,

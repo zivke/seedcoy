@@ -20,6 +20,9 @@ First version.
   - The beta builds' format v1 (64 MiB, English, no check code) is withdrawn, and its labels are never reused. A
     phrase masked by a beta build unmasks with `seedcoy.py` from commit 2322231 (`git show
     2322231:tools/seedcoy.py`), which reads both.
+  - Android 14+: every node that shows or speaks a word, a letter or the password is marked sensitive, so
+    accessibility services that aren't tools get neither the node nor its events (Compose flags events by the
+    node, not the window). A test walks the drawn screens' semantics.
   - *Check what I wrote*: a code typed with a dash or a space (`4G-J8`) isn't judged before its 4th code character;
     *Next steps* ask to add the code to the password's copies before checking them; the texts on a difference say
     to fix what was typed, or the paper if it's wrong there.

@@ -17,12 +17,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -34,22 +34,23 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.isSensitiveData
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import rs.zivke.seedcoy.core.Bip39
 import rs.zivke.seedcoy.core.WordList
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
 
 /**
  * The word count and the word list, then the words in a numbered grid; the word being typed is highlighted. A check
@@ -211,7 +212,9 @@ internal fun WordGrid(
                             .background(if (active) c.primaryContainer else c.surfaceContainer)
                             .border(1.dp, if (active) c.primary else Color.Transparent, RoundedCornerShape(8.dp))
                             .then(if (onTap != null) Modifier.clickable(role = Role.Button, onClickLabel = tapLabel) { onTap(i) } else Modifier)
-                            .clearAndSetSemantics { contentDescription = spoken(i) }
+                            // Sensitive: on Android 14+, Compose marks a node's events and info for accessibility
+                            // services that aren't tools by the node's own flag, not the window's.
+                            .clearAndSetSemantics { contentDescription = spoken(i); isSensitiveData = true }
                             .padding(horizontal = 8.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -263,7 +266,7 @@ internal fun SecretField(
                 .clip(RoundedCornerShape(8.dp))
                 .background(c.surfaceContainer)
                 .border(if (active) 1.5.dp else 1.dp, if (active) c.primary else c.outlineVariant, RoundedCornerShape(8.dp))
-                .semantics { if (active) stateDescription = T.typingHere }
+                .semantics { if (active) stateDescription = T.typingHere; isSensitiveData = true }
                 .clickable(onClickLabel = T.typeHere) { password.select(field) }
                 .padding(start = 14.dp, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -274,7 +277,10 @@ internal fun SecretField(
                 fontFamily = FontFamily.Monospace,
                 fontSize = 16.sp,
                 modifier = Modifier.weight(1f).padding(vertical = 12.dp)
-                    .then(if (reveal) Modifier else Modifier.clearAndSetSemantics { contentDescription = T.charactersHidden(chars.length) }),
+                    .then(
+                        if (reveal) Modifier.semantics { isSensitiveData = true }
+                        else Modifier.clearAndSetSemantics { contentDescription = T.charactersHidden(chars.length); isSensitiveData = true },
+                    ),
             )
             TextButton(onClick = { reveal = !reveal }) { Text(if (reveal) T.hide else T.show) }
         }
