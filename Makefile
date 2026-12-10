@@ -73,8 +73,8 @@ test-slow:
 # different classes.dex, which would fail sign-release.sh --expect.
 build: wrapper-check
 	@# The APK records HEAD; built from a changed tree, it holds what HEAD doesn't.
-	@# .claude/ (Claude Code's local settings and skills) isn't part of the app: it doesn't count as a change.
-	@if [ -n "$$(git status --porcelain -- . ':!.claude' 2>/dev/null)" ]; then \
+	@# Claude Code's .claude/settings.local.json is in .gitignore, so it never counts; its tracked skills do.
+	@if [ -n "$$(git status --porcelain 2>/dev/null)" ]; then \
 		echo "!! ================================================================================"; \
 		echo "!! Uncommitted changes: this APK records commit $$(git rev-parse --short HEAD) but holds them too."; \
 		echo "!! Fine for trying it on a phone; never sign or publish it. Commit first for a release."; \
