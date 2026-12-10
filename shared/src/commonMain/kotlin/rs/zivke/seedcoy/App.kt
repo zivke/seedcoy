@@ -587,6 +587,7 @@ private fun ColumnScope.OwnPassword(state: AppState, onSubmit: () -> Unit) {
                     T.techHowRated,
                     listOf(
                         T.techRatedTyped,
+                        T.techRatedChosenWords,
                         if (state.diceWords) T.techRatedDice
                         else T.techRatedWords,
                         T.techRatedScale(AppState.MIN_BITS, AppState.STRONG_BITS),

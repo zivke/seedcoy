@@ -13,6 +13,12 @@ object Passphrase {
     const val BITS_PER_WORD = 11
 
     /**
+     * At most this much a word for words the user chose: sentences, quotes and lyrics are guessed word by word, from
+     * lists, so their letters count for little.
+     */
+    const val CHOSEN_WORD_BITS = 7
+
+    /**
      * [words] distinct words, none of them in [exclude] (the phrase being masked), separated by single
      * spaces. [randomBelow] must be a secure random generator: it returns an Int in 0 until its argument.
      */
@@ -35,16 +41,17 @@ object Passphrase {
     /**
      * A rough upper bound on the strength of a password the user typed, for the warning only. Random BIP39
      * words can't be told from chosen ones, so a password made of them gets [BITS_PER_WORD] only when the app
-     * generated it ([generated]); otherwise every distinct character class counts, people being predictable.
+     * generated it ([generated]); otherwise every distinct character class counts, people being predictable. A word
+     * password (its key form: lower case, one space apart) gets at most [CHOSEN_WORD_BITS] a word.
      */
     fun estimateBits(chars: CharArray, length: Int, generated: Boolean): Int {
         if (length == 0) return 0
-        if (generated) {
-            var words = 1
-            for (i in 0 until length) if (chars[i] == ' ') words++
-            return words * BITS_PER_WORD
-        }
-        return chosenBits(chars, length)
+        var words = 1
+        for (i in 0 until length) if (chars[i] == ' ') words++
+        if (generated) return words * BITS_PER_WORD
+        val chosen = chosenBits(chars, length)
+        val wordsOnly = words >= 2 && (0 until length).all { chars[it] == ' ' || chars[it] in 'a'..'z' }
+        return if (wordsOnly) minOf(chosen, words * CHOSEN_WORD_BITS) else chosen
     }
 
     /**
@@ -54,7 +61,7 @@ object Passphrase {
      */
     fun estimateBitsDiceWords(chars: CharArray, length: Int): Int {
         val words = bip39WordCount(chars, length)
-        return if (words > 0) words * BITS_PER_WORD else chosenBits(chars, length)
+        return if (words > 0) words * BITS_PER_WORD else estimateBits(chars, length, generated = false)
     }
 
     /** How many words [chars] holds if it's distinct BIP39 words in lower case, one space apart; 0 if it isn't. */

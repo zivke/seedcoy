@@ -408,7 +408,9 @@ internal class AppState {
         return when {
             password.generated -> Strength(3, T.strong, T.bitsRandom(bits))
             bits >= STRONG_BITS && diceWords && listed -> Strength(3, T.strong, T.bitsDice(bits))
-            bits >= STRONG_BITS -> Strength(3, T.strong, T.bitsAtMost(bits))
+            // Typed and not made with dice: never more than fair. Its bits are a ceiling, and quotes, lyrics and
+            // sayings, long as they are, are tried first.
+            bits >= STRONG_BITS -> Strength(2, T.fair, T.bitsAtMost(bits))
             bits >= MIN_BITS -> Strength(2, T.fair, T.bitsFair(bits))
             else -> Strength(
                 1, T.weak,

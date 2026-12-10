@@ -626,6 +626,9 @@ class ConfirmTest {
         typeBoth("abandon zoo about")
         assertEquals(listOf(1, 3), s.password.sharedWith(s.phrase.words))
         assertEquals(1, s.passwordStrength()!!.bars)
+        typeBoth("We hold these truths to be self-evident, that all men are created equal!")
+        assertEquals(2, s.passwordStrength()!!.bars) // long, but typed: never more than fair
+        typeBoth("abandon zoo about")
         val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Unconfined)
         s.submit(scope)
         assertEquals(Confirm.UsePassword, s.confirm) // asked, weak or not

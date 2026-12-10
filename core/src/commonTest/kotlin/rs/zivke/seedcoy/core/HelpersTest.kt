@@ -47,6 +47,9 @@ class HelpersTest {
         val weak = "password".toCharArray()
         assertTrue(Passphrase.estimateBits(weak, weak.size, generated = false) < 20)
         assertEquals(0, Passphrase.estimateBits(CharArray(0), 0, generated = false))
+        // A sentence of chosen words: at most 7 bits a word, however many letters (it was 86).
+        val fox = "the quick brown fox jumps over the lazy dog".toCharArray()
+        assertEquals(63, Passphrase.estimateBits(fox, fox.size, generated = false))
     }
 
     @Test

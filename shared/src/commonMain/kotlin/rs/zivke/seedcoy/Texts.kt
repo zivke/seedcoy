@@ -74,6 +74,7 @@ internal open class Texts {
     open val techWordPassword = "A password of two or more words of the letters a–z only is read in lower case, one " +
         "space apart; any other password, every character as typed."
     open val techRatedWords = "BIP39 words: rated as typed text below Paranoid, since they may be chosen."
+    open val techRatedChosenWords = "A password of words only: at most 7 bits a word, as chosen words are guessed whole."
     open val ownRepeatIntro = "Then type it below from what you wrote, not from memory: that's how you know your copy is right."
     open val straySpacesOwn = "It starts or ends with a space, or has two spaces in a row. On paper they can't be seen, and the " +
         "password must be typed exactly: remove them."
@@ -480,7 +481,7 @@ internal open class Texts {
             "to it. The label stops anyone, you included, from taking it for a seed phrase. Nobody can recover it, not " +
             "even Seedcoy."
     open fun suggestedHidden(n: Int) = "Suggested password · $n words, hidden"
-    open fun techRatedScale(min: Int, strong: Int) = "Weak < $min bits ≤ fair < $strong ≤ strong."
+    open fun techRatedScale(min: Int, strong: Int) = "Weak < $min bits ≤ fair; strong from $strong bits, for random words only."
     open fun sharedWords(at: List<Int>) =
         "${positions(at)} of the password ${if (at.size == 1) "is" else "are"} also in your seed phrase. Whoever " +
             "guesses the password is helped by every word they can see: pick other words."
@@ -489,7 +490,8 @@ internal open class Texts {
             "password is made only of list words: check against your copy."
     open fun bitsRandom(bits: Int) = "about $bits bits, made at random"
     open fun bitsDice(bits: Int) = "about $bits bits, if you made the words with coins or dice"
-    open fun bitsAtMost(bits: Int) = "about $bits bits at most"
+    open fun bitsAtMost(bits: Int) = "about $bits bits at most, and less if it's a quote, a lyric, a saying or a name: " +
+        "those are tried first. Only random words (coins, dice or the suggestion) are rated strong."
     open fun bitsFair(bits: Int) = "about $bits bits at most; 8 words made with coins or dice give 88"
     open fun bitsWeak(bits: Int) =
         "about $bits bits at most. Someone who finds the masked phrase can try passwords like this by the billion."
