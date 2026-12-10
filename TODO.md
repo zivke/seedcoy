@@ -6,6 +6,9 @@ the record). Things to try on a phone are in [MANUAL-TESTS.md](MANUAL-TESTS.md).
 ## Now
 
 - [ ] **Push `main`** (the maintainer, VS Code's Source Control). Everything since the last push is local.
+- [ ] **Run `build.yml` by hand on `main`** (Actions › build › Run workflow): it has never run, and the release
+      path (R8, `check-apk.sh`, upload-artifact, the 26.04 rebuild elsewhere) runs nowhere else. All three jobs
+      should be green; from now on it also runs monthly.
 - [ ] **Watch the next `test.yml` run.** `ScreensTest` failed in CI because the image lacked libGL and fontconfig
       (fixed in the Dockerfile, 9fbff76, never run in CI yet). If it still fails, the log now names every screen
       and the reason.

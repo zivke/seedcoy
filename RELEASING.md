@@ -124,8 +124,10 @@ The first release is the exception (see below).
 
 ## 2. Check CI before tagging
 
-In the GitHub repository: Actions › build › **Run workflow** on `main`. When it's done, its summary shows the
-SHA-256 of `seedcoy-unsigned.apk` for the release commit.
+In the GitHub repository: Actions › build › **Run workflow** on `main`. Wait for **all three jobs** (build, rebuild,
+reproducible) to be green, and the summary to say *Reproducible*; a red run whose build job is green still shows a
+hash and an artifact, so don't go by those alone. The summary shows the SHA-256 of `seedcoy-unsigned.apk` for the
+release commit.
 - **Same as the container's `make build`:** the build is reproducible, so the tag's run will give the same hash.
 - **Different:** stop and don't tag. Download the run's artifact, unzip both APKs and `diff -r` them (or use
   diffoscope), fix the cause, and make a new release commit.
@@ -171,6 +173,9 @@ The pushed tag starts the workflow. On GitHub's run page for it:
   build itself writes.
 - **One run:** there is exactly one run for the tag. Several runs, or none, means stop: something re-ran, moved or
   deleted it.
+
+- **All three jobs green:** build, rebuild and reproducible, and the summary says *Reproducible*. A red
+  reproducible job means don't sign, even though the build job's hash and artifact are there.
 
 This check is the only link between your tag and the APK; no script can make it for you. Then:
 - **Hash:** copy the SHA-256 from the summary. It should also equal the container's from step 1.
