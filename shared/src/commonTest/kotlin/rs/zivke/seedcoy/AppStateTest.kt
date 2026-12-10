@@ -277,6 +277,14 @@ class AppStateTest {
         s.password.backspace()
         s.password.type(code.last().lowercaseChar()) // as typed: any case
         assertEquals(true, s.checkCodeMatches())
+        // Written with a dash or a space: not judged until its 4th code character.
+        repeat(4) { s.password.backspace() }
+        code.take(2).forEach { s.password.type(it) }
+        s.password.type('-')
+        s.password.type(code[2])
+        assertNull(s.checkCodeMatches()) // "4G-J": 3 code characters
+        s.password.type(code[3])
+        assertEquals(true, s.checkCodeMatches())
         s.finishCheck()
         assertEquals(Step.Result, s.step)
         assertTrue(s.password.code.isEmpty())

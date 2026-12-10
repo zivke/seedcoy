@@ -133,7 +133,8 @@ internal open class Texts {
     open val checkIntro = "Type the masked phrase from your written copy, then the check code from the password's copy."
     open val checkCodeYourCopy = "Check code, as on the password's copy"
     open val codeCopyMatches = "✓ The check code matches too."
-    open val codeCopyDiffers = "The check code differs: correct it on the password's copies."
+    open val codeCopyDiffers = "This differs from the result's check code. If your copy says what you typed, correct the " +
+        "copy (Back to the result shows the code); if not, fix what you typed."
     open val copyMatches = "✓ Your copy matches."
     open val backToResult = "Back to the result"
     open val aboutFreeOpenSource = "Free and open source, GPL-3.0"
@@ -528,7 +529,8 @@ internal open class Texts {
     } else {
         "Then restart the phone before it goes back online: some malware doesn't survive a restart."
     }
-    open fun copyDiffers(at: List<Int>) = "Your copy differs at word ${at.joinToString(", ")}. Correct it."
+    open fun copyDiffers(at: List<Int>) = "Your copy differs at word ${at.joinToString(", ")}. Tap the word to retype " +
+        "it, or correct your paper if it's wrong there."
     open fun techKey(format: String, t: Int, mib: Int, p: Int, bytes: Int) =
         "Key: Argon2id of the NFKD password, salt \"seedcoy-$format-salt\", t $t, $mib MiB, p $p, $bytes bytes."
     open fun techRounds(rounds: Int) = "Then $rounds rounds of an HMAC-SHA256 Feistel network over the entropy (128 to 256 bits)."

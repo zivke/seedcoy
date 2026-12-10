@@ -248,13 +248,14 @@ internal fun passwordAdvice(level: SafetyLevel?): Advice? = when {
 internal fun nextSteps(level: SafetyLevel?, canClose: Boolean): List<Advice> {
     if (level == null) return emptyList()
     return buildList {
+        // The code first: Check what I wrote asks for it from the password's copy.
+        add(Advice(T.adviceCodeTitle, T.adviceCodeText(Seedcoy.FORMAT)))
         add(
             Advice(
                 T.adviceCheckTitle,
                 T.adviceCheckText,
             ),
         )
-        add(Advice(T.adviceCodeTitle, T.adviceCodeText(Seedcoy.FORMAT)))
         add(
             Advice(
                 T.adviceApartTitle,

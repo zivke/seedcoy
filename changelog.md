@@ -20,6 +20,9 @@ First version.
   - The beta builds' format v1 (64 MiB, English, no check code) is withdrawn, and its labels are never reused. A
     phrase masked by a beta build unmasks with `seedcoy.py` from commit 2322231 (`git show
     2322231:tools/seedcoy.py`), which reads both.
+  - *Check what I wrote*: a code typed with a dash or a space (`4G-J8`) isn't judged before its 4th code character;
+    *Next steps* ask to add the code to the password's copies before checking them; the texts on a difference say
+    to fix what was typed, or the paper if it's wrong there.
   - Back while masking, then Mask again at once, no longer runs two 256 MiB Argon2id at the same time (which could
     run out of memory on a small phone): the new run waits for the old one, and Argon2id now stops within about
     1/700 of its work when cancelled. The out-of-memory message says to reopen Seedcoy, then try another phone or

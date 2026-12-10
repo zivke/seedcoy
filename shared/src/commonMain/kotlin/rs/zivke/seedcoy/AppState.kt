@@ -536,14 +536,18 @@ internal class AppState {
         step = Step.Check
     }
 
-    /** The check code typed from the password's copy: null until it's 4 characters, then whether it's the result's. */
+    /**
+     * The check code typed from the password's copy: null until 4 code characters are typed (spaces and dashes, which
+     * a written code may have, don't count: "4G-J" isn't finished), then whether it's the result's.
+     */
     fun checkCodeMatches(): Boolean? {
         @Suppress("UNUSED_VARIABLE")
         val v = password.version
         val typed = password.checkCode()
+        val characters = password.code.use { chars, length -> (0 until length).count { chars[it] != ' ' && chars[it] != '-' } }
         return when {
             typed != null -> typed == resultCode
-            password.code.length >= Seedcoy.CHECK_LENGTH -> false // 4 or more characters, but not a code
+            characters >= Seedcoy.CHECK_LENGTH -> false // 4 or more characters, but not a code
             else -> null
         }
     }
