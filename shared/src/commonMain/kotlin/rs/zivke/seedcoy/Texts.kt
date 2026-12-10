@@ -74,7 +74,7 @@ internal open class Texts {
     open val techWordPassword = "A password of two or more words of the letters a–z only is read in lower case, one " +
         "space apart; any other password, every character as typed."
     open val techRatedWords = "BIP39 words: rated as typed text below Paranoid, since they may be chosen."
-    open val passwordAgain = "Password again"
+    open val ownRepeatIntro = "Then type it below from what you wrote, not from memory: that's how you know your copy is right."
     open val straySpacesOwn = "It starts or ends with a space, or has two spaces in a row. On paper they can't be seen, and the " +
         "password must be typed exactly: remove them."
     open val suggestStrongInstead = "Suggest a strong password instead"
@@ -269,8 +269,8 @@ internal open class Texts {
     open val qWeakAction = "Use it anyway"
     open val qUseOwnTitle = "Use your own password?"
     open val qUseOwnText = "Seedcoy can't tell how you made it: only a random one (coins, dice) is as strong as the meter says. " +
-        "Made-up passwords are guessed from lists that serve against every masked phrase at once. Write it down twice, " +
-        "away from the masked phrase, before you go on."
+        "Made-up passwords are guessed from lists that serve against every masked phrase at once. Keep both written " +
+        "copies away from the masked phrase."
     open val qUseOwnAction = "Mask with it"
     open val qClearWordTitle = "Clear the word?"
     open val qClearWordsTitle = "Clear the words?"

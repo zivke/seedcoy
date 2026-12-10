@@ -593,7 +593,11 @@ private fun ColumnScope.OwnPassword(state: AppState, onSubmit: () -> Unit) {
                     ),
                 )
             }
-            SecretField(T.passwordAgain, pw, PwField.Confirm, revealDefault = false)
+            // As with a suggested password: written down first, then typed again from the paper, so the copy that
+            // will be the only one once the real phrase is gone is the one that's checked.
+            Notice(T.writePasswordText(Seedcoy.FORMAT), NoticeKind.Warning, title = T.writeItDownNow)
+            Text(T.ownRepeatIntro, style = MaterialTheme.typography.bodyMedium)
+            SecretField(T.typedFromCopy, pw, PwField.Confirm, revealDefault = false)
             MatchLine(state)
             if (pw.straySpaces()) {
                 Notice(
