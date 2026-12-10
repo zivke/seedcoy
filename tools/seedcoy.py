@@ -1316,7 +1316,23 @@ WORDLISTS = {name: [unicodedata.normalize("NFKD", w) for w in text.split()]
                                 ("italian", _ITALIAN), ("portuguese", _PORTUGUESE), ("spanish", _SPANISH))}
 WORDLIST = WORDLISTS["english"]
 _INDEXES = {name: {_typed(w): i for i, w in enumerate(ws)} for name, ws in WORDLISTS.items()}
-assert all(len(ws) == 2048 and len(_INDEXES[n]) == 2048 for n, ws in WORDLISTS.items())
+
+# SHA-256 of each list as bitcoin/bips publishes it (bip-0039/<language>.txt: the 2048 words in NFKD, one a line,
+# LF, a newline after the last); FORMAT.md section 7. Checked at every start: a copy of this file typed from a
+# printout with a slip in a list would otherwise give wrong words without a word of warning.
+WORDLIST_SHA256 = {
+    "english": "2f5eed53a4727b4bf8880d8f3f199efc90e58503646d9ff8eff3a2ed3b24dbda",
+    "czech": "7e80e161c3e93d9554c2efb78d4e3cebf8fc727e9c52e03b83b94406bdcc95fc",
+    "french": "ebc3959ab7801a1df6bac4fa7d970652f1df76b683cd2f4003c941c63d517e59",
+    "italian": "d392c49fdb700a24cd1fceb237c1f65dcc128f6b34a8aacb58b59384b5c648c2",
+    "portuguese": "2685e9c194c82ae67e10ba59d9ea5345a23dc093e92276fc5361f6667d79cd3f",
+    "spanish": "46846a5a0139d1e3cb77293e521c2865f7bcdb82c44e8d0a06a2cd0ecba48c0b",
+}
+for _name, _words in WORDLISTS.items():
+    if len(_words) != 2048 or len(_INDEXES[_name]) != 2048 or \
+            hashlib.sha256(("\n".join(_words) + "\n").encode()).hexdigest() != WORDLIST_SHA256[_name]:
+        raise SystemExit(f"seedcoy.py: its {_name.capitalize()} word list isn't BIP39's (FORMAT.md section 7). This copy "
+                         "is damaged or was mistyped: get another one.")
 
 
 # ---------------------------------------------------------------- BIP39 ----
@@ -1602,7 +1618,8 @@ V2_ROWS = (
     ("zero-12", "english", SELFTEST_PASSWORD, " ".join(SELFTEST_WORDS)),
     ("words", "english", "angry crater lizard sample orbit velvet donkey frame", None),
     ("nfkd-composed", "english", "pässwörd über ß", None),
-    ("nfkd-decomposed", "english", "pässwörd über ß", None),
+    # Fully decomposed, written as escapes so no editor recomposes it: the same P and key as the composed row.
+    ("nfkd-decomposed", "english", "pa\u0308sswo\u0308rd u\u0308ber \u00df", None),
     ("czech", "czech", "angry crater lizard sample orbit velvet donkey frame", None),
     ("french", "french", "angry crater lizard sample orbit velvet donkey frame", None),
     ("italian", "italian", "angry crater lizard sample orbit velvet donkey frame", None),
@@ -1619,6 +1636,9 @@ V2_ROWS = (
     ("words-digit", "english", "Angry crater 7", None),
     ("words-accent", "english", "Angry crate\u0301r", None),
     ("words-fullwidth", "english", "\uff21ngry crater", None),
+    # NFKD before the word rule: a no-break and an ideographic space become spaces, ligatures letters.
+    ("words-nbsp", "english", "angry\u00a0crater\u3000lizard", None),
+    ("words-ligature", "english", "\ufb01ne \ufb02ag", None),
 )
 
 

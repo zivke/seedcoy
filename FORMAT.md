@@ -45,9 +45,12 @@ F(i, X)    = first h bytes of HMAC-SHA256(key = K,
 A **word password** is N made only of the letters `A`–`Z`, `a`–`z` and spaces (U+0020), with at least two words
 (runs of letters). Its words are joined with single spaces, with none at either end, and put in lower case: "Angry  CRATER lizard "
 and "angry crater lizard" give the same P. Writing a password down loses its capitals and
-spacing more often than anything else, and a phrase of words has little to lose from them. Any other N (one word,
-a digit, a symbol, an accent, any other space character) is P as it is: every character counts. The app says so when
-it reads a password as a word password.
+spacing more often than anything else, and a phrase of words has little to lose from them. The rule looks at N,
+after NFKD: by then a no-break or ideographic space (U+00A0, U+3000) is a U+0020 space and a ligature such as `ﬁ` is
+the letters `fi`, so "angry\u00a0crater" and "ﬁne ﬂag" are word passwords ("angry crater", "fine flag"). Any
+other N is P as it is, every character counting: one word, or N with a digit, a symbol, a combining mark (an accent
+NFKD has split off), or a space character NFKD leaves alone, such as a tab. The app says so when it reads a password
+as a word password.
 
 ## 3. Mask
 
@@ -108,17 +111,39 @@ would give another valid phrase, and a check code that doesn't match.
 ## 7. Word lists
 
 v2 reads and writes BIP39's English, Czech, French, Italian, Portuguese and Spanish lists, word for word as
-published in `bitcoin/bips` (`bip-0039/<language>.txt`, NFKD). A masked phrase is in the same list as the real
-one; which list doesn't enter the math, only the words.
+published in `bitcoin/bips` (`bip-0039/<language>.txt`). A masked phrase is in the same list as the real one;
+which list doesn't enter the math, only the words. Each file is the 2048 words in NFKD, one a line, LF line
+endings, with a newline after the last word, and has this SHA-256 (`seedcoy.py` checks its own copies against
+these at every start, and the app's tests do the same):
+
+| List | SHA-256 of `bip-0039/<language>.txt` |
+|---|---|
+| English | `2f5eed53a4727b4bf8880d8f3f199efc90e58503646d9ff8eff3a2ed3b24dbda` |
+| Czech | `7e80e161c3e93d9554c2efb78d4e3cebf8fc727e9c52e03b83b94406bdcc95fc` |
+| French | `ebc3959ab7801a1df6bac4fa7d970652f1df76b683cd2f4003c941c63d517e59` |
+| Italian | `d392c49fdb700a24cd1fceb237c1f65dcc128f6b34a8aacb58b59384b5c648c2` |
+| Portuguese | `2685e9c194c82ae67e10ba59d9ea5345a23dc093e92276fc5361f6667d79cd3f` |
+| Spanish | `46846a5a0139d1e3cb77293e521c2865f7bcdb82c44e8d0a06a2cd0ecba48c0b` |
 
 Seedcoy types words on an a–z keypad, without accents: a word is found by its letters with every combining mark
-removed (NFKD, then drop U+0300–U+036F; "éléphant" is typed `elephant`). This is unique within each of the six
+removed (NFKD, then drop U+0300–U+036F, the only combining marks in the six lists; "éléphant" is typed
+`elephant`). This is unique within each of the six
 lists, and so are the first four letters, as BIP39 intends. The words Seedcoy shows are the list's own, with their
 accents. The other BIP39 lists (Chinese, Japanese, Korean) aren't typed with letters, and aren't read.
 
 The list isn't stored either. An implementation finds it from the words: the lists that have every word and
-in which the checksum is valid. English and French share 123 words, so a phrase can rarely fit both (about one in
-sixteen of the phrases made only of those words, for 12 words); then it asks.
+in which the checksum is valid; then it asks if more than one does. Words are matched as typed, accents dropped,
+which is how the lists overlap (pairs not listed share no word):
+
+| Lists | Words in both, as typed | Exactly the same, accents included |
+|---|---|---|
+| English and French | 123 | 100 |
+| Italian and Spanish | 28 | 0 |
+| French and Spanish | 13 | 0 |
+| English and Spanish | 12 | 0 |
+| French and Italian | 2 | 0 |
+
+So a phrase can rarely fit two lists: about one in sixteen of the 12-word phrases made only of shared words.
 
 ## 8. Properties a user must know
 

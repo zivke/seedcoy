@@ -20,6 +20,10 @@ First version.
   - The beta builds' format v1 (64 MiB, English, no check code) is withdrawn, and its labels are never reused. A
     phrase masked by a beta build unmasks with `seedcoy.py` from commit 2322231 (`git show
     2322231:tools/seedcoy.py`), which reads both.
+  - FORMAT.md: §2 says the word-password rule applies after NFKD (a no-break space or a ligature counts), §7
+    gives the six lists' SHA-256s, their exact file form and every overlap. `seedcoy.py` checks its lists against
+    those hashes at every start. Vectors: the `nfkd-decomposed` row is really decomposed now, and two rows show
+    NFKD before the word rule (`words-nbsp`, `words-ligature`).
   - `seedcoy.py mask` follows the app: stray spaces refused unless it's a word password, the two entries compared
     as the key reads them, the word-password note, and a warning that only random words are safe from guessing.
   - Heir sheet: `seedcoy.py`'s SHA-256 is checked by a command that compares all 64 characters and prints OK,

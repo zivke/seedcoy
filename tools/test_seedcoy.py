@@ -256,9 +256,19 @@ class V2(unittest.TestCase):
         vs = {r[0]: r for r in rows("seedcoy-v2-vectors.tsv")}
         self.assertEqual(vs["words-capitals"][5], vs["words"][5])
 
+    def test_format_md_lists_the_word_lists_hashes(self):
+        with open(os.path.join(ROOT, "FORMAT.md"), encoding="utf-8") as f:
+            text = f.read()
+        for name, digest in sm.WORDLIST_SHA256.items():
+            self.assertIn(f"| {name.capitalize()} | `{digest}` |", text)
+
     def test_nfkd_variants_share_a_key(self):
         vs = {r[0]: r for r in rows("seedcoy-v2-vectors.tsv")}
         self.assertEqual(vs["nfkd-composed"][5], vs["nfkd-decomposed"][5])
+        self.assertNotEqual(vs["nfkd-composed"][2], vs["nfkd-decomposed"][2])  # really decomposed
+        self.assertIn("\u0308", vs["nfkd-decomposed"][2])
+        self.assertEqual(vs["words-nbsp"][3], b"angry crater lizard".hex())
+        self.assertEqual(vs["words-ligature"][3], b"fine flag".hex())
         self.assertEqual(vs["nfkd-compat"][3], "five 1 A".encode().hex())
 
     def test_every_length_covered(self):

@@ -525,7 +525,7 @@ internal object Vectors {
         V2Vector(
             "nfkd-decomposed",
             "english",
-            "p\u00e4ssw\u00f6rd \u00fcber \u00df",
+            "pa\u0308sswo\u0308rd u\u0308ber \u00df",
             "7061cc887373776fcc8872642075cc8862657220c39f",
             "exhaust undo cotton flat riot fold chest fine mass lumber code cannon angry depth diagram chalk raise achieve put effort tail",
             "012b41cfa124b79667b205e734defff6cd74fc52a8d5c89bc144cfb04eaf5a53",
@@ -681,6 +681,26 @@ internal object Vectors {
             "835b836bb6731bb27ea2507fdb5842aa67e657b1251a33d1d6e2bf4425a9eee1",
             "eyebrow outside stumble income attract file include obtain exile stool anxiety derive scatter spoil barely oil fix brand rural shoulder garden hammer token govern",
             "AQ4P",
+        ),
+        V2Vector(
+            "words-nbsp",
+            "english",
+            "angry\u00a0crater\u3000lizard",
+            "616e67727920637261746572206c697a617264",
+            "omit clean stool hard submit elevator valid find tribe deputy fault cliff still monitor insane",
+            "0b90849c807d4ff1bd149311bc3a1dc55c7bb10ff847b9c3b81b93149adf88df",
+            "sing alert february tattoo approve finish hover collect eight together corn nuclear rare sport obscure",
+            "0ZTK",
+        ),
+        V2Vector(
+            "words-ligature",
+            "english",
+            "\ufb01ne \ufb02ag",
+            "66696e6520666c6167",
+            "position latin join hour hamster perfect course culture amount fox inform spring hello deny situate angle network dilemma",
+            "8f8c66c28d778f15324b746c47292d50943761c3333c0eca4e111d1ec8ee13bc",
+            "enable arch ginger team ship brick calm rescue lunch tragic trial frozen theory donate excuse bounce immune success",
+            "BJ31",
         ),
     )
 }
