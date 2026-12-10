@@ -44,6 +44,7 @@ is the wallet: restored from the right words, it shows the funds.
 | Word list of the masked words | ☐ English ☐ Czech ☐ French ☐ Italian ☐ Portuguese ☐ Spanish |
 | The real wallet's first receiving address (public: it only lets you see the balance) | ________________________________ |
 | SHA-256 of the `seedcoy.py` kept with this | ________________________________________________________________ |
+| Version of that `seedcoy.py` (the release it came from) | v______ |
 | Seedcoy's release certificate (what `seedcoy.py apk-cert` must show; from the README, *Signing a release*) | ________________________________________________________________ |
 
 If a wallet restored from the unmasked words shows that first address, you have the right words and the right
@@ -66,7 +67,9 @@ Do this somewhere private, with no cameras, ideally on a device that's offline.
 
 **With a computer:**
 
-1. Install Python 3.9 or newer (python.org; `python3 --version` shows the one you have). Copy `seedcoy.py` from the USB stick or type it from the printout. Check it:
+1. Install Python 3.9 or newer (python.org; `python3 --version` shows the one you have). Copy `seedcoy.py` from the
+   USB stick or type it from the printout; if both are lost, download it from the release of the version in
+   section 3 (github.com/zivke/seedcoy/releases). Check it:
    `sha256sum seedcoy.py` (on Windows: `certutil -hashfile seedcoy.py SHA256`) must print the SHA-256 in section 3.
 2. Disconnect the computer from the internet. Run `python3 -I seedcoy.py unmask` (on Windows `py` instead of
    `python3`). Type the masked words, then the check code from section 3 when asked, then the password; the words

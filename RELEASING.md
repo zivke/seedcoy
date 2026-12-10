@@ -77,6 +77,12 @@ Notes on this setup:
   It grants no access.
 - **Pushing from the host:** the release clone needs its own way to push the tag, HTTPS with your credential
   manager or an SSH login key.
+- **Immutable releases:** turn on the repository's Settings › General › Releases › *Enable release immutability*.
+  A published release's assets and tag can't be changed after that, not even with your GitHub credentials (which
+  the container has): a `seedcoy.py` downloaded years later from a release is the one published then.
+- **Publish the tag key's fingerprint:** `ssh-keygen -lf ~/.keys/seedcoy-signing.pub` goes in README's *Signing a
+  release* (with the certificate, at the first release) and in every release's notes, so the tags can be checked
+  against something outside GitHub's account page.
 - **Runners:** once, look at the repository's Settings › Actions › Runners. There should be no self-hosted runner;
   the workflows are meant to run on GitHub's own machines.
 
@@ -213,6 +219,7 @@ every release: it's what unmasks a phrase without the app, and the copy at the t
 **The notes:**
 - the changelog section, plus those of any versions that were never published;
 - the SHA-256 of `seedcoy.apk`, from `seedcoy.apk.sha256`, and of `seedcoy.py`;
+- the tag-signing key's fingerprint (`ssh-keygen -lf ~/.keys/seedcoy-signing.pub`), as in README;
 - the release certificate digest, with "check it with `python3 -I -S seedcoy.py apk-cert seedcoy.apk` (or
   `apksigner verify --print-certs seedcoy.apk`)" and "Seedcoy isn't in any app store";
 - a pointer to [SAFETY-LEVELS.md](SAFETY-LEVELS.md).

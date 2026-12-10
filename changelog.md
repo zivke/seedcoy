@@ -20,6 +20,8 @@ First version.
   - The beta builds' format v1 (64 MiB, English, no check code) is withdrawn, and its labels are never reused. A
     phrase masked by a beta build unmasks with `seedcoy.py` from commit 2322231 (`git show
     2322231:tools/seedcoy.py`), which reads both.
+  - Heir sheet: a row for the version of the `seedcoy.py` kept with it, and where to download that version if the
+    copies are lost. RELEASING.md: immutable releases, and the tag key's fingerprint in README and the notes.
   - The self-test before the first mask also checks the phone's NFKD: every non-ASCII character the keyboard
     types must normalise to a known answer (`vectors/nfkd-vectors.tsv`, which `seedcoy.py selftest` checks too).
     A phone whose NFKD differed would mask and unmask fine on itself, and fail only in `seedcoy.py` or elsewhere.

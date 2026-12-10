@@ -418,6 +418,11 @@ What each step protects against:
 `tools/release-cert.sha256` and in `seedcoy.py` (`RELEASE_CERT_SHA256`, which `apk-cert` compares with; the tests
 check that they agree). Each release publishes `seedcoy.apk.sha256` and the certificate digest with the APK.
 
+**The tag-signing key's fingerprint** goes here too, at the first release, and in every release's notes. With it, a
+tag (and the `seedcoy.py` in it: `git show vX.Y.Z:tools/seedcoy.py`) can be checked years later: put the public key
+in an allowed-signers file, `git config gpg.ssh.allowedSignersFile` at it, then `git verify-tag vX.Y.Z`. Releases are
+immutable on GitHub (RELEASING.md), so a release's `seedcoy.py` can't be swapped after it's published.
+
 ## Disclaimer
 
 Seedcoy comes **without any warranty**, and its developer is not responsible for any loss or damage from using it,
