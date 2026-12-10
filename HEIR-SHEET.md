@@ -15,8 +15,10 @@ wallet's seed phrase was **masked** with a password: the same password turns the
 The masked words alone, or the password alone, give nothing. **With the masked words and the password together,
 anyone can take the real wallet's funds**, so keep both safe and never give them to anyone who offers to "help".
 
-The words were masked with Seedcoy, a free app for Android and iOS (github.com/zivke/seedcoy). They can be unmasked
-with that app, or with `seedcoy.py`, a small program for any computer with Python 3.9 or newer.
+The words were masked with Seedcoy, a free app for Android (github.com/zivke/seedcoy). It **isn't in any app
+store**: an app of that name in a store isn't it. They can be unmasked with that app, or with `seedcoy.py`, a small
+program for any computer with Python 3.9 or newer. With an iPhone, use a computer (section 5): Seedcoy for iOS
+isn't released.
 
 **Every password unmasks every phrase:** a wrong password gives other, valid-looking words. Only the **check code**
 (section 3) tells a wrong password apart: typed in with it, a wrong one is refused. Without the code, the only test
