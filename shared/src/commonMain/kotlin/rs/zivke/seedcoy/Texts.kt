@@ -517,9 +517,10 @@ internal open class Texts {
         "mistyped password or word."
     open fun checkCodeSpoken(code: String) = "check code, " + code.toList().joinToString(" ")
     open fun wordListLine(list: String) = "Word list: $list"
-    open fun unsupportedText(limitMb: Int, needMb: Int) = "Android lets Seedcoy use $limitMb MB of memory on this " +
-        "phone, and masking and unmasking need $needMb MB: Seedcoy can't do either here. Use another phone, or " +
-        "seedcoy.py on an offline computer (How it works)."
+    open fun unsupportedText(limitMb: Int, needMb: Int) = "Masking and unmasking need $needMb MB of memory at once, " +
+        "and this phone gives each app at most $limitMb MB, however much memory it has in all. Use another phone (one " +
+        "with 3 GB of memory or more usually works), or seedcoy.py on an offline computer: the heir sheet " +
+        "(HEIR-SHEET.md, section 5) gives the steps."
     open fun qListText(typed: Int, list: String) = "Changing to $list clears the " +
         (if (typed == 1) "word" else "$typed words") + " typed so far: a word of one list isn't a word of another."
     open fun nextSteps(level: String) = "Next steps · $level level"

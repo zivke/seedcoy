@@ -20,6 +20,8 @@ First version.
   - The beta builds' format v1 (64 MiB, English, no check code) is withdrawn, and its labels are never reused. A
     phrase masked by a beta build unmasks with `seedcoy.py` from commit 2322231 (`git show
     2322231:tools/seedcoy.py`), which reads both.
+  - The unsupported-phone notice explains the per-app memory limit without naming Android, and says what to do
+    instead: another phone (3 GB or more usually works), or `seedcoy.py` with the heir sheet's steps.
   - FORMAT.md: §2 says the word-password rule applies after NFKD (a no-break space or a ligature counts), §7
     gives the six lists' SHA-256s, their exact file form and every overlap. `seedcoy.py` checks its lists against
     those hashes at every start. Vectors: the `nfkd-decomposed` row is really decomposed now, and two rows show
