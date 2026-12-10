@@ -9,8 +9,10 @@ import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.convert
 import kotlinx.cinterop.usePinned
+import platform.Foundation.NSLocale
 import platform.Foundation.NSString
 import platform.Foundation.decomposedStringWithCompatibilityMapping
+import platform.Foundation.preferredLanguages
 import platform.Security.SecRandomCopyBytes
 import platform.Security.errSecSuccess
 import platform.Security.kSecRandomDefault
@@ -48,5 +50,7 @@ internal actual fun KeepScreenOn(on: Boolean) {
 
 internal actual val canBlur: Boolean = true
 
+// preferredLanguages is declared in a category (NSLocaleGeneralInfo): Kotlin sees it as an extension on NSLocale's
+// companion, which needs its own import, like decomposedStringWithCompatibilityMapping above.
 internal actual fun systemLanguage(): String =
-    (platform.Foundation.NSLocale.preferredLanguages.firstOrNull() as? String)?.substringBefore('-').orEmpty()
+    (NSLocale.preferredLanguages.firstOrNull() as? String)?.substringBefore('-').orEmpty()
