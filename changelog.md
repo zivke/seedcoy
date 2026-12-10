@@ -20,6 +20,9 @@ First version.
   - The beta builds' format v1 (64 MiB, English, no check code) is withdrawn, and its labels are never reused. A
     phrase masked by a beta build unmasks with `seedcoy.py` from commit 2322231 (`git show
     2322231:tools/seedcoy.py`), which reads both.
+  - The unmask step, *A typo in the password* and the heir sheet state the capitals rule exactly: only a password
+    of two or more separate words of a–z ignores capitals and extra spaces (they said any password of words, or any
+    without digits or symbols).
   - Your own password is written down before it's typed the second time, and the second field is typed from the
     paper (*Typed from your copy*), as with a suggested password.
   - Basic's next steps also say *Unmask it once*, and to destroy the real phrase only after that: at Basic nothing
