@@ -33,8 +33,6 @@ the record). Things to try on a phone are in [MANUAL-TESTS.md](MANUAL-TESTS.md).
 - [ ] Debug builds make Argon2id much slower: time a Release build on the oldest iPhone, and the memory check iOS
       lacks (Android refuses below `MIN_MEMORY_MB`; an iPhone with 2 GB has about a 2x margin): decide on one, e.g.
       `os_proc_available_memory()` before the first run.
-- [ ] `make ios-test` runs the NFKD known answer (`AppStateTest.theSelfTestsNfkdPassesHere`) on iOS's own NFKD:
-      it has never run there.
 - [ ] Accessibility tools other than VoiceOver (Switch Control, Voice Control, Full Keyboard Access) aren't
       detected: only VoiceOver turns the notice on.
 - [ ] The first `ios.yml` run on GitHub (macOS runners are sometimes short: re-run from the Actions tab).
