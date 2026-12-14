@@ -366,11 +366,11 @@ Everything the build downloads is checked against a pinned checksum, so a tamper
   apksigner) are checked against SHA-256s in the Dockerfile; `sdkmanager` checks the SDK packages itself. The aapt2
   the build itself runs is AGP's own, from Google's Maven repository, verified like every dependency.
 - **Workflows:** every action is pinned by commit SHA, with read-only permissions, on GitHub's own runners;
-  `make check-workflows` (part of `make check`) enforces it. `test.yml` runs the tests on every branch push that
-  changes more than Markdown (SAFETY-LEVELS.md counts, since a test reads it), and weekly on `main`, so a pinned
-  download that stops matching shows up before a release needs it; it also runs `seedcoy.py`'s tests on the newest
-  Python. `ios.yml` does the iOS side on macOS (the simulator tests, the app's build and `check-ios.sh`), on the
-  same pushes; it's a workflow of its own because GitHub's macOS runners are sometimes short, and a job no runner
+  `make check-workflows` (part of `make check`) enforces it. `test.yml` runs the tests when started by hand (Actions ›
+  test › **Run workflow**, on any branch) and weekly on `main`, so a pinned download that stops matching shows up
+  before a release needs it; not on every push, which made too many runs (a release runs the same tests in
+  `build.yml`). It also runs `seedcoy.py`'s tests on the newest Python. `ios.yml` does the iOS side on macOS (the
+  simulator tests, the app's build and `check-ios.sh`), started by hand or weekly in the same way; it's a workflow of its own because GitHub's macOS runners are sometimes short, and a job no runner
   picked up shouldn't make the Android result look red. Re-run it from the Actions tab.
 - **Independent build:** the release build is reproducible, and `build.yml` checks it on every tag: two runner
   images (Ubuntu 24.04 and 26.04) build the APK, and the run fails unless they're byte-identical. Two clones of the same commit build byte-identical

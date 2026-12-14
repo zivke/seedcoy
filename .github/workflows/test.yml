@@ -1,22 +1,15 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 zivke
 #
-# Every push that changes more than docs: make check (the tests, the workflow, shell and verification-settings
-# checks) and a debug APK through tools/check-apk.sh in the dev container's image, and seedcoy.py on the newest
-# Python. iOS is in ios.yml, so a macOS runner GitHub can't provide doesn't turn this one red. A push of only Markdown can't
-# change a result (SAFETY-LEVELS.md excepted: SafetyLevelTest reads its table).
-# Also once a week on the default branch, so a pinned download that stops matching (the base image, an SDK file, a
-# dependency) shows up in a quiet week too, not first at a release.
+# make check (the tests, the workflow, shell and verification-settings checks) and a debug APK through
+# tools/check-apk.sh in the dev container's image, and seedcoy.py on the newest Python. iOS is in ios.yml, so a macOS
+# runner GitHub can't provide doesn't turn this one red.
+# Not on every push (too many runs): by hand (Actions › test › Run workflow, on any branch) and once a week on the
+# default branch, so a pinned download that stops matching (the base image, an SDK file, a dependency) shows up in a
+# quiet week too, not first at a release. A release runs the same tests anyway: build.yml runs make test first.
 name: test
 
 on:
-  push:
-    branches: ['**']
-    # Later patterns override earlier ones: everything, but no Markdown, but SAFETY-LEVELS.md.
-    paths:
-      - '**'
-      - '!**.md'
-      - 'SAFETY-LEVELS.md'
   # Mondays 04:17 UTC (off the hour, when GitHub's scheduler is busiest). Runs on the default branch only.
   schedule:
     - cron: '17 4 * * 1'

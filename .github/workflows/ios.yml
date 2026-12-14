@@ -1,19 +1,14 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 zivke
 #
-# The same pushes as test.yml, on macOS: the core and the UI state on the iOS simulator, then the iOS app's build
-# and tools/check-ios.sh on it (no networking framework or API, nothing extra in Info.plist). A workflow of its own:
-# GitHub's macOS runners are sometimes short ("The job was not acquired by Runner"), and that shouldn't make the
-# Android result look red. Re-run it from the Actions tab, or run it by hand (workflow_dispatch).
+# On macOS: the core and the UI state on the iOS simulator, then the iOS app's build and tools/check-ios.sh on it (no
+# networking framework or API, nothing extra in Info.plist). A workflow of its own: GitHub's macOS runners are
+# sometimes short ("The job was not acquired by Runner"), and that shouldn't make the Android result look red.
+# Like test.yml, not on every push: by hand (Actions › ios › Run workflow, on any branch) and on Mondays 04:47 UTC on
+# the default branch. Re-run a failed run from the Actions tab.
 name: ios
 
 on:
-  push:
-    branches: ['**']
-    paths:
-      - '**'
-      - '!**.md'
-      - 'SAFETY-LEVELS.md'
   schedule:
     - cron: '47 4 * * 1'
   workflow_dispatch:

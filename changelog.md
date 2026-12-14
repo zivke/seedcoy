@@ -20,6 +20,8 @@ First version.
   - The beta builds' format v1 (64 MiB, English, no check code) is withdrawn, and its labels are never reused. A
     phrase masked by a beta build unmasks with `seedcoy.py` from commit 2322231 (`git show
     2322231:tools/seedcoy.py`), which reads both.
+  - GitHub Actions: `test.yml` and `ios.yml` no longer run on every push, only when started by hand and weekly on
+    `main`; a release runs the tests in `build.yml` anyway.
   - iOS: under the privacy cover the screen is hidden from VoiceOver too. `tools/check-ios.sh` checks every binary
     in the bundle, refuses code loaded by name (`dlopen`, `dlsym`) and allows only listed Info.plist keys instead of
     refusing known bad ones.

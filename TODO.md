@@ -9,7 +9,7 @@ the record). Things to try on a phone are in [MANUAL-TESTS.md](MANUAL-TESTS.md).
 - [ ] **Run `build.yml` by hand on `main`** (Actions › build › Run workflow): it has never run, and the release
       path (R8, `check-apk.sh`, upload-artifact, the 26.04 rebuild elsewhere) runs nowhere else. All three jobs
       should be green; from now on it also runs monthly.
-- [ ] **Watch the next `test.yml` run.** `ScreensTest` failed in CI because the image lacked libGL and fontconfig
+- [ ] **Run `test.yml` by hand** (Actions › test › Run workflow; it no longer runs on push). `ScreensTest` failed in CI because the image lacked libGL and fontconfig
       (fixed in the Dockerfile, 9fbff76, never run in CI yet). If it still fails, the log now names every screen
       and the reason.
 - [ ] **Rebuild the dev container** from `.devcontainer/Dockerfile`. This container got libgl1, libfontconfig1 and
@@ -35,7 +35,9 @@ the record). Things to try on a phone are in [MANUAL-TESTS.md](MANUAL-TESTS.md).
       `os_proc_available_memory()` before the first run.
 - [ ] Accessibility tools other than VoiceOver (Switch Control, Voice Control, Full Keyboard Access) aren't
       detected: only VoiceOver turns the notice on.
-- [ ] The first `ios.yml` run on GitHub (macOS runners are sometimes short: re-run from the Actions tab).
+- [ ] **Run `ios.yml` by hand** (Actions › ios › Run workflow) after pushing the simulator's arm64 fix: its tests
+      passed in the last run, the app's build stopped at x86_64. `check-ios.sh` then runs for the first time, with
+      its allow-list and the `dlopen`/`dlsym` check (macOS runners are sometimes short: re-run from the Actions tab).
 - [ ] The screenshot shield (`SecureHostController` in `ContentView.swift`): it relies on the private layer iOS uses
       for password fields ("CanvasView"). Check on a real device that screenshots and recordings come out blank,
       and that taps, scrolling and VoiceOver still work through it. If a future iOS breaks it, the cover for
