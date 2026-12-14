@@ -311,7 +311,8 @@ In Xcode, set your team under Signing & Capabilities to run on a device. Buildin
 (`:shared:embedAndSignAppleFrameworkForXcode`) for the Shared framework. The app asks for no permission and
 declares no capability.
 
-`make ios-build` builds the app for the simulator and runs `tools/check-ios.sh` on it, the iOS side of
+`make ios-build` builds the app for the simulator (Apple silicon only: the Kotlin side has no Intel simulator
+target) and runs `tools/check-ios.sh` on it, the iOS side of
 `check-apk.sh`: Android has a network permission the APK must not ask for, iOS has none, so the check reads the
 binary (the Shared framework is linked in statically). It fails if the app links a networking or web framework
 (Network, CFNetwork, WebKit, SafariServices...), uses a networking API (URL sessions, sockets, DNS lookups,

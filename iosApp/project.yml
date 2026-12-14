@@ -48,6 +48,10 @@ targets:
         # The Shared framework is built by Gradle (the script below) into this folder, per configuration and SDK.
         FRAMEWORK_SEARCH_PATHS: $(inherited) $(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)
         OTHER_LDFLAGS: $(inherited) -framework Shared
+        # Kotlin builds the simulator framework for Apple silicon only (iosSimulatorArm64, no iosX64). A build for
+        # "any iOS Simulator" otherwise asks for x86_64 too, and Compose's resource sync stops at it ("Unknown iOS
+        # simulator arch: 'x86_64'"). Devices are arm64 anyway.
+        "ARCHS[sdk=iphonesimulator*]": arm64
     preBuildScripts:
       - name: Compile Kotlin framework
         basedOnDependencyAnalysis: false
