@@ -29,21 +29,21 @@ First version.
   a password of your own says what it means: made-up passwords are guessed against every masked phrase at once.
 - FORMAT.md: §2 says the word-password rule applies after NFKD (a no-break space or a ligature counts), §7
   gives the six lists' SHA-256s, their exact file form and every overlap. `seedcoy.py` checks its lists against
-  those hashes at every start. Vectors: the `nfkd-decomposed` row is really decomposed now, and two rows show
+  those hashes at every start. Vectors: the `nfkd-decomposed` row is stored decomposed, and two rows show
   NFKD before the word rule (`words-nbsp`, `words-ligature`).
 - Vectors shared by the Kotlin and Python tests, including RFC 9106's Argon2id vector.
 
 ### Masking and unmasking
 
 - One Compose Multiplatform app for Android and iOS: mask, unmask, check a written copy, suggested 8-word password,
-  checksum-aware word entry, the app's own keyboards.
+  word entry with suggestions and a checksum check, the app's own keyboards.
 - A phone that lets an app use less than 320 MB of memory (Android's heap limit, `largeHeap` included) isn't
   supported: the start page says so, with the numbers, instead of offering tasks that would fail every time.
 - The unsupported-phone notice explains the per-app memory limit without naming Android, and says what to do
   instead: another phone (3 GB or more usually works), or `seedcoy.py` with the heir sheet's steps.
 - Words are typed as in SeedTag: a word goes in when its suggestion is tapped, or once it's typed whole and no
-  other word starts the same way, never from its first letters alone (they used to fill in a word at four
-  letters, and fingers typing on from the paper started the next word). A letter that starts no word is refused
+  other word starts the same way, never from its first letters alone (fingers typing on from the paper would start
+  the next word). A letter that starts no word is refused
   with a buzz; a held ⌫ deletes only the letters of the word being typed. The last word suggests every word, and
   the checksum is checked after it.
 - *Check the words* before the password, in both tasks (from SeedTag): the whole phrase, to compare word by word
@@ -64,8 +64,7 @@ First version.
   Paranoid on) are. A password of words gets at most 7 bits a word, so a famous sentence rates weak or fair, and
   the text says quotes, lyrics and sayings are tried first.
 - The unmask step, *A typo in the password* and the heir sheet state the capitals rule exactly: only a password
-  of two or more separate words of a–z ignores capitals and extra spaces (they said any password of words, or any
-  without digits or symbols).
+  of two or more separate words of a–z ignores capitals and extra spaces.
 - The app's self-test before the first mask: Argon2id at 64 MiB (the same code, a quarter of the wait), then v2's
   Feistel network and check code, against a known answer in the vector files.
 - The self-test before the first mask also checks the phone's NFKD: every non-ASCII character the keyboard
@@ -73,15 +72,13 @@ First version.
   A phone whose NFKD differed would mask and unmask fine on itself, and fail only in `seedcoy.py` or elsewhere.
 - Masking and unmasking show a spinner that turns the whole time, and the progress bar glides between Argon2id's
   steps, so a slow phone never looks stuck.
-- Back while masking, then Mask again at once, no longer runs two 256 MiB Argon2id at the same time (which could
-  run out of memory on a small phone): the new run waits for the old one, and Argon2id now stops within about
-  1/700 of its work when cancelled. The out-of-memory message says to reopen Seedcoy, then try another phone or
-  `seedcoy.py`, instead of "close other apps".
-- Back, a wipe or leaving the app during *Working* stops Argon2id at its next segment (a twelfth of the work) and
-  zeroes its memory, instead of letting it run to the end in the background.
-- Fixed: masking with your own password hung on "Masking…" after *Mask with it*. The work ran in the question's
-  scope, which ended as the question closed. It now runs in the app's, and if the work is ever stopped by anything
-  but Back or a wipe, the screen goes back to the password and says so instead of waiting for good.
+- Back while masking, then Mask again at once, never runs two 256 MiB Argon2id at the same time (which could run
+  out of memory on a small phone): the new run waits for the old one. The out-of-memory message says to reopen
+  Seedcoy, then try another phone or `seedcoy.py`.
+- Back, a wipe or leaving the app during *Working* stops Argon2id within about 1/700 of its work and zeroes its
+  memory, rather than letting it run to the end in the background.
+- If masking or unmasking is ever stopped by anything but Back or a wipe, the screen goes back to the password and
+  says so, rather than waiting for good.
 - The masked words are written down with no label: one saying "Seedcoy v2" would tell whoever finds them that
   they're masked, so the decoy would fool nobody. The version goes on the password's copies ("Seedcoy v2
   password") and the heir sheet instead.
@@ -92,17 +89,17 @@ First version.
   to fix what was typed, or the paper if it's wrong there.
 - Basic's next steps also say *Unmask it once*, and to destroy the real phrase only after that: at Basic nothing
   else checks the written copy of your own password.
-- The decoy advice no longer puts the masked phrase in an online wallet app: read its first address on a hardware
-  wallet or an offline device, and send the decoy amount there.
+- The decoy advice keeps the masked phrase out of online wallet apps: read its first address on a hardware wallet
+  or an offline device, and send the decoy amount there.
 - Results, as in SeedTag: a screen reader announces the result (never the words); after unmasking, what to check
   if the wallet looks empty (a BIP39 passphrase, another account or address type, a typo) and *Try another
   password*, which keeps the masked words; *When you're done* with Close Seedcoy (Android) and the restart advice.
   The phrase step says English BIP39 only (not Electrum, SLIP-39 or Monero).
-- After unmasking with a matching check code, *If the wallet looks empty* still shows the wallet passphrase and
-  account advice: the right phrase opens an empty wallet without them.
+- *If the wallet looks empty* shows the wallet passphrase and account advice even after a matching check code:
+  the right phrase opens an empty wallet without them.
 - A check code that doesn't match says what to do if everything matches the copies: the code may be miscopied,
   so unmask without it and check the wallet. `seedcoy.py unmask` lets the code pick the list when the words are a
-  phrase in several, instead of asking.
+  phrase in several lists.
 
 ### Safety
 
@@ -134,14 +131,14 @@ First version.
 - Android 14+: every node that shows or speaks a word, a letter or the password is marked sensitive, so
   accessibility services that aren't tools get neither the node nor its events (Compose flags events by the
   node, not the window). A test walks the drawn screens' semantics.
-- README and the screen-reader notice no longer say hidden words are safe from a screen reader: keys and
+- README and the screen-reader notice say that hidden words aren't hidden from a screen reader: keys and
   suggestions are spoken as they're tapped.
 - An all-ASCII password (the suggested one, and most typed ones) goes to Argon2id straight from its char array:
   NFKD leaves ASCII as it is, so no String copy of it is made, which nothing could zero.
 
 ### Look, texts and About
 
-- A new look: one palette from the icon (navy ink, the coin's orange as the only accent; red, amber and green only
+- The look: one palette from the icon (navy ink, the coin's orange as the only accent; red, amber and green only
   for what's wrong, advice and a good result), notices with icons, big task cards and two promises (*No internet*,
   *Nothing saved*) on the start page, a step bar in each task, segmented pickers for the word count and the safety
   level, faded edges and a ↓ button where a screen goes on, and the warnings about the phone scrolling with the screen
@@ -151,15 +148,14 @@ First version.
 - Tablets and unfolded phones, where Android 16 ignores the portrait lock: the app is a centred column at most
   600 dp wide, so text, the word grid and the keyboards keep a phone's proportions in either orientation.
 - Words are never cut short: the word grid shows three to a row only where the longest BIP39 word fits whole,
-  else two or one. On a 360 dp phone 8-letter words were cut to 6 letters ("elepha"), which could have been
-  written down that way. With a large font, buttons grow with their text, the review's two buttons stack when
+  else two or one (three to a row on a 360 dp phone would cut 8-letter words to 6 letters, "elepha", which could
+  be written down that way). With a large font, buttons grow with their text, the review's two buttons stack when
   their labels don't fit side by side, rows of links and the start page's badges wrap, and the keyboards' labels
   stop growing at 1.3 times (their keys have a fixed size; system keyboards don't follow the font size either).
-- Advice cards: the start page's checklist and the next steps are numbered, in the order to do them; the empty ring
-  beside every card, which looked like a radio button, is gone.
-- Shorter questions and notices where people are mid-task: the password's own-password and use-password questions,
+- Advice cards: the start page's checklist and the next steps are numbered, in the order to do them.
+- Short questions and notices where people are mid-task: the password's own-password and use-password questions,
   going back from the result, the notices on the password and result steps, and the debugging, accessibility and
-  airplane mode banners say the same in fewer words.
+  airplane mode banners.
 - Every text the app shows is in one catalogue, `Texts.kt`, ready for translations: a translation overrides what it
   translates, and the app picks it by the phone's language. Texts with numbers or choices are whole sentences, so
   plurals and word order are the translation's own. A test keeps new sentences from being written anywhere else.
@@ -178,23 +174,22 @@ First version.
   mirroring (undocumented, as banking apps use it; if the canvas isn't found the screen is drawn as usual, and one
   constant in `ContentView.swift` turns it off). The cover and the screenshot warning stay. Not yet tried on a
   device.
-- iOS: under the privacy cover the screen is hidden from VoiceOver too. `tools/check-ios.sh` checks every binary
-  in the bundle, refuses code loaded by name (`dlopen`, `dlsym`) and allows only listed Info.plist keys instead of
-  refusing known bad ones.
+- iOS: under the privacy cover the screen is hidden from VoiceOver too.
 - iOS: `tools/check-ios.sh`, run by `make ios-build` (and so in CI), the iOS side of `check-apk.sh`. iOS has no
   network permission to leave out, so it reads the built app: no networking or web framework linked, no
-  networking API used (URL sessions, sockets, DNS, Network.framework, web views), nothing extra in Info.plist. The
-  README says up front that iOS isn't released yet.
+  networking API used (URL sessions, sockets, DNS, Network.framework, web views) in any binary of the bundle, no
+  code loaded by name (`dlopen`, `dlsym`), and only listed keys in Info.plist. The README says up front that iOS
+  isn't released yet.
 
 ### `seedcoy.py` and the heir sheet
 
 - `tools/seedcoy.py`: the same in one file of Python, for any computer, under 0BSD.
 - `seedcoy.py mask` follows the app: stray spaces refused unless it's a word password, the two entries compared
   as the key reads them, the word-password note, and a warning that only random words are safe from guessing.
-- `seedcoy.py` runs on Python 3.9 (it needed 3.10, and failed only after the password and Argon2id); an older one
-  gets a plain message. CI tests it on the oldest Python of the runner too; the heir sheet and README name 3.9.
+- `seedcoy.py` runs on Python 3.9 or newer, and an older one gets a plain message at once, not after the password
+  and Argon2id. CI tests it on the oldest Python of the runner too; the heir sheet and README name 3.9.
 - Heir sheet: `seedcoy.py`'s SHA-256 is checked by a command that compares all 64 characters and prints OK,
-  instead of by eye.
+  so nobody has to compare it by eye.
 - Heir sheet §1: Seedcoy isn't in any app store, and iPhone users go to a computer (iOS isn't released).
 - Heir sheet: a row for the version of the `seedcoy.py` kept with it, and where to download that version if the
   copies are lost. RELEASING.md: immutable releases, and the tag key's fingerprint in README and the notes.
@@ -214,17 +209,17 @@ First version.
   F-Droid's metadata is ready (`fastlane/`), so F-Droid can become a second, independent builder after the first
   signed release (RELEASING.md).
 - Release CI: the build job builds the APK in a fresh container after the tests, as the rebuild does.
-- Release CI: the rebuild moves from Ubuntu 22.04 (the oldest image GitHub keeps) to 26.04; `build.yml` also
-  runs monthly; RELEASING.md and the summary say to sign only when all three jobs are green.
+- Release CI: the build runs on Ubuntu 24.04 and the rebuild on 26.04; `build.yml` also runs monthly; RELEASING.md
+  and the summary say to sign only when all three jobs are green.
 - Release chain from SeedTag ([RELEASING.md](RELEASING.md)): `tools/release-tag.sh` reviews everything since the last
   signed release and creates an SSH-signed tag on the host (`--first` for the first release); `tools/sign-release.sh`
   signs only the CI-built APK whose SHA-256 you give it, of a tag signed with your key, with the pinned release
   certificate; `python3 -I -S seedcoy.py apk-cert seedcoy.apk` checks an APK's certificate with the standard library
   alone. The CI build's summary gives the `sign-release.sh --expect` line.
-- CI: the iOS job is a workflow of its own (`ios.yml`), so GitHub running short of macOS runners no longer turns
+- CI: the iOS job is a workflow of its own (`ios.yml`), so GitHub running short of macOS runners doesn't turn
   the Android result red.
-- GitHub Actions: `test.yml` and `ios.yml` no longer run on every push, only when started by hand and weekly on
-  `main`; a release runs the tests in `build.yml` anyway.
+- GitHub Actions: `test.yml` and `ios.yml` run when started by hand and weekly on `main`, not on every push; a
+  release runs the tests in `build.yml` anyway.
 
 ### Tests
 
