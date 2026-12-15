@@ -27,17 +27,18 @@ the record). Things to try on a phone are in [MANUAL-TESTS.md](MANUAL-TESTS.md).
       lists if it flags something that's fine, never by loosening them blindly.
 - [ ] `make deps-metadata-ios`: until it's run, iOS-only dependencies are verified leniently.
 - [ ] `tools/check-ios.sh` on the **Release** build too (an archive for a device), not only the simulator's Debug
-      build `make ios-build` checks; add a Makefile target for it. The script now checks every binary in the bundle,
-      allows only listed Info.plist keys and refuses `dlopen`/`dlsym`: if one of those trips on something that's
-      fine (Kotlin/Native's runtime or Skiko might import `dlsym`), find what imports it before allowing it.
+      build `make ios-build` checks; add a Makefile target for it. A Release build strips symbols, so the string
+      check (no networking name a lookup by name could use) may see less there, and the imports check the same.
 - [ ] Debug builds make Argon2id much slower: time a Release build on the oldest iPhone, and the memory check iOS
       lacks (Android refuses below `MIN_MEMORY_MB`; an iPhone with 2 GB has about a 2x margin): decide on one, e.g.
       `os_proc_available_memory()` before the first run.
 - [ ] Accessibility tools other than VoiceOver (Switch Control, Voice Control, Full Keyboard Access) aren't
       detected: only VoiceOver turns the notice on.
-- [ ] **Run `ios.yml` by hand** (Actions › ios › Run workflow) after pushing the simulator's arm64 fix: its tests
-      passed in the last run, the app's build stopped at x86_64. `check-ios.sh` then runs for the first time, with
-      its allow-list and the `dlopen`/`dlsym` check (macOS runners are sometimes short: re-run from the Actions tab).
+- [ ] **Run `ios.yml` by hand** (Actions › ios › Run workflow): at 6ab6feb the tests passed, the app built, and
+      `check-ios.sh` passed its Info.plist allow-list but refused Skia's `dlopen`/`dlsym` (allowed now, with a check
+      that no networking name is in the binary as a string). That string check hasn't run on the real app yet: if
+      it flags something, look at what holds the string before allowing it. (macOS runners are sometimes short:
+      re-run from the Actions tab.)
 - [ ] The screenshot shield (`SecureHostController` in `ContentView.swift`): it relies on the private layer iOS uses
       for password fields ("CanvasView"). Check on a real device that screenshots and recordings come out blank,
       and that taps, scrolling and VoiceOver still work through it. If a future iOS breaks it, the cover for

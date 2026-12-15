@@ -5,9 +5,18 @@
 # the network, which the APK must not ask for; iOS has none, so this looks at what the binary itself links and calls.
 # Fails if any binary in the app (the main one, with the Shared framework linked in statically, and any framework,
 # library or extension bundled with it) links a networking or web framework, calls a networking API (URL sessions,
-# sockets, DNS, Network.framework, web views) or loads code by name at run time (dlopen, dlsym, NSBundle loading,
-# which would get around the rest), or if its Info.plist has a key outside a short allow-list: anything an offline
-# app doesn't need (network exceptions, background modes, the local network, Bluetooth, camera, photos...) is out.
+# sockets, DNS, Network.framework, web views), loads code with the old loaders (NSAddImage and the like), or holds
+# the name of a networking function, class or framework as a string (what a lookup by name, dlsym or
+# NSClassFromString, would need to get around the rest), or if its Info.plist has a key outside a short allow-list:
+# anything an offline app doesn't need (network exceptions, background modes, the local network, Bluetooth, camera,
+# photos...) is out.
+#
+# dlopen and dlsym themselves are allowed: Skia (in Compose's Skiko) imports them, to look up UIKit's and CoreText's
+# named constants and functions (UIFontWeightBold, CTFontManagerCopyAvailableFontFamilyNames) in frameworks the app
+# loads anyway, and in its OpenGL interface (dlopen of one fixed system path, then GL function names; Compose on iOS
+# draws with Metal). Found in Skiko 0.156.1's iosSimulatorArm64 libraries: libskia.a (SkCTFont,
+# SkTypeface_mac_ct, SkFontMgr_mac_ct) and libskia_ganesh_ext.a (GrGLMakeNativeInterface_iOS). The string check
+# below is what keeps a lookup by name from reaching the network.
 # Meant for the Release build as well as the simulator's Debug one (TODO.md).
 #
 #   tools/check-ios.sh build/ios/Build/Products/Debug-iphonesimulator/Seedcoy.app
@@ -51,11 +60,24 @@ $syms"
         -e '^_OBJC_CLASS_\$_(NSURLSession|NSURLConnection|NSURLDownload|NSNetService|NSURLProtocol|WKWebView|SFSafariViewController|ASWebAuthenticationSession|NWPathMonitor)' \
         -e '^_(socket|connect|getaddrinfo|gethostbyname|gethostbyname2|getnameinfo|sendto|recvfrom|sendmsg|recvmsg|res_query|res_9_query)$' \
         -e '^_(nw_|CFSocket|CFHost|CFHTTP|CFNetService|CFStreamCreatePairWithSocket|SCNetworkReachability)' \
-        -e '^_(dlopen|dlsym|NSAddImage|NSCreateObjectFileImageFromFile|CFBundleLoadExecutable)$' \
+        -e '^_(NSAddImage|NSCreateObjectFileImageFromFile|CFBundleLoadExecutable)$' \
         || true)"
     if [ -n "$bad_syms" ]; then
         echo "!! $name calls networking APIs or loads code by name:" >&2
         printf '%s\n' "$bad_syms" >&2
+        fail=1
+    fi
+    # A lookup by name (dlsym, NSClassFromString, objc_getClass) needs the name in the binary: none may be a
+    # networking function's, class's or framework's. Whole strings only, so a word inside a sentence doesn't count.
+    bad_names="$(strings -a -n 4 "$b" | grep -x -E \
+        -e '_?(socket|connect|getaddrinfo|gethostbyname2?|getnameinfo|sendto|recvfrom|sendmsg|recvmsg|res_(9_)?query)' \
+        -e '_?(nw_[a-z_]+|CFSocket[A-Za-z]*|CFHost[A-Za-z]*|CFHTTP[A-Za-z]*|CFNetService[A-Za-z]*|CFStreamCreatePairWithSocket[A-Za-z]*|SCNetworkReachability[A-Za-z]*)' \
+        -e '(NSURLSession|NSURLConnection|NSURLDownload|NSNetService|NSURLProtocol|WKWebView|SFSafariViewController|ASWebAuthenticationSession|NWPathMonitor)[A-Za-z]*' \
+        -e '.*/(Network|CFNetwork|WebKit|SafariServices|NetworkExtension|MultipeerConnectivity|CoreBluetooth)\.framework.*' \
+        | sort -u || true)"
+    if [ -n "$bad_names" ]; then
+        echo "!! $name holds the names of networking APIs (a lookup by name could reach them):" >&2
+        printf '%s\n' "$bad_names" >&2
         fail=1
     fi
 done
@@ -77,4 +99,4 @@ if [ "$fail" != 0 ]; then
     echo "!! $APP: see above. If a dependency update added it, find out why before accepting it." >&2
     exit 1
 fi
-echo ">> $APP: no networking or web framework linked, no networking API or code loaded by name ($(printf '%s\n' "$SYMBOLS" | grep -c . | tr -d ' ') imported symbols checked), Info.plist only allowed keys"
+echo ">> $APP: no networking or web framework linked, no networking API, by import or by name ($(printf '%s\n' "$SYMBOLS" | grep -c . | tr -d ' ') imported symbols checked), Info.plist only allowed keys"

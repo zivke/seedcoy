@@ -178,8 +178,8 @@ First version.
 - iOS: `tools/check-ios.sh`, run by `make ios-build` (and so in CI), the iOS side of `check-apk.sh`. iOS has no
   network permission to leave out, so it reads the built app: no networking or web framework linked, no
   networking API used (URL sessions, sockets, DNS, Network.framework, web views) in any binary of the bundle, no
-  code loaded by name (`dlopen`, `dlsym`), and only listed keys in Info.plist. The README says up front that iOS
-  isn't released yet.
+  networking name a lookup by name (`dlsym`, `NSClassFromString`) could use, and only listed keys in Info.plist.
+  The README says up front that iOS isn't released yet.
 
 ### `seedcoy.py` and the heir sheet
 

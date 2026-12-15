@@ -316,8 +316,10 @@ target) and runs `tools/check-ios.sh` on it, the iOS side of
 `check-apk.sh`: Android has a network permission the APK must not ask for, iOS has none, so the check reads the
 binary (the Shared framework is linked in statically). It fails if the app links a networking or web framework
 (Network, CFNetwork, WebKit, SafariServices...), uses a networking API (URL sessions, sockets, DNS lookups,
-Network.framework, web views), or its Info.plist asks for anything an offline app doesn't need (network exceptions,
-background modes, the local network, Bluetooth, camera, photos, location, file sharing, URL schemes). Opening a link
+Network.framework, web views), holds the name of one as a string (a lookup by name, `dlsym` or `NSClassFromString`,
+could reach it without importing it; Skia imports `dlopen` and `dlsym` for fonts and OpenGL, so the names are what
+the check looks at), or its Info.plist has a key outside a short allow-list (network exceptions, background modes,
+the local network, Bluetooth, camera, photos, location, file sharing and URL schemes are all outside it). Opening a link
 in the browser, which Seedcoy does only for Source code and Donate after asking, needs none of that.
 
 ### Dependencies
