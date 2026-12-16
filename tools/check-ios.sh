@@ -15,8 +15,9 @@
 # named constants and functions (UIFontWeightBold, CTFontManagerCopyAvailableFontFamilyNames) in frameworks the app
 # loads anyway, and in its OpenGL interface (dlopen of one fixed system path, then GL function names; Compose on iOS
 # draws with Metal). Found in Skiko 0.156.1's iosSimulatorArm64 libraries: libskia.a (SkCTFont,
-# SkTypeface_mac_ct, SkFontMgr_mac_ct) and libskia_ganesh_ext.a (GrGLMakeNativeInterface_iOS). The string check
-# below is what keeps a lookup by name from reaching the network.
+# SkTypeface_mac_ct, SkFontMgr_mac_ct) and libskia_ganesh_ext.a (GrGLMakeNativeInterface_iOS). A Debug build's
+# executable is also Xcode's stub executor, which loads the app's code from Seedcoy.debug.dylib with them. The string
+# check below is what keeps a lookup by name from reaching the network.
 # Meant for the Release build as well as the simulator's Debug one (TODO.md).
 #
 #   tools/check-ios.sh build/ios/Build/Products/Debug-iphonesimulator/Seedcoy.app
@@ -33,10 +34,12 @@ BIN="$APP/$EXE"
 [ -f "$BIN" ] || { echo "!! $BIN not found" >&2; exit 1; }
 fail=0
 
-# Every Mach-O binary in the bundle: the executable, and anything in Frameworks/ or PlugIns/ (none is expected:
-# Shared is linked in statically; one appearing is checked like the rest).
+# Every Mach-O binary anywhere in the bundle, not only the executable: a Debug build (ENABLE_DEBUG_DYLIB, Xcode's
+# default) puts the app's code, Shared included, in Seedcoy.debug.dylib at the bundle's top, and the executable is
+# only a stub that loads it; Frameworks/ and PlugIns/ are checked the same way (nothing is expected there).
 BINS="$BIN
-$(find "$APP" -type f \( -path '*/Frameworks/*' -o -path '*/PlugIns/*' \) -exec sh -c 'file -b "$1" | grep -q Mach-O && echo "$1"' _ {} \;)"
+$(find "$APP" -type f ! -path "$BIN" -exec sh -c 'file -b "$1" | grep -q Mach-O && echo "$1"' _ {} \;)"
+NBINS="$(printf '%s\n' "$BINS" | grep -c .)"
 SYMBOLS=""
 # One binary a line, so a path with a space stays whole.
 old_ifs="$IFS"
@@ -83,6 +86,14 @@ $syms"
 done
 IFS="$old_ifs"
 
+# A check that read only a stub passes vacuously: the app's code (Compose, Skia, the Kotlin runtime) imports hundreds
+# of UIKit, Foundation, Metal and CoreText symbols. Far fewer means the code wasn't among the binaries checked.
+NSYMS="$(printf '%s\n' "$SYMBOLS" | grep -c .)"
+if [ "$NSYMS" -lt 100 ]; then
+    echo "!! only $NSYMS imported symbols in $NBINS binaries: the app's code isn't among them (a new bundle layout?)" >&2
+    fail=1
+fi
+
 # Info.plist: only these keys. The build's own (CFBundle*, DT*, the SDK and OS), and what project.yml sets. Anything
 # else fails, so a key nobody reviewed (a URL scheme, a background mode, a usage description) can't slip in.
 ALLOWED='^(CFBundleDevelopmentRegion|CFBundleDisplayName|CFBundleExecutable|CFBundleIdentifier|CFBundleInfoDictionaryVersion|CFBundleName|CFBundlePackageType|CFBundleShortVersionString|CFBundleSignature|CFBundleSupportedPlatforms|CFBundleVersion|CFBundleIcons|CFBundleIcons~ipad|CFBundleIconName|DT[A-Za-z]*|BuildMachineOSBuild|MinimumOSVersion|LSRequiresIPhoneOS|UIDeviceFamily|UIRequiredDeviceCapabilities|UILaunchScreen|UIRequiresFullScreen|UISupportedInterfaceOrientations|UIApplicationSceneManifest|ITSAppUsesNonExemptEncryption|CADisableMinimumFrameDurationOnPhone)$'
@@ -99,4 +110,4 @@ if [ "$fail" != 0 ]; then
     echo "!! $APP: see above. If a dependency update added it, find out why before accepting it." >&2
     exit 1
 fi
-echo ">> $APP: no networking or web framework linked, no networking API, by import or by name ($(printf '%s\n' "$SYMBOLS" | grep -c . | tr -d ' ') imported symbols checked), Info.plist only allowed keys"
+echo ">> $APP: no networking or web framework linked, no networking API, by import or by name ($NBINS binaries, $NSYMS imported symbols checked), Info.plist only allowed keys"

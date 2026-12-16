@@ -34,11 +34,11 @@ the record). Things to try on a phone are in [MANUAL-TESTS.md](MANUAL-TESTS.md).
       `os_proc_available_memory()` before the first run.
 - [ ] Accessibility tools other than VoiceOver (Switch Control, Voice Control, Full Keyboard Access) aren't
       detected: only VoiceOver turns the notice on.
-- [ ] **Run `ios.yml` by hand** (Actions › ios › Run workflow): at 6ab6feb the tests passed, the app built, and
-      `check-ios.sh` passed its Info.plist allow-list but refused Skia's `dlopen`/`dlsym` (allowed now, with a check
-      that no networking name is in the binary as a string). That string check hasn't run on the real app yet: if
-      it flags something, look at what holds the string before allowing it. (macOS runners are sometimes short:
-      re-run from the Actions tab.)
+- [ ] **Run `ios.yml` by hand** (Actions › ios › Run workflow): at 53534e3 everything passed, but `check-ios.sh`
+      read only the Debug build's stub executable (30 imported symbols): the code is in `Seedcoy.debug.dylib`,
+      which it now checks too, and it fails below 100 imports. The next run is the first to check the app's code:
+      if the string check flags something, look at what holds the string before allowing it. (macOS runners are
+      sometimes short: re-run from the Actions tab.)
 - [ ] The screenshot shield (`SecureHostController` in `ContentView.swift`): it relies on the private layer iOS uses
       for password fields ("CanvasView"). Check on a real device that screenshots and recordings come out blank,
       and that taps, scrolling and VoiceOver still work through it. If a future iOS breaks it, the cover for
