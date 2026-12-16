@@ -20,11 +20,11 @@ the record). Things to try on a phone are in [MANUAL-TESTS.md](MANUAL-TESTS.md).
 - [ ] **Run [MANUAL-TESTS.md](MANUAL-TESTS.md) on a phone** with `make build-test`, at least the parts marked
       *changed*.
 
-## iOS (needs a Mac; nothing below has been built or run)
+## iOS (needs a Mac or a device)
 
-- [ ] `make ios-test` and `make ios-build`: the shared code compiles for iOS (`systemLanguage()` in
-      `Platform.ios.kt` is new and never compiled), and `tools/check-ios.sh` passes on the built app. Tighten its
-      lists if it flags something that's fine, never by loosening them blindly.
+`ios.yml` is green since a41e168 (2026-12-16): the simulator tests, the Debug build for the simulator, and
+`check-ios.sh` on it (3 binaries, 1092 imported symbols). Nothing has run on a device yet.
+
 - [ ] `make deps-metadata-ios`: until it's run, iOS-only dependencies are verified leniently.
 - [ ] `tools/check-ios.sh` on the **Release** build too (an archive for a device), not only the simulator's Debug
       build `make ios-build` checks; add a Makefile target for it. A Release build strips symbols, so the string
@@ -34,11 +34,6 @@ the record). Things to try on a phone are in [MANUAL-TESTS.md](MANUAL-TESTS.md).
       `os_proc_available_memory()` before the first run.
 - [ ] Accessibility tools other than VoiceOver (Switch Control, Voice Control, Full Keyboard Access) aren't
       detected: only VoiceOver turns the notice on.
-- [ ] **Run `ios.yml` by hand** (Actions › ios › Run workflow): at b7c2eee `check-ios.sh` read the app's code
-      (`Seedcoy.debug.dylib`) for the first time and flagged only Foundation's protocol names (`NSURLSessionDelegate`
-      and eleven more), which reach no network and now don't count. The next run should be green: check that its
-      summary names the binaries and well over 100 imported symbols. If anything else is flagged, look at what holds
-      it before allowing it. (macOS runners are sometimes short: re-run from the Actions tab.)
 - [ ] The screenshot shield (`SecureHostController` in `ContentView.swift`): it relies on the private layer iOS uses
       for password fields ("CanvasView"). Check on a real device that screenshots and recordings come out blank,
       and that taps, scrolling and VoiceOver still work through it. If a future iOS breaks it, the cover for
