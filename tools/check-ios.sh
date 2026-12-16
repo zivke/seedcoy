@@ -72,12 +72,15 @@ $syms"
     fi
     # A lookup by name (dlsym, NSClassFromString, objc_getClass) needs the name in the binary: none may be a
     # networking function's, class's or framework's. Whole strings only, so a word inside a sentence doesn't count.
+    # Protocol names (NSURLSessionDelegate, NSURLProtocolClient...) don't count either: a protocol is a list of
+    # callbacks an object promises, and getting one by name reaches no network. Kotlin/Native's Objective-C interop
+    # keeps Foundation's protocol names in the binary (twelve such, in the first Debug build checked).
     bad_names="$(strings -a -n 4 "$b" | grep -x -E \
         -e '_?(socket|connect|getaddrinfo|gethostbyname2?|getnameinfo|sendto|recvfrom|sendmsg|recvmsg|res_(9_)?query)' \
         -e '_?(nw_[a-z_]+|CFSocket[A-Za-z]*|CFHost[A-Za-z]*|CFHTTP[A-Za-z]*|CFNetService[A-Za-z]*|CFStreamCreatePairWithSocket[A-Za-z]*|SCNetworkReachability[A-Za-z]*)' \
         -e '(NSURLSession|NSURLConnection|NSURLDownload|NSNetService|NSURLProtocol|WKWebView|SFSafariViewController|ASWebAuthenticationSession|NWPathMonitor)[A-Za-z]*' \
         -e '.*/(Network|CFNetwork|WebKit|SafariServices|NetworkExtension|MultipeerConnectivity|CoreBluetooth)\.framework.*' \
-        | sort -u || true)"
+        | grep -v -x -E '(NS|WK|SF|AS|NW)[A-Za-z]*(Delegate|Client)' | sort -u || true)"
     if [ -n "$bad_names" ]; then
         echo "!! $name holds the names of networking APIs (a lookup by name could reach them):" >&2
         printf '%s\n' "$bad_names" >&2
