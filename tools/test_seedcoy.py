@@ -436,6 +436,15 @@ class Cli(unittest.TestCase):
         code, _, err = self.run_cli(["mask"], [r[4], r[2], r[2]])
         self.assertNotIn("app can't type", err)
 
+    def test_mask_runs_the_self_test(self):
+        """Board B24: a backend that's wrong the same way every time passes the round trip, not the known answer."""
+        r = next(r for r in rows("seedcoy-v2-vectors.tsv") if r[0] == "words")
+        wrong = (("wrong", lambda pw, salt, m: hashlib.sha256(pw + salt).digest()),)
+        with mock.patch.object(sm, "KDF_BACKENDS", wrong):
+            code, out, err = self.run_cli(["mask"], [r[4], r[2], r[2]])
+        self.assertEqual((code, out), (2, ""))
+        self.assertIn("Self-test failed", err)
+
     def test_mask_refuses_differing_passwords(self):
         r = rows("seedcoy-v2-vectors.tsv")[0]
         code, out, err = self.run_cli(["mask"], [r[4], "one", "two"])

@@ -2171,6 +2171,10 @@ def main(argv: "list[str]") -> int:
                       f"{APP_MAX_PASSWORD} characters): only seedcoy.py will unmask these words.", file=sys.stderr)
             print("Only random words (8 made with coins or dice: about 88 bits) are safe from guessing; quotes, lyrics, "
                   "sayings and names are tried first, against every masked phrase at once.", file=sys.stderr)
+            if not self_test():  # as the app, before its first mask
+                print("Self-test failed: this computer's Argon2id or Unicode gives a wrong answer, so only it could "
+                      "unmask the result. Nothing was masked.", file=sys.stderr)
+                return 2
             key = derive_key(password, fmt)
             e = words_to_entropy(words, language)
             m = mask_entropy(e, key, fmt)
