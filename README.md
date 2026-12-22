@@ -437,8 +437,9 @@ check that they agree). Each release publishes `seedcoy.apk.sha256` and the cert
 
 **The tag-signing key's fingerprint** goes here too, at the first release, and in every release's notes. With it, a
 tag (and the `seedcoy.py` in it: `git show vX.Y.Z:tools/seedcoy.py`) can be checked years later: put the public key
-in an allowed-signers file, `git config gpg.ssh.allowedSignersFile` at it, then `git verify-tag vX.Y.Z`. Releases are
-immutable on GitHub (RELEASING.md), so a release's `seedcoy.py` can't be swapped after it's published.
+in an allowed-signers file, `git config gpg.ssh.allowedSignersFile` at it, then `git verify-tag vX.Y.Z`. Releases
+will be immutable on GitHub (a setting to turn on before the first one: RELEASING.md), so that a release's
+`seedcoy.py` can't be swapped after it's published.
 
 ## Disclaimer
 

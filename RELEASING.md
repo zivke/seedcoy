@@ -12,7 +12,7 @@ part of this flow.
 | Where | What happens there |
 |---|---|
 | Dev container | Changelog, version, release commit, `make build`, test builds for the phone. Push `main` with VS Code. **No tags, no signing keys.** |
-| GitHub Actions | Builds the unsigned APK of `main` (by hand) and of every pushed `v*` tag, twice on two runner images, fails unless both are identical, and shows its SHA-256 (`build.yml`). Runs the tests on every branch push but docs-only ones, and weekly on `main` (`test.yml`, Android's debug build; `ios.yml`, the iOS simulator tests and build). |
+| GitHub Actions | Builds the unsigned APK of `main` (by hand) and of every pushed `v*` tag, twice on two runner images, fails unless both are identical, and shows its SHA-256 (`build.yml`). Runs the tests when started by hand, and weekly on `main` (`test.yml`, Android's debug build; `ios.yml`, the iOS simulator tests and build). |
 | Release clone on the host (`~/seedcoy-release`) | Review, signed tag, push of the tag, signing the CI-built APK, publishing. Cloned once; after that, never `git pull` there: `release-tag.sh` fetches `main` itself and shows it to you before anything is checked out. Never opened in a container. |
 | Your phone | Release-candidate test, then the signed APK over the previous release. |
 
@@ -31,8 +31,8 @@ part of this flow.
 **The Android release keystore:** the `.jks` file that signs every Seedcoy APK. It stays on the host and never enters
 the container. Keep a backup somewhere else: without it, no update can ever be installed over the app.
 
-**Before the first release, pin its certificate.** Nothing is pinned yet, and `sign-release.sh` refuses to sign until
-it is. On the host:
+**Before the first release, pin its certificate.** Nothing is pinned yet, and until it is, `release-tag.sh` refuses to
+tag and `sign-release.sh` to sign. On the host:
 
 ```sh
 keytool -list -v -keystore /path/to/release-key.jks | grep 'SHA256:'   # or, from any APK signed with it:
@@ -100,7 +100,7 @@ The first release is the exception (see below).
 1. **Pick the version.** Read `## [Unreleased]` in `changelog.md`:
    - any new feature is a MINOR release;
    - only fixes and changes are a PATCH;
-   - a change of the format is a new format version (v2, CLAUDE.md), and a MAJOR release (MINOR while 0.x).
+   - a change of the format is a new format version (v3 next, CLAUDE.md), and a MAJOR release (MINOR while 0.x).
 2. **Test a release candidate on the phone.** `make build-test` builds the release build (R8 on), signed with the
    debug key, as `seedcoy-release-test.apk`; install it with `adb install -r seedcoy-release-test.apk`. A phone with
    the release-signed app needs `adb uninstall rs.zivke.seedcoy` first: the signatures differ. Seedcoy stores
@@ -127,7 +127,9 @@ The first release is the exception (see below).
 In the GitHub repository: Actions › build › **Run workflow** on `main`. Wait for **all three jobs** (build, rebuild,
 reproducible) to be green, and the summary to say *Reproducible*; a red run whose build job is green still shows a
 hash and an artifact, so don't go by those alone. The summary shows the SHA-256 of `seedcoy-unsigned.apk` for the
-release commit.
+release commit. Run Actions › test on `main` too: `build.yml` runs `make test`, but not the rest of `make check`, the
+debug build or the other Pythons. And look that the three workflows' schedules are still on: GitHub turns schedules
+off in a public repository after about 60 days without activity.
 - **Same as the container's `make build`:** the build is reproducible, so the tag's run will give the same hash.
 - **Different:** stop and don't tag. Download the run's artifact, unzip both APKs and `diff -r` them (or use
   diffoscope), fix the cause, and make a new release commit.
@@ -205,6 +207,9 @@ clone. It must install as an update: the same certificate as before. Mask and un
 For now, releases are published only as a **GitHub Release**. Publish from the release clone on the host, never
 from the container: the files come from `sign-release.sh` there.
 
+**First, that releases are immutable:** Settings › General › Releases › *Enable release immutability* is on. Turn it
+on before the first release: heirs' sheets may name that one for years.
+
 **With `gh`:**
 
 ```sh
@@ -229,7 +234,7 @@ every release: it's what unmasks a phrase without the app, and the copy at the t
   `apksigner verify --print-certs seedcoy.apk`)" and "Seedcoy isn't in any app store";
 - a pointer to [SAFETY-LEVELS.md](SAFETY-LEVELS.md).
 
-**Then check what GitHub serves.** Download `seedcoy.apk` from the release page and compare its SHA-256 with your
+**Then check what GitHub serves.** The release page says *Immutable*. Download `seedcoy.apk` from the release page and compare its SHA-256 with your
 `seedcoy.apk.sha256`. The container has your GitHub credentials, so it could replace a release asset later. The
 published hash and certificate digest are what let anyone, you included, notice that. Keep your copies of
 `seedcoy.apk` and `seedcoy.apk.sha256`.
