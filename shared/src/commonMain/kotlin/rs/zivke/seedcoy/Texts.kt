@@ -115,6 +115,7 @@ internal open class Texts {
         "phrase's wallet as a decoy (see How it works)."
     open val resultUnmaskedCheck = "Every password gives a valid phrase, so a typo gives a wrong one, silently. Restore it in your " +
         "wallet and check it shows your addresses before you rely on it."
+    open val staysTitle = "This screen doesn't wait"
     open val checkInWallet = "Check it in the wallet"
     open val walletLooksEmpty = "If the wallet looks empty"
     open val walletPassphraseTitle = "A wallet passphrase"
@@ -441,7 +442,16 @@ internal open class Texts {
 
     // With numbers or choices: whole sentences, so a translation can order and inflect them its own way.
 
-    open fun idleCleared(minutes: Long) = "Seedcoy cleared what you entered: nothing was touched for $minutes minutes."
+    open fun idleCleared(minutes: Long) = "Seedcoy cleared what you entered: nothing was touched for $minutes minutes. " +
+        "The same phrase and password give the same words again."
+    open fun staysText(masking: Boolean, minutes: Long) =
+        "Leaving Seedcoy clears it, even for a call or when the screen goes off, and so do $minutes minutes without a " +
+            "touch. " + if (masking) {
+                "If that happens, mask again with the password you wrote down (Type my own instead, not a new " +
+                    "suggestion): you get the same words and the same check code."
+            } else {
+                "If that happens, unmask again: you get the same words."
+            }
     open fun homeFooter(format: String) = "Format $format · beta · free and open source"
     open fun formatTitle(format: String) = "Format $format"
     open fun aboutVersionLine(version: String?, format: String) =
@@ -550,7 +560,8 @@ internal open class Texts {
     open fun radiosStillOnTitle(wifi: Boolean, bluetooth: Boolean) =
         "${radios(wifi, bluetooth)} ${isAre(wifi, bluetooth)} still on"
     open fun onlineText(airplane: Boolean) = "Another app on this phone could send out what you type or see here. " +
-        if (!airplane) "Turn airplane mode on before you go on." else "Turn it off before you go on."
+        (if (!airplane) "Turn airplane mode on before you go on" else "Turn it off before you go on") +
+        ", in the quick settings (swipe down from the top): opening the Settings app clears what you entered."
     open fun clearsWhatYouEntered(action: String) = "$action (clears what you entered)"
     open fun debuggingText(canMirror: Boolean) =
         "A computer this phone was ever allowed to debug can swap Seedcoy for a look-alike, read the screen as text, " +
