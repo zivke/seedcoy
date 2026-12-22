@@ -38,9 +38,10 @@ internal open class Texts {
     open val tagline = "Turns your seed phrase into a different, valid seed phrase, using a password. Only that password turns it back."
     open val promiseNoInternet = "No internet"
     open val promiseNothingSaved = "Nothing saved"
-    open val phraseIntroMask = "Type the seed phrase you want to hide, word by word. BIP39 phrases only: not Electrum, " +
-        "SLIP-39 (Shamir) or Monero seeds."
-    open val phraseIntroUnmask = "Type the masked phrase, exactly as you wrote it down."
+    open val phraseIntroMask = "Type the seed phrase you want to hide: for each word, its first letters, then tap the word " +
+        "in the row above the keys. BIP39 phrases only: not Electrum, SLIP-39 (Shamir) or Monero seeds."
+    open val phraseIntroUnmask = "Type the masked phrase, exactly as you wrote it down: for each word, its first letters, then " +
+        "tap the word in the row above the keys."
     open val checkTheWords = "Check the words"
     open val workingNote = "Argon2id makes every password guess slow on purpose; this takes a few seconds."
     open val techWhatRuns = "What runs"

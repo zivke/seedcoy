@@ -46,6 +46,7 @@ First version.
   the next word). A letter that starts no word is refused
   with a buzz; a held ⌫ deletes only the letters of the word being typed. The last word suggests every word, and
   the checksum is checked after it.
+- Both tasks start by saying how a word goes in: its first letters, then a tap on it above the keys.
 - *Check the words* before the password, in both tasks (from SeedTag): the whole phrase, to compare word by word
   with the written one; **They match** needs the words shown, and a tapped word goes back to fix it. The checksum
   lets a wrong but valid word through about once in 16 times with 12 words.
