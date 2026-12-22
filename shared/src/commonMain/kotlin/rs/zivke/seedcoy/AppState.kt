@@ -682,6 +682,15 @@ internal class PhraseInput {
     /** All words in, and none being retyped. */
     val complete: Boolean get() = words.size == count && cursor >= count
 
+    /** An entered word is being typed again: the old one stays until another replaces it, or [keep]. */
+    val retyping: Boolean get() = cursor < words.size
+
+    /**
+     * The letters are a word already, and the start of a longer one ("act", "action"), so it takes a tap. Someone who
+     * types in full and goes on with the next word would get the longer one instead, so the screen says so.
+     */
+    val needsTap: Boolean get() = typedLength > 0 && Bip39.wordOf(typed, 0, typedLength, list) != null
+
     fun chooseCount(n: Int) {
         require(n in Bip39.validWordCounts)
         count = n
@@ -700,7 +709,7 @@ internal class PhraseInput {
 
     /**
      * A letter of the word being typed, as in SeedTag: a letter that starts no word of the list is ignored (false: the
-     * keyboard buzzes). A word goes in when its suggestion is tapped ([accept]), or once all its letters are typed and
+     * key doesn't buzz, so it doesn't feel typed). A word goes in when its suggestion is tapped ([accept]), or once all its letters are typed and
      * no other word starts with them ("zoo", not "act", which also starts "action"); never from part of a word.
      */
     fun type(c: Char): Boolean {
@@ -725,10 +734,14 @@ internal class PhraseInput {
         return true
     }
 
+    /**
+     * ⌫, as in SeedTag: a letter; with none typed, the last word, but nothing while a word is typed again (the next ⌫
+     * would then remove the phrase's last word instead): [keep] ends that.
+     */
     fun backspace(): Boolean {
         when {
             typedLength > 0 -> typed[--typedLength] = '\u0000'
-            cursor < words.size -> cursor = words.size
+            retyping -> return false
             words.isNotEmpty() -> {
                 words.removeAt(words.lastIndex)
                 cursor = words.size
@@ -739,8 +752,12 @@ internal class PhraseInput {
     }
 
     /** The word list's suggestions for the letters typed: the words they start, in the list's typed order. */
-    fun suggestions(): List<String> = Bip39.suggest(typed, 0, typedLength, list = list)
+    fun suggestions(): List<String> = Bip39.suggest(typed, 0, typedLength, MAX_SUGGESTIONS, list)
 
+    /** A tap on a suggestion. Only one the letters still give: a second quick tap on one that's gone does nothing. */
+    fun pick(word: String) {
+        if (word in suggestions()) accept(word)
+    }
 
     fun accept(word: String) {
         if (cursor < words.size) words[cursor] = word else if (words.size < count) words.add(word)
@@ -748,6 +765,7 @@ internal class PhraseInput {
         clearTyped()
     }
 
+    /** Position [position]: an entered word is typed again. */
     fun select(position: Int) {
         if (position <= words.size && position < count) {
             cursor = position
@@ -755,6 +773,17 @@ internal class PhraseInput {
         }
     }
 
+    /** A tap on a word of the grid, as in SeedTag: type it again; another tap on the same one keeps it. */
+    fun tap(position: Int) {
+        if (retyping && position == cursor) keep() else select(position)
+    }
+
+    /** *Keep it*: the word being typed again stays as it was. */
+    fun keep() {
+        if (!retyping) return
+        cursor = words.size
+        clearTyped()
+    }
 
     /** Null if the phrase is fine or not finished; otherwise why not, never naming a word. */
     fun error(): String? {
@@ -783,6 +812,9 @@ internal class PhraseInput {
     companion object {
         /** The longest word as typed, in any list (Italian has 9 letters; English, 8). */
         val MAX_WORD = WordList.entries.maxOf { it.longest }
+
+        /** As many as fit above the keys, more or less; a further letter narrows them. */
+        private const val MAX_SUGGESTIONS = 6
     }
 }
 

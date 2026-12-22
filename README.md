@@ -37,8 +37,9 @@ tool to do the same on any computer.
 
 1. **Mask a seed phrase**: type your phrase on the app's keypad, as in SeedTag: type a word's first letters and tap
    it among the suggestions, or type it whole (it goes in by itself when no other word starts the same way: `zoo`,
-   but not `act`, which also starts `action`). A letter that starts no word is refused with a buzz; holding ⌫
-   deletes the letters of the word being typed, never the words already in. **Check the words** then shows the whole phrase: compare every word with your written seed, in order,
+   but not `act`, which also starts `action`: then a line above the keys says to tap it). A letter that starts no word
+   is ignored, and its key doesn't buzz; holding ⌫ deletes the letters of the word being typed, never the words already
+   in. A word tapped is typed again (**Keep it** leaves it as it was). **Check the words** then shows the whole phrase: compare every word with your written seed, in order,
    and tap **They match** (it needs the words shown) or a word to fix it. The checksum catches most typos, but a
    wrong word that's another BIP39 word gets through about once in 16 times with 12 words (once in 256 with 24), and
    nothing after this step would notice. Unmasking has the same check of the masked words.

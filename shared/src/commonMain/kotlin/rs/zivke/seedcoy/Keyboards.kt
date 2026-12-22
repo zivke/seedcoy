@@ -67,7 +67,7 @@ private const val MAX_KEYBOARD_FONT_SCALE = 1.3f
 /** Lower-case letters and ⌫: enough for BIP39 words. */
 @Composable
 internal fun Keypad(
-    onLetter: (Char) -> Unit,
+    onLetter: (Char) -> Boolean,
     onBackspace: () -> Boolean,
     onBackspaceHeld: () -> Boolean = onBackspace,
 ) = KeyboardFontScale {
@@ -77,7 +77,7 @@ internal fun Keypad(
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 if (i == 1) Spacer(Modifier.weight(0.5f))
                 if (i == 2) Spacer(Modifier.weight(1.5f))
-                r.forEach { c -> Key(c.toString(), Modifier.weight(1f)) { onLetter(c) } }
+                r.forEach { c -> Key(c.toString(), Modifier.weight(1f), accepts = { onLetter(c) }) {} }
                 if (i == 1) Spacer(Modifier.weight(0.5f))
                 if (i == 2) {
                     Key("⌫", Modifier.weight(1.5f), kind = KeyKind.Function, spoken = T.keyDelete, onHold = onBackspaceHeld) {
@@ -125,6 +125,8 @@ private const val KEY_REPEAT_MS = 60L
 /**
  * One key. A tap runs [onClick] on release. With [onHold], holding the key runs it after [KEY_HOLD_MS] and
  * then every [KEY_REPEAT_MS] for as long as it returns true; a release after that isn't also a tap.
+ * With [accepts], that runs on a tap too, and the key buzzes only if it returns true (as in SeedTag): a letter that
+ * leads to no word is ignored, and mustn't feel typed.
  * A screen reader calls it a button and reads [spoken] (a function key's name) or the character.
  */
 @Composable
@@ -135,6 +137,7 @@ private fun Key(
     spoken: String? = null,
     state: String? = null,
     onHold: (() -> Boolean)? = null,
+    accepts: (() -> Boolean)? = null,
     onClick: () -> Unit,
 ) {
     val c = MaterialTheme.colorScheme
@@ -177,7 +180,7 @@ private fun Key(
                     repeated = false
                     return@clickable
                 }
-                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                if (accepts?.invoke() != false) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                 onClick()
             },
         contentAlignment = Alignment.Center,

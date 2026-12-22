@@ -7,6 +7,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -26,6 +28,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -34,9 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -94,19 +95,45 @@ internal fun PhraseEditor(
             }
         },
         highlighted = input.cursor,
-        onTap = { input.select(it) },
+        onTap = { input.tap(it) },
         letters = input.list.longest,
     )
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
-            T.wordsOf(input.words.size, input.count),
-            style = MaterialTheme.typography.bodyMedium,
+            if (input.words.isNotEmpty() && !input.retyping) T.wrongWordTapIt else "",
+            style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f),
         )
         ShowWordsButton(input.hidden) { input.hidden = !input.hidden }
     }
-    input.error()?.let { Notice(T.phraseErrorRetype(it), NoticeKind.Error) }
+    // Checking a copy, the keypad (and [WordStatus] with it) goes once all the words are in.
+    if (countLocked) input.error()?.let { Notice(T.phraseErrorRetype(it), NoticeKind.Error) }
+}
+
+/**
+ * Where the typing is, right above the keypad, so it's in view whatever the words above are scrolled to (from SeedTag).
+ * Announced as it changes, and never naming a word: one is given by its number.
+ */
+@Composable
+private fun WordStatus(input: PhraseInput) {
+    val c = MaterialTheme.colorScheme
+    val error = input.error()
+    val (text, color) = when {
+        input.needsTap -> T.alreadyAWord to c.primary
+        input.retyping -> T.typingAgain(input.cursor + 1) to c.primary
+        error != null -> T.phraseErrorRetype(error) to c.error
+        else -> T.wordsOf(input.words.size, input.count) to c.onSurfaceVariant
+    }
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            text,
+            style = MaterialTheme.typography.bodyMedium,
+            color = color,
+            modifier = Modifier.weight(1f).padding(vertical = 4.dp).semantics { liveRegion = LiveRegionMode.Polite },
+        )
+        if (input.retyping) TextButton(onClick = { input.keep() }) { Text(T.keepIt) }
+    }
 }
 
 /**
@@ -141,15 +168,15 @@ private fun WordListChooser(list: WordList, onList: (WordList) -> Unit) {
 }
 
 /**
- * The letter keypad with its suggestions, for [PhraseEditor], as in SeedTag: tap a suggestion to enter the word. A
- * letter that starts no word is ignored, with a reject buzz; a held ⌫ deletes letters of this word only.
+ * The letter keypad with its status line and suggestions, for [PhraseEditor], as in SeedTag: tap a suggestion to enter
+ * the word. A letter that starts no word is ignored, without a buzz; a held ⌫ deletes letters of this word only.
  */
 @Composable
 internal fun PhraseKeyboard(input: PhraseInput) {
-    val haptic = LocalHapticFeedback.current
-    Suggestions(input.suggestions()) { input.accept(it) }
+    WordStatus(input)
+    Suggestions(input.suggestions()) { input.pick(it) }
     Keypad(
-        onLetter = { if (!input.type(it)) haptic.performHapticFeedback(HapticFeedbackType.Reject) },
+        onLetter = { input.type(it) },
         onBackspace = { input.backspace() },
         onBackspaceHeld = { input.backspaceLetter() },
     )
@@ -213,8 +240,13 @@ internal fun WordGrid(
                     }
                     val w = word(i)
                     val active = i == highlighted
+                    // The word being typed stays in view as the phrase grows (not the first: that would scroll the
+                    // intro away as the step opens).
+                    val view = remember { BringIntoViewRequester() }
+                    if (active && i > 0) LaunchedEffect(Unit) { view.bringIntoView() }
                     Row(
                         Modifier.weight(1f)
+                            .bringIntoViewRequester(view)
                             .clip(RoundedCornerShape(8.dp))
                             .background(if (active) c.primaryContainer else c.surfaceContainer)
                             .border(1.dp, if (active) c.primary else Color.Transparent, RoundedCornerShape(8.dp))

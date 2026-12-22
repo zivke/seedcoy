@@ -229,6 +229,20 @@ private val SCENES: List<Pair<String, (AppController) -> Unit>> = listOf(
         c.state.phrase.hidden = false
         c.state.phrase.type('e')
     },
+    "30-phrase-needs-tap" to { c ->
+        c.close = {}
+        c.device.radios = Radios(airplane = true)
+        c.state.open(Screen.Mask)
+        listOf("aban", "abil").forEach { c.state.phrase.typeWord(it) }
+        "act".forEach { c.state.phrase.type(it) }
+    },
+    "31-phrase-again" to { c ->
+        c.close = {}
+        c.device.radios = Radios(airplane = true)
+        c.state.open(Screen.Mask)
+        repeat(20) { c.state.phrase.typeWord("aban") }
+        c.state.phrase.tap(3)
+    },
     "23-question-list" to { c ->
         c.close = {}
         c.state.open(Screen.Mask)

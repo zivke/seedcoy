@@ -38,10 +38,10 @@ internal open class Texts {
     open val tagline = "Turns your seed phrase into a different, valid seed phrase, using a password. Only that password turns it back."
     open val promiseNoInternet = "No internet"
     open val promiseNothingSaved = "Nothing saved"
-    open val phraseIntroMask = "Type the seed phrase you want to hide: for each word, its first letters, then tap the word " +
-        "in the row above the keys. BIP39 phrases only: not Electrum, SLIP-39 (Shamir) or Monero seeds."
-    open val phraseIntroUnmask = "Type the masked phrase, exactly as you wrote it down: for each word, its first letters, then " +
-        "tap the word in the row above the keys."
+    open val phraseIntroMask = "Type the seed phrase you want to hide: type on the keypad and tap the matching word, or type " +
+        "it out in full. BIP39 phrases only: not Electrum, SLIP-39 (Shamir) or Monero seeds."
+    open val phraseIntroUnmask = "Type the masked phrase, exactly as you wrote it down: type on the keypad and tap the " +
+        "matching word, or type it out in full."
     open val checkTheWords = "Check the words"
     open val workingNote = "Argon2id makes every password guess slow on purpose; this takes a few seconds."
     open val techWhatRuns = "What runs"
@@ -331,6 +331,9 @@ internal open class Texts {
 
     // Inputs (Inputs.kt)
     open val howManyWords = "How many words?"
+    open val wrongWordTapIt = "A wrong word? Tap it to type it again."
+    open val alreadyAWord = "That's already a word. If it's yours, tap it below; if not, go on typing."
+    open val keepIt = "Keep it"
     open val tapTypeWord = "type this word"
     open val typingHere = "typing here"
     open val typeHere = "type here"
@@ -476,6 +479,7 @@ internal open class Texts {
     open fun passwordWordSpoken(n: Int, word: String) = "password word $n, $word"
     open fun wordCount(n: Int) = "$n words"
     open fun wordsOf(done: Int, count: Int) = "$done of $count"
+    open fun typingAgain(n: Int) = "Typing word $n again"
     open fun charactersHidden(n: Int) = if (n == 1) "1 character, hidden" else "$n characters, hidden"
 
     /** "Word 3", "Words 2 and 5", "Words 1, 4 and 6": positions only, never the words. */

@@ -43,9 +43,11 @@ First version.
   instead: another phone (3 GB or more usually works), or `seedcoy.py` with the heir sheet's steps.
 - Words are typed as in SeedTag: a word goes in when its suggestion is tapped, or once it's typed whole and no
   other word starts the same way, never from its first letters alone (fingers typing on from the paper would start
-  the next word). A letter that starts no word is refused
-  with a buzz; a held ⌫ deletes only the letters of the word being typed. The last word suggests every word, and
-  the checksum is checked after it.
+  the next word). A letter that starts no word is ignored, and its key doesn't buzz; a held ⌫ deletes only the letters
+  of the word being typed. The last word suggests every word, and the checksum is checked after it.
+- As in SeedTag, a line right above the keys says where the typing is, and when what's typed is already a word that a
+  longer one starts with (`act`), so it takes a tap. ⌫ never touches another word while one is typed again, and *Keep
+  it* leaves that one as it was. The word being typed stays in view.
 - Choosing fewer words than are typed asks first, as changing the list does. A long press on ⌫ never deletes a whole
   word, even with no letters typed.
 - Both tasks start by saying how a word goes in: its first letters, then a tap on it above the keys.

@@ -64,7 +64,8 @@ class AppStateTest {
         "act".forEach { p.type(it) } // a whole word, but "action" starts the same: it waits
         assertEquals(2, p.words.size)
         assertEquals(3, p.typedLength)
-        assertFalse(p.type('q')) // "actq" starts no word: ignored (the keyboard buzzes)
+        assertTrue(p.needsTap) // so the screen says so
+        assertFalse(p.type('q')) // "actq" starts no word: ignored, and the key doesn't buzz
         assertEquals(3, p.typedLength)
         // A held ⌫ deletes this word's letters and stops at its start: entered words go one tap at a time.
         while (p.backspaceLetter()) Unit
@@ -78,14 +79,25 @@ class AppStateTest {
         assertNull(p.error())
         p.select(2) // tapping a word of a finished phrase opens it for retyping: the keypad comes back
         assertFalse(p.complete)
-        p.backspace()
+        assertTrue(p.retyping)
+        assertFalse(p.backspace()) // nothing typed: ⌫ never touches another word meanwhile
+        assertEquals(12, p.words.size)
+        assertTrue(p.retyping)
+        p.keep()
         assertTrue(p.complete)
+        p.tap(2)
+        p.type('z')
+        p.tap(2) // the same word again: kept, as with Keep it
+        assertTrue(p.complete)
+        assertEquals("abandon", p.words[2])
         // The last word suggests every word its letters start, valid or not: the checksum is checked after.
         p.select(11)
         "abl".forEach { p.type(it) }
         assertEquals(listOf("able"), p.suggestions())
         p.backspace(); p.backspace(); p.backspace()
-        p.backspace() // nothing typed: stop retyping, back to the end
+        p.pick("able") // a second tap on a suggestion that's gone
+        assertEquals("about", p.words[11])
+        p.keep()
         assertEquals(12, p.words.size)
         // Retype word 4 as one that breaks the checksum.
         p.select(3)
@@ -95,6 +107,22 @@ class AppStateTest {
         p.backspace() // removes the last word
         assertEquals(11, p.words.size)
         assertFalse(p.complete)
+    }
+
+    /** As in SeedTag: the 49 English words that begin a longer one say they need a tap, in every list, and no others do. */
+    @Test
+    fun onlyAWordThatBeginsALongerOneNeedsATap() {
+        for (list in WordList.entries) {
+            val marked = list.words.count { w ->
+                val p = PhraseInput()
+                p.chooseList(list)
+                w.filter { it in 'a'..'z' }.forEach { assertTrue(p.type(it)) }
+                assertEquals(p.needsTap, p.words.isEmpty()) // either it went in by itself, or it asks for the tap
+                p.needsTap
+            }
+            if (list == WordList.English) assertEquals(49, marked)
+            if (list == WordList.Spanish) assertEquals(30, marked)
+        }
     }
 
     @Test

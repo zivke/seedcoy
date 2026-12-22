@@ -23,8 +23,11 @@ differently there), a small one (360 dp wide or less), a tablet or a foldable, a
 - [ ] Unmask with no check code: the result, with the old *Check it in the wallet* advice.
 - [ ] Type a phrase quickly from the paper, every word in full (*changed*): no word goes in from its first
       letters alone; a whole word goes in by itself only if no other word starts the same way (`zoo`), otherwise tap
-      its suggestion (`act`, `action`). A letter that starts no word gives a reject buzz and isn't typed. Holding ⌫
-      deletes the letters of the word being typed and stops there; the words already in stay.
+      its suggestion (`act`, `action`), and the line right above the keys says so (*That's already a word*). A letter
+      that starts no word isn't typed, and its key doesn't buzz as the others do. Holding ⌫ deletes the letters of the
+      word being typed and stops there; the words already in stay. The word being typed stays in view.
+- [ ] Tap an entered word (*changed*): *Typing word 4 again* above the keys. ⌫ with no letters typed does nothing;
+      **Keep it**, or another tap on the word, leaves it as it was.
 - [ ] Back while masking, then **Mask** again at once, a few times (*changed*), best on a phone with little memory:
       no *Couldn't finish*; the second run's progress starts only once the first has stopped.
 - [ ] Your own password (*changed*): above the second field, *Write it down now*, and the field says *Typed from your
