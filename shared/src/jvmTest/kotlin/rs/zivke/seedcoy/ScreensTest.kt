@@ -22,6 +22,9 @@ import kotlin.test.fail
  * (360 dp, where 8-letter words were cut), twice the font size, and a tablet (where Android 16 ignores the portrait
  * lock). It fails if a screen throws while it's laid out or drawn, or draws nothing. With the Gradle property
  * `screenshots` (`make screenshots`) it also writes the pictures, light and dark, to look at.
+ *
+ * Every frame drawn is closed (here and in the other tests that draw): it's up to 16 MB outside the Java heap, which
+ * the garbage collector doesn't see filling up, and a few hundred of them take all of the computer's memory.
  */
 class ScreensTest {
     private class Size(val name: String, val width: Int, val height: Int, val fontScale: Float = 1f)
@@ -33,12 +36,16 @@ class ScreensTest {
         Size("tablet", 1280, 800),
     )
 
+    /** With `-Pscenes=<regex>`, only the scenes whose name it matches somewhere: to look at a few pictures. */
+    private val only: Regex? = System.getProperty("seedcoy.scenes")?.let { Regex(it) }
+
     private val out: File? = System.getProperty("seedcoy.screenshots")?.let { File(it).apply { mkdirs() } }
 
     @Test
     fun everyScreenDrawsAtEverySize() {
         val failures = ArrayList<String>()
         for ((name, setup) in SCENES) {
+            if (only?.containsMatchIn(name) == false) continue
             // One set-up for every size: some scenes run the real Argon2id, 256 MiB each time.
             val controller = AppController()
             try {
@@ -47,11 +54,12 @@ class ScreensTest {
                     // Both themes only where the pictures are kept: the layout is the same.
                     if (dark && out == null) continue
                     try {
-                        val img = render(size, dark, controller)
-                        if (distinctColors(img) < 8) failures += "$name/${size.name}: drew nothing"
-                        out?.let {
-                            val file = File(it, "$name-${size.name}-${if (dark) "dark" else "light"}.png")
-                            file.writeBytes(img.encodeToData(EncodedImageFormat.PNG)!!.bytes)
+                        render(size, dark, controller).use { img ->
+                            if (distinctColors(img) < 8) failures += "$name/${size.name}: drew nothing"
+                            out?.let {
+                                val file = File(it, "$name-${size.name}-${if (dark) "dark" else "light"}.png")
+                                img.encodeToData(EncodedImageFormat.PNG)!!.use { png -> file.writeBytes(png.bytes) }
+                            }
                         }
                     } catch (e: Throwable) {
                         failures += "$name/${size.name}: ${e::class.simpleName}: ${e.message}"
@@ -85,22 +93,25 @@ class ScreensTest {
             }
         }
         try {
-            scene.render(0)
-            scene.render(500_000_000)
-            return scene.render(1_000_000_000)
+            scene.render(0).close()
+            scene.render(500_000_000).close()
+            // Frame by frame, so that what scrolls into view as a step opens has arrived.
+            for (ms in 600..1400 step 100) scene.render(ms * 1_000_000L).close()
+            return scene.render(1_500_000_000)
         } finally {
             scene.close()
         }
     }
 
     private fun distinctColors(img: Image): Int {
-        val bitmap = org.jetbrains.skia.Bitmap.makeFromImage(img)
-        val seen = HashSet<Int>()
-        for (y in 0 until bitmap.height step 7) for (x in 0 until bitmap.width step 7) {
-            seen += bitmap.getColor(x, y)
-            if (seen.size >= 8) return seen.size
+        org.jetbrains.skia.Bitmap.makeFromImage(img).use { bitmap ->
+            val seen = HashSet<Int>()
+            for (y in 0 until bitmap.height step 7) for (x in 0 until bitmap.width step 7) {
+                seen += bitmap.getColor(x, y)
+                if (seen.size >= 8) return seen.size
+            }
+            return seen.size
         }
-        return seen.size
     }
 }
 

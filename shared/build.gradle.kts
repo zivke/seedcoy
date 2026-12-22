@@ -58,6 +58,7 @@ tasks.withType<Test>().configureEach { maxHeapSize = "1g" }
 
 tasks.named<Test>("jvmTest") {
     providers.gradleProperty("screenshots").orNull?.let { systemProperty("seedcoy.screenshots", it) }
+    providers.gradleProperty("scenes").orNull?.let { systemProperty("seedcoy.scenes", it) }
     // ScreensTest lists every screen that failed, and why, in its message: show it in the build's log (CI's too).
     testLogging { exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
 }

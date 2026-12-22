@@ -98,15 +98,15 @@ class TransitionsTest {
                 reach(c.state)
                 val scene = ImageComposeScene(824, 1784, Density(2f)) { App(c) }
                 try {
-                    scene.render(0)
-                    scene.render(500_000_000)
+                    scene.render(0).close()
+                    scene.render(500_000_000).close()
                     assertTrue(readEverything(scene) > 0)
                     apply(c.state)
                     // Read before the next frame too: the crash came from semantics read between a change and a draw.
                     readEverything(scene)
-                    scene.render(600_000_000)
+                    scene.render(600_000_000).close()
                     readEverything(scene)
-                    scene.render(1_200_000_000)
+                    scene.render(1_200_000_000).close()
                     readEverything(scene)
                     runs++
                 } catch (e: Throwable) {
@@ -126,7 +126,7 @@ class TransitionsTest {
         c.state.device.memoryLimitMb = 256
         val scene = ImageComposeScene(824, 1784, Density(2f)) { App(c) }
         try {
-            scene.render(0)
+            scene.render(0).close()
             val said = ArrayList<String>()
             fun walk(node: SemanticsNode) {
                 node.config.forEach { (_, value) -> said += value.toString() }

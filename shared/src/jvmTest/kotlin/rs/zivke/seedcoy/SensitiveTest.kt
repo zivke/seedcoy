@@ -40,8 +40,8 @@ class SensitiveTest {
     private fun leaks(c: AppController, words: Set<String>): List<String> {
         val scene = ImageComposeScene(824, 1784, Density(2f)) { App(c) }
         try {
-            scene.render(0)
-            scene.render(500_000_000)
+            scene.render(0).close()
+            scene.render(500_000_000).close()
             val all = nodes(scene)
             // A word on its own (a suggestion, a cell's text) or as a cell speaks it ("word 3, zoo"); not a word that
             // happens to be in advice text.

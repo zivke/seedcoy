@@ -43,11 +43,11 @@ class DoneTest {
     private fun wipeWhileDrawn(c: AppController) {
         val scene = ImageComposeScene(824, 1784, Density(2f)) { App(c) }
         try {
-            scene.render(0)
-            scene.render(500_000_000)
+            scene.render(0).close()
+            scene.render(500_000_000).close()
             c.state.wipe() // what Done does, and leaving the app
-            scene.render(600_000_000)
-            scene.render(1_200_000_000)
+            scene.render(600_000_000).close()
+            scene.render(1_200_000_000).close()
             assertEquals(Screen.Home, c.state.screen)
         } finally {
             scene.close()
