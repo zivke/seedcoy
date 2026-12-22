@@ -151,6 +151,13 @@ allowed="activity rs.zivke.seedcoy.MainActivity"
 unknown="$(printf '%s\n' "$components" | grep -vxF "$allowed" || true)"
 if [ -n "$unknown" ]; then problems="$problems
 $(printf '%s\n' "$unknown" | sed 's/^/component it must not have: /')"; fi
+# Every element of the manifest is one of these. Whatever a library merges in that nobody thought of here
+# (<uses-sdk-library>, <instrumentation>, <uses-feature>...) stops the build until it's been looked at.
+allowed_elements="manifest uses-sdk uses-permission permission application activity intent-filter action category uses-library"
+unknown="$(printf '%s\n' "$manifest" | sed -n 's/^ *E: \([^ ]*\) .*/\1/p' | sort -u \
+    | grep -vxE "$(printf '%s' "$allowed_elements" | tr ' ' '|')" || true)"
+if [ -n "$unknown" ]; then problems="$problems
+$(printf '%s\n' "$unknown" | sed 's/^/manifest element it must not have: </; s/$/>/')"; fi
 # Shared libraries the system would load into the app's process. Only androidx.window's two
 # optional ones (Compose asks the phone's own window extensions about folds and screen areas;
 # they're part of the system image, and only present on some phones).
@@ -170,6 +177,11 @@ if ! printf '%s\n' "$activity_attrs" | grep -q ':taskAffinity(0x01010012)=""$'; 
 MainActivity's android:taskAffinity isn't \"\""; fi
 if ! printf '%s\n' "$activity_attrs" | grep -q ':launchMode(0x0101001d)=2$'; then problems="$problems
 MainActivity's android:launchMode isn't singleTask"; fi
+# Changes the activity handles itself: any other restarts it, and that clears what was typed
+# (a rotation, a keyboard plugged in, dark mode at sunset). All of the manifest's 18 (0x5000ffff).
+changes="$(printf '%s\n' "$activity_attrs" | sed -n 's/.*:configChanges(0x0101001f)=\(0x[0-9a-f]*\)$/\1/p')"
+if [ -z "$changes" ] || [ $((changes & 0x5000ffff)) -ne $((0x5000ffff)) ]; then problems="$problems
+MainActivity's android:configChanges is ${changes:-missing}, expected all of 0x5000ffff"; fi
 if ! printf '%s\n' "$components" | grep -qxF "activity rs.zivke.seedcoy.MainActivity"; then problems="$problems
 no rs.zivke.seedcoy.MainActivity (couldn't read the manifest?)"; fi
 # Native code: only androidx.graphics.path's small library (Compose's path drawing), for the four ABIs.
@@ -195,7 +207,7 @@ if [ "$UNSIGNED" = 1 ]; then state="unsigned"; else state="signed"; fi
 if [ "$DEBUG" = 1 ]; then state="$state debug build"; fi
 echo ">> $APK: $state, permissions OK (HIDE_OVERLAY_WINDOWS only, no network)"
 echo ">> manifest OK: $(if [ "$DEBUG" = 1 ]; then echo "debuggable (debug build)"; else echo "not debuggable"; fi), not test-only, not profileable, large heap, no backups, only MainActivity, no component factory, known libraries only"
-echo ">> also OK: no Application class, process or shared user, launcher intent filter only, its own task (singleTask, no affinity), no <queries>, no declared permission but androidx's, minSdk $min_sdk, targetSdk $target_sdk, no cleartext, known native libraries"
+echo ">> also OK: no Application class, process or shared user, launcher intent filter only, its own task (singleTask, no affinity), no <queries> or any unknown element, no declared permission but androidx's, minSdk $min_sdk, targetSdk $target_sdk, no cleartext, known native libraries"
 if command -v sha256sum >/dev/null 2>&1; then sum="$(sha256sum "$APK")"; else sum="$(shasum -a 256 "$APK")"; fi
 echo ">> SHA-256: ${sum%% *}"
 ls -l "$APK"
