@@ -117,6 +117,9 @@ internal open class Texts {
         "wallet and check it shows your addresses before you rely on it."
     open val staysTitle = "This screen doesn't wait"
     open val checkInWallet = "Check it in the wallet"
+    open val checkingCopiesTitle = "Only checking your copies?"
+    open val checkingCopiesText = "Compare every word with your real seed phrase. If they all match, your copies work, and only " +
+        "now can you destroy the copies of the real phrase you don't need. There's nothing to restore in a wallet."
     open val walletLooksEmpty = "If the wallet looks empty"
     open val walletPassphraseTitle = "A wallet passphrase"
     open val walletPassphraseText = "If the wallet had a BIP39 passphrase (a \"25th word\"), add it in the wallet: Seedcoy never held " +
@@ -398,7 +401,8 @@ internal open class Texts {
     open val adviceApartTitle = "Keep the password apart"
     open val adviceUnmaskOnceTitle = "Unmask it once"
     open val adviceUnmaskOnceText = "Clear everything, then Unmask a phrase from your written copies, and compare every word with your real " +
-        "seed phrase."
+        "seed phrase: the result says what to do then. Compare the second copy of the words and of the password with " +
+        "the first."
     open val adviceComputerTitle = "Unmask it on a computer too"
     open val adviceComputerText = "On an offline computer, python3 -I seedcoy.py unmask must give your real seed phrase. That rules out a " +
         "tampered app that masked with something only it could undo."

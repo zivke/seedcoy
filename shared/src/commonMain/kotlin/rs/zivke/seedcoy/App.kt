@@ -756,6 +756,8 @@ private fun ColumnScope.ResultStep(state: AppState) {
                     steps.forEachIndexed { i, step -> AdviceItem(step, i + 1) }
                 }
             } else {
+                // Done cleared the next steps after masking, so what *Unmask it once* was for is said here.
+                Notice(T.checkingCopiesText, NoticeKind.Advice, title = T.checkingCopiesTitle)
                 if (state.resultCode != null) {
                     // The check code matched: this password and these words are the ones it was made with.
                     Notice(T.codeMatchedText, NoticeKind.Success, title = T.codeMatchedTitle)

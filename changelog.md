@@ -95,6 +95,8 @@ First version.
   if the wallet looks empty (a BIP39 passphrase, another account or address type, a typo) and *Try another
   password*, which keeps the masked words; *When you're done* with Close Seedcoy (Android) and the restart advice.
   The phrase step says English BIP39 only (not Electrum, SLIP-39 or Monero).
+- The unmasked phrase first says what to do for someone only checking their copies: compare it with the real phrase, and
+  only then destroy what isn't needed, with nothing to restore in a wallet.
 - The results say beforehand that leaving Seedcoy (a call, the screen going off) or a few minutes without a touch
   clears them, and how to get the same words again. The offline banner points to the quick settings, since opening the
   Settings app clears what was entered.
