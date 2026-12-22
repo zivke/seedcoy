@@ -2132,6 +2132,26 @@ def _print_words(title: str, words: "list[str]") -> None:
         print("  " + "  ".join(f"{i + k + 1:>2}. {w:<9}" for k, w in enumerate(words[i:i + 4])).rstrip())
 
 
+def _again(ask):
+    """
+    ask(), and again after each slip (a word off the list, a code with a wrong character), so that a typo in one answer
+    doesn't cost the others: 24 hidden words, or the minutes a slow computer needs. Ctrl+C stops.
+    """
+    problem = None
+    while True:
+        try:
+            return ask()
+        except UnicodeError:
+            raise
+        except ValueError as e:
+            problem = e
+            print(f"error: {e}\nType it again, or press Ctrl+C to stop.", file=sys.stderr)
+        except EOFError:  # not a terminal: nobody to ask
+            if problem is None:
+                raise
+            raise SystemExit(1) from None
+
+
 def main(argv: "list[str]") -> int:
     global builtin_only
     args = [a for a in argv if a != "--builtin"]
@@ -2145,8 +2165,8 @@ def main(argv: "list[str]") -> int:
     try:
         if cmd == "mask" and len(args) == 1:
             fmt = CURRENT
-            words, fits = _read_words("Real seed phrase (hidden): ")
-            language = _choose_list(fits)
+            words, fits = _again(lambda: _read_words("Real seed phrase (hidden): "))
+            language = _again(lambda: _choose_list(fits))
             password = getpass.getpass("Password (hidden): ")
             nfkd = unicodedata.normalize("NFKD", password)
             word_password = word_form(nfkd) is not None
@@ -2191,22 +2211,44 @@ def main(argv: "list[str]") -> int:
             return 0
         if cmd == "unmask" and len(args) == 1:
             fmt = CURRENT
-            words, fits = _read_words("Masked seed phrase (hidden): ")
-            typed = input("Check code on your password's copy (Enter if you have none): ").strip()
-            code = read_check_code(typed) if typed else None
+            def ask_words():
+                return _read_words("Masked seed phrase (hidden): ")
+
+            def ask_code():
+                typed = input("Check code on your password's copy (Enter if you have none): ").strip()
+                return read_check_code(typed) if typed else None
+
+            words, fits = _again(ask_words)
+            code = _again(ask_code)
             # Without a code, a phrase valid in several lists needs the user's choice; with one, the code picks it.
-            language = _choose_list(fits) if code is None else None
+            language = _again(lambda: _choose_list(fits)) if code is None else None
             password = getpass.getpass("Password (hidden): ")
             key = derive_key(password, fmt)
-            if code is not None:
+            while code is not None:
                 matching = [name for name in fits if check_code(words_to_entropy(words, name), key, fmt) == code]
-                if not matching:
-                    print("The check code doesn't match: the password, a word or the check code itself is wrong. "
-                          "Nothing is shown. If all three match your copies, the code itself may have been written "
-                          "down wrong: run this again, press Enter at the check code, and check the result in the "
-                          "wallet.", file=sys.stderr)
+                if matching:
+                    language = _again(lambda: _choose_list(matching))
+                    break
+                print("The check code doesn't match: the password, a word or the check code itself is wrong. "
+                      "Nothing is shown. If all three match your copies, the code itself may have been written "
+                      "down wrong: type c, press Enter at the check code, and check the result in the wallet.",
+                      file=sys.stderr)
+                try:
+                    what = input("Type again: p = the password, w = the words, c = the check code, Enter = stop: ")
+                except EOFError:
                     return 1
-                language = _choose_list(matching)
+                what = what.strip().lower()
+                if what == "":
+                    return 1
+                if what == "w":
+                    words, fits = _again(ask_words)
+                elif what == "c":  # no key derivation again: it doesn't depend on the code, nor on the words
+                    code = _again(ask_code)
+                    if code is None:
+                        language = _again(lambda: _choose_list(fits))
+                elif what == "p":
+                    password = getpass.getpass("Password (hidden): ")
+                    key = derive_key(password, fmt)
             m = words_to_entropy(words, language)
             _print_words(f"Unmasked phrase (Seedcoy {fmt.name}, {language.capitalize()}, {len(words)} words):",
                          entropy_to_words(unmask_entropy(m, key, fmt), language))

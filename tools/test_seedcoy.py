@@ -329,14 +329,49 @@ class KotlinVectors(unittest.TestCase):
 
 class Cli(unittest.TestCase):
     def run_cli(self, argv, inputs):
-        """[inputs] answers every prompt in order: the hidden ones (getpass) and the plain ones (input)."""
+        """[inputs] answers every prompt in order: the hidden ones (getpass) and the plain ones (input). Then nobody does."""
         out, err = io.StringIO(), io.StringIO()
         it = iter(inputs)
-        answer = lambda prompt="": next(it)  # noqa: E731
+
+        def answer(prompt=""):
+            for a in it:
+                return a
+            raise EOFError
         with mock.patch("getpass.getpass", answer), mock.patch("builtins.input", answer), \
                 redirect_stdout(out), redirect_stderr(err):
-            code = sm.main(argv)
+            try:
+                code = sm.main(argv)
+            except SystemExit as e:
+                code = e.code
         return code, out.getvalue(), err.getvalue()
+
+    def test_a_slip_is_asked_again_on_its_own(self):
+        """Board B26: a typo in one answer doesn't cost the others, nor another key derivation."""
+        r = next(r for r in rows("seedcoy-v2-vectors.tsv") if r[0] == "words")
+        real, keys = sm.derive_key, []
+        with mock.patch.object(sm, "derive_key", lambda pw, fmt: keys.append(pw) or real(pw, fmt)):
+            code, out, err = self.run_cli(["unmask"], [r[6].replace(" ", " zzz ", 1), r[6], "4GJU", r[7], r[2]])
+            self.assertEqual((code, len(keys)), (0, 1), err)
+            self.assertEqual(self.printed_words(out), r[4])
+            # A mismatch: the wrong code first, then a wrong password; what was right isn't asked again.
+            keys.clear()
+            other = ("Z" if r[7][0] != "Z" else "Y") + r[7][1:]
+            code, out, err = self.run_cli(["unmask"], [r[6], other, r[2], "c", r[7]])
+            self.assertEqual((code, len(keys)), (0, 1), err)
+            self.assertEqual(self.printed_words(out), r[4])
+            keys.clear()
+            code, out, err = self.run_cli(["unmask"], [r[6], r[7], r[2] + "!", "?", "p", r[2]])
+            self.assertEqual((code, len(keys)), (0, 2), err)
+            self.assertEqual(self.printed_words(out), r[4])
+            # The wrong (but valid) words, then the right ones. And a code given up on: the words, with no promise.
+            keys.clear()
+            code, out, err = self.run_cli(["unmask"], ["abandon " * 11 + "about", r[7], r[2], "w", r[6]])
+            self.assertEqual((code, len(keys)), (0, 1), err)
+            code, out, err = self.run_cli(["unmask"], [r[6], other, r[2], "c", ""])
+            self.assertEqual(code, 0, err)
+            self.assertIn("Every password gives a valid phrase", err)
+            self.assertEqual(self.run_cli(["unmask"], [r[6], other, r[2], ""])[:2], (1, ""))
+        self.assertNotIn(r[2], err)
 
     @staticmethod
     def printed_words(out):

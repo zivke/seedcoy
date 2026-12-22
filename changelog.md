@@ -210,6 +210,8 @@ First version.
 - `seedcoy.py mask` runs the self-test first, as the app does: a broken Argon2id package can't mask a phrase that
   only it could unmask.
 - `seedcoy.py` on a terminal with another text encoding: a plain message, without the byte Python's own shows.
+- `seedcoy.py` asks again only for what was mistyped: a word off the list doesn't cost the rest, and after a check code
+  that doesn't match it asks which to type again, without the long wait if it's the code.
 - `seedcoy.py` runs on Python 3.9 or newer, and an older one gets a plain message at once, not after the password
   and Argon2id. CI tests it on 3.9 itself; the heir sheet and README name 3.9.
 - `seedcoy.py apk-cert` refuses an APK that can be read in two ways (a signature scheme twice, anything after the
