@@ -543,6 +543,9 @@ internal open class Texts {
         "(HEIR-SHEET.md, section 5) gives the steps."
     open fun qListText(typed: Int, list: String) = "Changing to $list clears the " +
         (if (typed == 1) "word" else "$typed words") + " typed so far: a word of one list isn't a word of another."
+    open fun qCountTitle(count: Int) = "Change to $count words?"
+    open fun qCountText(count: Int, dropped: Int) = "Words 1 to $count stay. " +
+        (if (dropped == 1) "The word after them is" else "The $dropped words after them are") + " cleared."
     open fun nextSteps(level: String) = "Next steps · $level level"
     open fun doneText(canClose: Boolean) = "Done clears everything here. " + if (canClose) {
         "Close Seedcoy (✕) also ends the app, then restart the phone before it goes back online: some malware " +

@@ -89,6 +89,7 @@ internal fun Confirmation(state: AppState, scope: CoroutineScope) {
                         Confirm.UsePassword -> state.submit(scope, ownConfirmed = true)
                         Confirm.RetryPassword -> state.confirmRetryPassword()
                         is Confirm.ChangeList -> state.confirmList()
+                        is Confirm.ChangeCount -> state.confirmCount()
                     }
                 },
             )
@@ -150,6 +151,11 @@ internal fun question(c: Confirm, state: AppState): Question = when (c) {
     is Confirm.ChangeList -> Question(
         T.qListTitle,
         T.qListText(state.phrase.words.size + if (state.phrase.typedLength > 0) 1 else 0, c.list.title),
+        T.qListAction,
+    )
+    is Confirm.ChangeCount -> Question(
+        T.qCountTitle(c.count),
+        T.qCountText(c.count, state.phrase.words.size - c.count),
         T.qListAction,
     )
     Confirm.RetryPassword -> Question(

@@ -59,14 +59,19 @@ import rs.zivke.seedcoy.core.WordList
  * of a copy ([countLocked]) has both fixed. [onList] picks another list (asked first if it clears words).
  */
 @Composable
-internal fun PhraseEditor(input: PhraseInput, countLocked: Boolean = false, onList: ((WordList) -> Unit)? = null) {
+internal fun PhraseEditor(
+    input: PhraseInput,
+    countLocked: Boolean = false,
+    onCount: (Int) -> Unit = { input.chooseCount(it) },
+    onList: ((WordList) -> Unit)? = null,
+) {
     if (!countLocked) {
         Text(T.howManyWords, style = MaterialTheme.typography.titleSmall)
         Segmented(
             Bip39.validWordCounts.map { "$it" },
             selected = Bip39.validWordCounts.indexOf(input.count),
             spoken = { T.wordCount(Bip39.validWordCounts[it]) },
-        ) { input.chooseCount(Bip39.validWordCounts[it]) }
+        ) { onCount(Bip39.validWordCounts[it]) }
         if (onList != null) WordListChooser(input.list, onList)
     }
     // While the words are hidden, so are the letters being typed: a dot each. The suggestions below still show the

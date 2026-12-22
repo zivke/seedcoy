@@ -104,6 +104,9 @@ internal sealed interface Confirm {
     /** Another word list, while words are typed: they're cleared, since a word of one list isn't one of another. */
     data class ChangeList(val list: WordList) : Confirm
 
+    /** A smaller word count than the words already typed: those after it are cleared. */
+    data class ChangeCount(val count: Int) : Confirm
+
     /**
      * What's behind the question is hidden (blurred, or covered where blur doesn't work), as in SeedTag: words or a
      * password may be on screen while nobody is looking at it. Not behind *Close Seedcoy?*, which says to write down
@@ -332,6 +335,18 @@ internal class AppState {
         val list = (confirm as? Confirm.ChangeList)?.list ?: return
         confirm = null
         if (step == Step.Phrase) phrase.chooseList(list)
+    }
+
+    /** A word count from the phrase step: asked first if it would drop words already typed. */
+    fun askCount(n: Int) {
+        if (n == phrase.count) return
+        if (phrase.words.size > n) confirm = Confirm.ChangeCount(n) else phrase.chooseCount(n)
+    }
+
+    fun confirmCount() {
+        val n = (confirm as? Confirm.ChangeCount)?.count ?: return
+        confirm = null
+        if (step == Step.Phrase) phrase.chooseCount(n)
     }
 
     /** *Check the words*: the whole phrase, to compare with the written one before anything else. */

@@ -311,6 +311,25 @@ class AppStateTest {
         assertEquals(WordList.English, s.phrase.list)
     }
 
+    /** Board B40: fewer words than are typed clears the rest, so it asks first. */
+    @Test
+    fun fewerWordsThanTypedAsksFirst() {
+        val s = AppState()
+        s.open(Screen.Mask)
+        repeat(13) { s.phrase.typeWord("aban") }
+        s.askCount(15) // room for all of them: no question
+        assertNull(s.confirm)
+        assertEquals(15, s.phrase.count)
+        s.askCount(12)
+        assertEquals(Confirm.ChangeCount(12), s.confirm)
+        assertEquals(13, s.phrase.words.size)
+        assertEquals("Words 1 to 12 stay. The word after them is cleared.", question(s.confirm!!, s).text)
+        s.confirmCount()
+        assertNull(s.confirm)
+        assertEquals(12, s.phrase.words.size)
+        assertEquals(12, s.phrase.count)
+    }
+
     @Test
     fun unmaskingReadsTheCheckCode() {
         val s = AppState()

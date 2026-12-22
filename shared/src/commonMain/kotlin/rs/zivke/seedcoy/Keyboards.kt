@@ -151,11 +151,12 @@ private fun Key(
         val hold by rememberUpdatedState(onHold)
         val pressed by interaction.collectIsPressedAsState()
         LaunchedEffect(pressed) {
-            if (!pressed) return@LaunchedEffect
             repeated = false
+            if (!pressed) return@LaunchedEffect
             delay(KEY_HOLD_MS)
+            // Held, even if there's nothing to repeat: letting go must not be a tap, which would delete a whole word.
+            repeated = true
             while (hold()) {
-                repeated = true
                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                 delay(KEY_REPEAT_MS)
             }

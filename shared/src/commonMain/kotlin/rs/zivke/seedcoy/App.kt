@@ -361,7 +361,7 @@ private fun ColumnScope.FlowScreen(state: AppState, scope: CoroutineScope) {
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                PhraseEditor(state.phrase, onList = { state.askList(it) })
+                PhraseEditor(state.phrase, onCount = { state.askCount(it) }, onList = { state.askList(it) })
             },
             bottom = {
                 if (state.phrase.complete && state.phrase.error() == null) {
