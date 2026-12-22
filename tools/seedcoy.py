@@ -1476,6 +1476,29 @@ def password_bytes(password: str) -> bytes:
     return p
 
 
+# Characters that show nothing on paper but aren't of a category Python calls control or format: the combining
+# grapheme joiner, the Hangul fillers, Khmer's inherent vowels, the variation selectors and the braille blank.
+_BLANK = {0x034F, 0x115F, 0x1160, 0x17B4, 0x17B5, 0x2800, 0x3164, 0xFFA0,
+          *range(0x180B, 0x1810), *range(0xFE00, 0xFE10), *range(0xE0100, 0xE01F0)}
+
+
+def invisible_in(password: str) -> bool:
+    """Whether the key would depend on a character nobody can see on paper: a tab, a zero-width space, a space other
+    than the ordinary one. After NFKD, which makes a no-break space an ordinary one."""
+    return any(c != " " and (unicodedata.category(c) in ("Cc", "Cf", "Cn", "Co", "Cs", "Zl", "Zp", "Zs") or ord(c) in _BLANK)
+               for c in unicodedata.normalize("NFKD", password))
+
+
+def app_can_type(password: str) -> bool:
+    """Whether the app's keyboard can type a password with this key (KeyboardLayout.typeable, MAX_LENGTH)."""
+    p = unicodedata.normalize("NFC", unicodedata.normalize("NFKD", password))
+    p = word_form(p) or p
+    return len(p) <= APP_MAX_PASSWORD and all(" " <= c <= "~" or c in NFKD_CHECK_TEXT for c in p)
+
+
+APP_MAX_PASSWORD = 128
+
+
 def derive_key(password: str, fmt: Format = CURRENT) -> bytes:
     """K of FORMAT.md."""
     return _argon2(password_bytes(password), fmt.salt, fmt.m_kib)
@@ -2125,9 +2148,14 @@ def main(argv: "list[str]") -> int:
             words, fits = _read_words("Real seed phrase (hidden): ")
             language = _choose_list(fits)
             password = getpass.getpass("Password (hidden): ")
-            word_password = word_form(unicodedata.normalize("NFKD", password)) is not None
+            nfkd = unicodedata.normalize("NFKD", password)
+            word_password = word_form(nfkd) is not None
+            if invisible_in(password):
+                print("The password has a character that can't be seen on paper, such as a tab or a zero-width space "
+                      "(pasted text can hold them). Type it by hand. Nothing was masked.", file=sys.stderr)
+                return 1
             # As the app: stray spaces can't be seen on paper, so only a word password (which ignores them) may have them.
-            if not word_password and (password != password.strip(" ") or "  " in password):
+            if not word_password and (nfkd != nfkd.strip(" ") or "  " in nfkd):
                 print("The password starts or ends with a space, or has two spaces in a row. On paper they can't be "
                       "seen, and it must be typed exactly: remove them. Nothing was masked.", file=sys.stderr)
                 return 1
@@ -2138,6 +2166,9 @@ def main(argv: "list[str]") -> int:
             if word_password:
                 print("This password is words only: it's read in lower case with one space between the words, so "
                       "capitals and extra spaces won't matter when you unmask.", file=sys.stderr)
+            if not app_can_type(password):
+                print("The Seedcoy app can't type this password (a character its keyboard doesn't have, or more than "
+                      f"{APP_MAX_PASSWORD} characters): only seedcoy.py will unmask these words.", file=sys.stderr)
             print("Only random words (8 made with coins or dice: about 88 bits) are safe from guessing; quotes, lyrics, "
                   "sayings and names are tried first, against every masked phrase at once.", file=sys.stderr)
             key = derive_key(password, fmt)

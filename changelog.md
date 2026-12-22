@@ -186,6 +186,8 @@ First version.
 - `tools/seedcoy.py`: the same in one file of Python, for any computer, under 0BSD.
 - `seedcoy.py mask` follows the app: stray spaces refused unless it's a word password, the two entries compared
   as the key reads them, the word-password note, and a warning that only random words are safe from guessing.
+- `seedcoy.py mask` refuses a password with a character paper can't show (a tab, a zero-width space), looks for
+  stray spaces as the key reads them (a no-break space counts), and says when the app's keyboard couldn't type it.
 - `seedcoy.py` runs on Python 3.9 or newer, and an older one gets a plain message at once, not after the password
   and Argon2id. CI tests it on the oldest Python of the runner too; the heir sheet and README name 3.9.
 - `seedcoy.py apk-cert` refuses an APK that can be read in two ways (a signature scheme twice, anything after the

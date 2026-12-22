@@ -406,6 +406,36 @@ class Cli(unittest.TestCase):
         self.assertIn("lower case", err)
         self.assertIn("tried first", err)
 
+    def test_mask_refuses_what_paper_cant_show(self):
+        """Board B17: pasted twice, these would mask with a key nobody could type from the paper."""
+        r = next(r for r in rows("seedcoy-v2-vectors.tsv") if r[0] == "words")
+        for pw in ("Tr0ub\u200b4dor", "Tr0ub\t4dor", "angry crater lizard\n", "Tr0ub\ufeff4dor", "Tr0ub\u00ad4dor",
+                   "Tr0ub\u16804dor", "Tr0ub\u31644dor", "Tr0ub4dor\ufe0f"):
+            with self.subTest(ascii(pw)):
+                code, out, err = self.run_cli(["mask"], [r[4], pw, pw])
+                self.assertEqual((code, out), (1, ""))
+                self.assertIn("can't be seen", err)
+        for pw in ("Tr0ub4dor\u00a0", "\u2003Tr0ub4dor", "Tr0\u00a0 ub4dor"):  # ordinary spaces after NFKD
+            with self.subTest(ascii(pw)):
+                code, out, err = self.run_cli(["mask"], [r[4], pw, pw])
+                self.assertEqual((code, out), (1, ""))
+                self.assertIn("remove them", err)
+        self.assertFalse(sm.invisible_in("p\u00e4ssw\u00f6rd \u00fcber\u00a0\u00df \u20ac"))
+
+    def test_mask_says_when_the_app_cant_type_the_password(self):
+        with open(os.path.join(ROOT, "core/src/commonMain/kotlin/rs/zivke/seedcoy/core/KeyboardLayout.kt")) as f:
+            self.assertIn(f"const val MAX_LENGTH = {sm.APP_MAX_PASSWORD}\n", f.read())
+        for pw in ("Tr0ub4dor&3", sm.NFKD_CHECK_TEXT, "p\u00e4ss", "pa\u0308ss", "x" * 128, "a\u00a0b", "\uff21b1"):
+            self.assertTrue(sm.app_can_type(pw), ascii(pw))
+        for pw in ("it\u2019s", "\u4e2d1", "x" * 129, "\u03b11"):
+            self.assertFalse(sm.app_can_type(pw), ascii(pw))
+        r = next(r for r in rows("seedcoy-v2-vectors.tsv") if r[0] == "words")
+        code, _, err = self.run_cli(["mask"], [r[4], "it\u2019s 1", "it\u2019s 1"])
+        self.assertEqual(code, 0, err)
+        self.assertIn("app can't type this password", err)
+        code, _, err = self.run_cli(["mask"], [r[4], r[2], r[2]])
+        self.assertNotIn("app can't type", err)
+
     def test_mask_refuses_differing_passwords(self):
         r = rows("seedcoy-v2-vectors.tsv")[0]
         code, out, err = self.run_cli(["mask"], [r[4], "one", "two"])
