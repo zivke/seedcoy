@@ -56,6 +56,12 @@ kotlin {
 // Masking runs the real v2 Argon2id (256 MiB in one array) in the tests: room for it (Gradle's default is 512 MiB).
 tasks.withType<Test>().configureEach { maxHeapSize = "1g" }
 
+// SafetyLevelTest reads the printable sheet: a change to it alone must run the test again. (The task is AGP's, and made
+// late: matched by name.)
+tasks.withType<Test>().matching { it.name == "testAndroidHostTest" }.configureEach {
+    inputs.file(rootProject.file("SAFETY-LEVELS.md")).withPathSensitivity(PathSensitivity.RELATIVE)
+}
+
 tasks.named<Test>("jvmTest") {
     providers.gradleProperty("screenshots").orNull?.let { systemProperty("seedcoy.screenshots", it) }
     providers.gradleProperty("scenes").orNull?.let { systemProperty("seedcoy.scenes", it) }

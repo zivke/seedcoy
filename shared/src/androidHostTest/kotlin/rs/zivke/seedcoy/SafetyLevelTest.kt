@@ -45,6 +45,25 @@ class SafetyLevelTest {
         }
     }
 
+    /**
+     * The steps after masking, by title and in order, at each level (board B13). The order matters: the real phrase is
+     * destroyed only after the copy has been checked and unmasked, and every level says so.
+     */
+    @Test
+    fun theStepsAfterMaskingAreInThisOrder() {
+        val basic = listOf(T.adviceCodeTitle, T.adviceCheckTitle, T.adviceApartTitle, T.adviceUnmaskOnceTitle, T.adviceDestroyTitle)
+        val careful = listOf(T.adviceCodeTitle, T.adviceCheckTitle, T.adviceApartTitle, T.adviceUnmaskOnceTitle,
+            T.adviceDecoyTitle, T.adviceDestroyTitle, T.adviceHeirTitle, T.adviceThenRestartTitle)
+        val paranoid = careful.toMutableList().apply { add(4, T.adviceComputerTitle) }
+        val maximum = paranoid.toMutableList().apply { add(6, T.adviceTwoCopiesTitle) }
+        val expected = listOf(basic, careful, paranoid, maximum)
+        for ((level, titles) in SafetyLevel.entries.zip(expected)) {
+            val steps = nextSteps(level, canClose = true)
+            assertEquals(titles, steps.map { it.title }, "$level")
+            assertTrue("only after you've unmasked" in steps.first { it.title == T.adviceDestroyTitle }.text, "$level")
+        }
+    }
+
     /** The advice follows the level: none with No advice, more with each level, the dice password only from Paranoid. */
     @Test
     fun adviceFollowsTheLevel() {

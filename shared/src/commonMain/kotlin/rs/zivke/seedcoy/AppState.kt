@@ -520,6 +520,7 @@ internal class AppState {
                 earlier.joinAll()
                 val out = withContext(Dispatchers.Default) {
                     val work = coroutineContext
+                    onRun?.invoke(testFirst)
                     Engine.run(words, pw, masking, testFirst, list, code) { p, label ->
                         // Back, a wipe or leaving the app cancels the job: Argon2id stops at its next progress report
                         // (about 1/700 of the work) instead of running on with 256 MiB, and zeroes its memory on the
@@ -572,6 +573,9 @@ internal class AppState {
 
     /** Tests only: the copy of the password a run works on, to see that it's zeroed. */
     internal var onPasswordCopy: ((CharArray) -> Unit)? = null
+
+    /** For tests: whether a run asks for the self-test first; throwing here is a run that fails. */
+    internal var onRun: ((selfTest: Boolean) -> Unit)? = null
 
     /** *Back to the result* once the copy is checked: nothing is asked, the check has done its job. */
     fun finishCheck() {
@@ -641,7 +645,10 @@ internal class Outcome(val words: List<String>, val code: String?)
 
 /** The slow part, off the main thread. */
 internal object Engine {
-    /** [code]: unmasking, the check code typed (normalised), checked before anything is unmasked; else null. */
+    /**
+     * [code]: unmasking, the check code typed (normalised), checked before anything is unmasked; else null.
+     * [nfkd] and [knownAnswer] are what the self-test checks; tests make them fail.
+     */
     fun run(
         words: List<String>,
         password: CharArray,
@@ -649,13 +656,15 @@ internal object Engine {
         selfTest: Boolean,
         list: WordList = WordList.English,
         code: String? = null,
+        nfkd: (CharArray, Int) -> ByteArray = ::nfkdUtf8,
+        knownAnswer: ((Float) -> Unit) -> Boolean = { Seedcoy.selfTest(it) },
         progress: (Float, String) -> Unit,
     ): Outcome {
         var base = 0f
         if (selfTest) {
             progress(0f, T.progressSelfTest)
             // The phone's NFKD too: it makes the key's input, and a wrong one fails only later, elsewhere.
-            if (!Seedcoy.nfkdSelfTest(::nfkdUtf8) || !Seedcoy.selfTest { progress(it / 2, T.progressSelfTest) }) {
+            if (!Seedcoy.nfkdSelfTest(nfkd) || !knownAnswer { progress(it / 2, T.progressSelfTest) }) {
                 throw SelfTestFailed()
             }
             base = 0.5f

@@ -220,6 +220,91 @@ class AppStateTest {
         }
     }
 
+    /** Board B13: a device that fails either half of the self-test masks and unmasks nothing. */
+    @Test
+    fun aFailingSelfTestStopsTheRunBeforeTheKey() {
+        val words = List(11) { "abandon" } + "about"
+        for (masking in listOf(true, false)) {
+            val labels = HashSet<String>()
+            assertFailsWith<SelfTestFailed> {
+                Engine.run(words, "zoo".toCharArray(), masking, selfTest = true, knownAnswer = { false }) { _, l -> labels += l }
+            }
+            // A phone whose NFKD differs in one character of the check's text.
+            assertFailsWith<SelfTestFailed> {
+                Engine.run(words, "zoo".toCharArray(), masking, selfTest = true, knownAnswer = { true },
+                    nfkd = { c, n -> nfkdUtf8(c, n).also { it[0]++ } }) { _, l -> labels += l }
+            }
+            assertEquals(setOf(T.progressSelfTest), labels) // never got to the user's own key
+        }
+    }
+
+    /** The first run asks for the self-test, and goes on asking until one has passed; then no run does. */
+    @Test
+    fun theFirstRunAsksForTheSelfTest() = kotlinx.coroutines.runBlocking {
+        val s = AppState()
+        val asked = ArrayList<Boolean>()
+        var fails = true
+        s.onRun = { selfTest -> asked += selfTest; if (fails) throw SelfTestFailed() }
+        s.open(Screen.Unmask)
+        s.phrase.chooseCount(12)
+        repeat(11) { s.phrase.typeWord("aban") }
+        s.phrase.typeWord("abou")
+        s.toReview()
+        s.phrase.hidden = false
+        s.toPassword()
+        "zoo".forEach { s.password.type(it) }
+        repeat(2) {
+            s.submit(this)
+            s.job?.join()
+            assertEquals(T.errorSelfTest, s.error)
+            assertEquals(Step.Password, s.step)
+            assertTrue(s.result.isEmpty())
+        }
+        fails = false
+        s.submit(this)
+        s.job?.join()
+        assertEquals(Step.Result, s.step)
+        s.askRetryPassword()
+        s.confirmRetryPassword()
+        "zoo".forEach { s.password.type(it) }
+        s.submit(this)
+        s.job?.join()
+        assertEquals(listOf(true, true, true, false), asked)
+    }
+
+    /** Check what I wrote in another list: the copy is typed without accents too, and compares as the same words. */
+    @Test
+    fun aFrenchCopyIsChecked() = kotlinx.coroutines.runBlocking {
+        val s = AppState()
+        s.open(Screen.Mask)
+        s.phrase.chooseList(WordList.French)
+        s.phrase.chooseCount(18)
+        ("jaillir graine soldat biopsie ferveur bandage bondir angle unitaire ortie genou ponctuel lamelle panneau " +
+            "terminer gendarme boussole desert").split(" ").forEach { s.phrase.typeWord(it) }
+        s.toReview()
+        s.phrase.hidden = false
+        s.toPassword()
+        s.confirm = null
+        "zoo wrong 7".forEach { s.password.type(it) }
+        s.passwordWritten()
+        "zoo wrong 7".forEach { s.password.type(it) }
+        s.submit(this, ownConfirmed = true)
+        s.job?.join()
+        assertEquals(Step.Result, s.step)
+        val masked = s.result.toList()
+        assertTrue(masked.any { w -> w.any { it !in 'a'..'z' } }, "no accent in the result: this checks nothing")
+        s.startCheck()
+        for (w in masked) {
+            w.filter { it in 'a'..'z' }.forEach { s.check.type(it) }
+            if (s.check.typedLength > 0) s.check.pick(w)
+        }
+        assertEquals(masked, s.check.words.toList())
+        assertEquals(emptyList(), s.checkMismatches())
+        s.check.tap(4)
+        s.check.accept(masked.first { it != masked[4] })
+        assertEquals(listOf(5), s.checkMismatches())
+    }
+
     /** A French phrase, typed without its accents: the words are the list's own, and mask as the vectors say. */
     @Test
     fun otherListsAreTypedWithoutAccents() {
