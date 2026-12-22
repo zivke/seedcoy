@@ -7,8 +7,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -21,6 +19,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -30,18 +30,22 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.isSensitiveData
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -243,10 +247,16 @@ internal fun WordGrid(
                     // The word being typed stays in view as the phrase grows (not the first: that would scroll the
                     // intro away as the step opens).
                     val view = remember { BringIntoViewRequester() }
-                    if (active && i > 0) LaunchedEffect(Unit) { view.bringIntoView() }
+                    var height by remember { mutableIntStateOf(0) }
+                    if (active && i > 0) LaunchedEffect(Unit) {
+                        withFrameNanos {} // once it's laid out: before that there's nothing to scroll to
+                        // The space of a row above and below too: the edges fade.
+                        view.bringIntoView(Rect(0f, -height.toFloat(), 1f, 2f * height))
+                    }
                     Row(
                         Modifier.weight(1f)
                             .bringIntoViewRequester(view)
+                            .onSizeChanged { height = it.height }
                             .clip(RoundedCornerShape(8.dp))
                             .background(if (active) c.primaryContainer else c.surfaceContainer)
                             .border(1.dp, if (active) c.primary else Color.Transparent, RoundedCornerShape(8.dp))
