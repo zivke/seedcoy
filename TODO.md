@@ -25,7 +25,8 @@ the record). Things to try on a phone are in [MANUAL-TESTS.md](MANUAL-TESTS.md).
 `ios.yml` is green since a41e168 (2026-12-16): the simulator tests, the Debug build for the simulator, and
 `check-ios.sh` on it (3 binaries, 1092 imported symbols). Nothing has run on a device yet.
 
-- [ ] `make deps-metadata-ios`: until it's run, iOS-only dependencies are verified leniently.
+- [ ] `make deps-metadata-ios`: until it's run, iOS builds verify leniently. The iOS libraries are recorded; the Mac's
+      Kotlin/Native compiler (`kotlin-native-prebuilt-…-macos-aarch64`) isn't.
 - [ ] `tools/check-ios.sh` on the **Release** build too (an archive for a device), not only the simulator's Debug
       build `make ios-build` checks; add a Makefile target for it. A Release build strips symbols, so the string
       check (no networking name a lookup by name could use) may see less there, and the imports check the same.

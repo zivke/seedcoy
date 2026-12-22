@@ -366,8 +366,8 @@ Everything the build downloads is checked against a pinned checksum, so a tamper
   Gradle Plugin Portal publish (`tools/check-deps.py`, also `make check-deps`), so a bad download isn't simply
   trusted. Review the XML diff before committing it. Source and javadoc jars, which only the IDE downloads, aren't
   checked: they're never compiled into the app.
-- **iOS:** the Kotlin/Native libraries for iOS can only be downloaded and recorded on a Mac
-  (`make deps-metadata-ios`). Until they are, iOS builds verify leniently: what's recorded is checked, what isn't is
+- **iOS:** the libraries for iOS are recorded, but the Kotlin/Native compiler for the Mac can only be downloaded and
+  recorded on one (`make deps-metadata-ios`). Until it is, iOS builds verify leniently: what's recorded is checked, what isn't is
   allowed, and `make ios-build` says so.
 - **Dev container:** the base image is pinned by digest, and the Android command-line tools zip the SDK files the
   build reads (`android.jar`, `core-lambda-stubs.jar`) and the tools `check-apk.sh` uses (the SDK's aapt2 and

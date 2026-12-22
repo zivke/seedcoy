@@ -19,10 +19,11 @@ GRADLE_RUN := ./gradlew --console=plain
 # Dependency verification strict on every run (from SeedTag): no property or flag elsewhere can make it lenient or
 # switch it off. deps-metadata, which writes the checksums, runs without it.
 GRADLE     := $(GRADLE_RUN) --dependency-verification=strict
-# The iOS builds (Mac) download what Linux never does: the iOS .klib files and Kotlin/Native for macOS. Until
+# The iOS builds (Mac) download what Linux never does: above all Kotlin/Native for macOS, the compiler. Until
 # `make deps-metadata-ios` has recorded them on a Mac, they're verified leniently (a wrong checksum still shows, as a
 # warning); once recorded, strictly, like everything else.
-IOS_PINNED := $(shell grep -q 'iossimulatorarm64[^"]*[.]klib"' gradle/verification-metadata.xml 2>/dev/null && echo yes)
+# The iOS libraries are recorded already; the Mac's Kotlin/Native compiler is what's missing, so that's what's looked for.
+IOS_PINNED := $(shell grep -q '"kotlin-native-prebuilt-[^"]*macos-aarch64[^"]*"' gradle/verification-metadata.xml 2>/dev/null && echo yes)
 GRADLE_IOS := $(GRADLE_RUN) --dependency-verification=$(if $(IOS_PINNED),strict,lenient)
 OUT        := androidApp/build/outputs/apk
 
