@@ -85,7 +85,8 @@ Everything in **Basic**, plus, and with one change:
 - [ ] Accessibility apps, screen dimmers, blue-light filters and chat bubbles you don't need turned off.
 - [ ] The decoy: the masked phrase's first receiving address read on a hardware wallet or an offline device (never
       kept in a wallet app on an online device), and a small amount you can afford to lose sent to it. If it's ever emptied, your masked phrase was found: move your real funds to a new seed.
-- [ ] The [heir sheet](HEIR-SHEET.md) filled in.
+- [ ] The [heir sheet](HEIR-SHEET.md) filled in, with `seedcoy.py` on a USB stick and its SHA-256 on the sheet (the
+      release's notes show it): your heirs check the file with it.
 - [ ] Afterwards: **Close Seedcoy** (✕, Android) and restart the phone before it goes back online.
 
 ## 3. Paranoid
@@ -101,7 +102,8 @@ Everything in **Careful**, plus, and with one change:
 - [ ] The two written copies of the password in two different places.
 - [ ] `python3 -I seedcoy.py unmask` on an offline computer gives your real phrase from the masked one. That rules out
       a tampered app that masked with something only it could undo.
-- [ ] `seedcoy.py` kept on two media (a printout, a USB stick), its SHA-256 on the heir sheet.
+- [ ] `seedcoy.py` kept on two media (two USB sticks; a printout is a last resort: about 37 pages to type back in, and
+      one wrong space changes its SHA-256), its SHA-256 on the heir sheet.
 - [ ] Every year: unmask, and check that a wallet restored from the result shows your addresses.
 
 ## 4. Maximum

@@ -60,6 +60,12 @@ differently there), a small one (360 dp wide or less), a tablet or a foldable, a
       just changes. The unmasked phrase is in the same list.
 - [ ] TalkBack reads an accented word sensibly, and the check code a character at a time.
 
+## The heir sheet (changed)
+
+- [ ] An heir drill with someone who isn't a developer, once on Windows and once on a Mac: a filled-in heir sheet, a
+      USB stick with `seedcoy.py` (and `seedcoy.apk`), a vector's masked words, the password's copy with the check
+      code. Don't help. They should have the real words within 30 minutes; note where they stop.
+
 ## Masking and unmasking
 
 - [ ] Mask a phrase from the vectors with its password: the masked words match the vector's.

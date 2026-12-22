@@ -33,7 +33,7 @@ is the wallet: restored from the right words, it shows the funds.
 | The password, written down (copy 1) | |
 | The password, written down (copy 2) | |
 | The real seed's words on paper or metal, if kept | |
-| `seedcoy.py` (printed or on a USB stick) | |
+| `seedcoy.py` (on a USB stick; two sticks are better than one) | |
 | The app, `seedcoy.apk`, with `seedcoy.apk.sha256` (on the same USB stick) | |
 
 ## 3. How to check you have the right things (none of this is secret)
@@ -45,8 +45,9 @@ is the wallet: restored from the right words, it shows the funds.
 | Check code (v2; also on the password's copies, never next to the masked words) | ____ |
 | Word list of the masked words | ☐ English ☐ Czech ☐ French ☐ Italian ☐ Portuguese ☐ Spanish |
 | The real wallet's first receiving address (public: it only lets you see the balance) | ________________________________ |
-| SHA-256 of the `seedcoy.py` kept with this | ________________________________________________________________ |
+| SHA-256 of the `seedcoy.py` kept with this (the release's notes show it) | ________________________________________________________________ |
 | Version of that `seedcoy.py` (the release it came from) | v______ |
+| SHA-256 of the `seedcoy.apk` kept with this (the release's notes show it) | ________________________________________________________________ |
 | Seedcoy's release certificate (what `seedcoy.py apk-cert` must show; from the README, *Signing a release*) | ________________________________________________________________ |
 
 If a wallet restored from the unmasked words shows that first address, you have the right words and the right
@@ -65,29 +66,50 @@ Without that wallet passphrase, if there is one, the wallet opens **empty**. See
 
 ## 5. How to recover
 
-Do this somewhere private, with no cameras, ideally on a device that's offline.
+**You don't have to do this alone, and there's no hurry.** If you don't use computers much, sit down with someone you
+already trust, not someone who offered. They can help with every step, but type the masked words and the password
+yourself. Do it somewhere private, with no cameras.
 
 **With a computer:**
 
-1. Install Python 3.9 or newer (python.org; `python3 --version` shows the one you have). Copy `seedcoy.py` from the
-   USB stick or type it from the printout; if both are lost, download it from the release of the version in
-   section 3 (github.com/zivke/seedcoy/releases). Check it: type the SHA-256 from section 3 in place of `HASH` in
+1. **Python.** Install Python 3.9 or newer from python.org.
+2. **The file.** Copy `seedcoy.py` from the USB stick into a new, empty folder. If the stick is lost, download it from
+   the release of the version in section 3 (github.com/zivke/seedcoy/releases).
+3. **A terminal in that folder.** The next steps are commands: you type a line in a terminal window and press Enter.
+   - **Windows:** open the folder in File Explorer, click the empty part of the address bar at the top, type
+     `powershell` and press Enter. In the commands below, write `py` instead of `python3`.
+   - **Mac:** open the Terminal app (in Applications › Utilities). Type `cd` and a space, drag the folder onto the
+     window, and press Enter.
+   - **Linux:** right-click in the folder and choose *Open in Terminal*.
 
-   `python3 -I -c "import hashlib,sys; print('OK' if hashlib.sha256(open('seedcoy.py','rb').read()).hexdigest() == sys.argv[1].lower() else 'DIFFERENT: do not use it')" HASH`
+   Type `python3 --version` and press Enter: it should answer with 3.9 or a higher number. If a command says that
+   `seedcoy.py` can't be found (*No such file*), the terminal is in another folder: do this step again.
+4. **Check the file**, so a swapped one can't steal the words. Type this line, with the SHA-256 of `seedcoy.py` from
+   section 3 in place of `HASH` (capitals and spaces between its characters don't matter), and press Enter:
 
-   (on Windows `py` instead of `python3`). It must print **OK**: it compares all 64 characters, which the eye
-   doesn't; a fake can be made to match the first and last few.
-2. Disconnect the computer from the internet. Run `python3 -I seedcoy.py unmask` (on Windows `py` instead of
-   `python3`). Type the masked words, then the check code from section 3 when asked, then the password; the words
-   and the password aren't shown. It can take several minutes and about 300 MB of memory: let it run.
-3. It prints the real words. When you've written them down, close the terminal window: until then anyone at the
-   computer can scroll back to them.
+   `python3 -I -c "import hashlib,sys; print('OK' if hashlib.sha256(open('seedcoy.py','rb').read()).hexdigest() == ''.join(sys.argv[1:]).lower() else 'DIFFERENT')" HASH`
 
-**With a phone:** install Seedcoy from the `seedcoy.apk` kept with `seedcoy.py`, or from github.com/zivke/seedcoy,
-never from an app store (Seedcoy isn't in any) or a link someone sends you. Before installing it, on a computer:
-`python3 -I -S seedcoy.py apk-cert seedcoy.apk` must say *OK* and show the certificate in section 3. Turn on airplane
-mode, open Seedcoy and tap **Unmask a phrase**. Choose the number of words and, under *Word list*, **Change** to the
-list in section 3. Type the masked words without accents (é is e), then the password and, under *Check code*, the
+   - **OK:** go on.
+   - **DIFFERENT** usually means a typing slip: compare the 64 characters you typed with section 3 and try again. If
+     it still says so, don't use this file: try the other stick, or download it again.
+   - **That row in section 3 is empty:** skip this step, and use only the stick named in section 2 or the release page
+     above.
+5. **Go offline:** turn off Wi-Fi or pull out the network cable.
+6. **Unmask:** type `python3 -I seedcoy.py unmask` and press Enter. Type the masked words with a space between them
+   and press Enter, then the check code from section 3, then the password. **Nothing appears while you type the words
+   and the password:** that's on purpose. Then wait: it can take several minutes. If it says something is wrong, check
+   it against the paper and try again; a mistake here harms nothing.
+7. **It prints the real words.** Write them down, then close the terminal window: until then anyone at the computer
+   can scroll back to them.
+
+**With an Android phone:** use the `seedcoy.apk` kept with `seedcoy.py`, or the one from
+github.com/zivke/seedcoy/releases, never one from an app store (Seedcoy isn't in any) or from a link someone sends
+you. Check it before you install it: with both files in the folder, do steps 1 to 4 above, then type
+`python3 -I -S seedcoy.py apk-cert seedcoy.apk`. The *file SHA-256* it shows must be the one of `seedcoy.apk` in
+section 3 (all 64 characters: this is the stronger check), and it must say *OK* and show the certificate in section 3.
+Copy the file to the phone and open it there; the phone asks whether to allow installing it. Turn on airplane mode,
+open Seedcoy and tap **Unmask a phrase**. Choose the number of words and, under *Word list*, **Change** to the list in
+section 3. Type the masked words without accents (é is e), then the password and, under *Check code*, the
 code from section 3.
 
 **Then:** type the real words into the wallet named in section 4 (a fresh install), add the wallet passphrase if
