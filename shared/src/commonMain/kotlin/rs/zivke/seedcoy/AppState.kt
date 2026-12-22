@@ -158,6 +158,9 @@ internal class AppState {
     /** Said on the start page after the idle timeout cleared everything; gone with the next task. */
     var idleCleared by mutableStateOf(false)
         private set
+    /** After how many minutes that was. */
+    var idleClearedMinutes = 0L
+        private set
 
     /** The safety advice level; [adviceOff] is the picker's *Off* (no advice). Not a secret: kept until Seedcoy closes, never stored. */
     var safetyLevel by mutableStateOf(SafetyLevel.DEFAULT)
@@ -221,9 +224,19 @@ internal class AppState {
         if (holdsSecrets) idleWarning = true
     }
 
+    /**
+     * How long without a touch before *Still there?*. Longer on the masked result, which is there to be copied by hand:
+     * without the password it gives nothing. Every screen with the real phrase or the password keeps the short one.
+     */
+    val idleWarnMs: Long get() = if (masking && step == Step.Result) RESULT_WARN_MS else IDLE_WARN_MS
+
+    /** Without a touch for this many minutes, everything is cleared (*Still there?* included). */
+    val idleMinutes: Long get() = (idleWarnMs + IDLE_GRACE_MS) / 60_000
+
     /** The idle timeout ran out: everything is cleared, and the start page says why. */
     fun idleTimeout() {
         if (!holdsSecrets) return
+        idleClearedMinutes = idleMinutes
         wipe()
         idleCleared = true
     }
@@ -596,6 +609,9 @@ internal class AppState {
 
         /** Untouched this long while secrets are in memory: *Still there?* */
         const val IDLE_WARN_MS = 3 * 60_000L
+
+        /** The same on the masked result: copying 24 words by hand, or onto metal, takes longer without a touch. */
+        const val RESULT_WARN_MS = 10 * 60_000L
 
         /** Then this long more: everything is cleared. */
         const val IDLE_GRACE_MS = 60_000L

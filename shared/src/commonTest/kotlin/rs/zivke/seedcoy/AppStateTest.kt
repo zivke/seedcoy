@@ -435,6 +435,24 @@ class GuardsTest {
         assertFalse(s.idleCleared)
     }
 
+    /** Owner's decision on B5: longer on the masked result only, where nothing real is on screen. */
+    @Test
+    fun onlyTheMaskedResultWaitsLonger() {
+        val s = AppState()
+        for (screen in listOf(Screen.Mask, Screen.Unmask)) for (step in Step.entries) {
+            s.open(screen)
+            s.step = step
+            assertEquals(if (screen == Screen.Mask && step == Step.Result) 11L else 4L, s.idleMinutes, "$screen $step")
+        }
+        s.open(Screen.Mask)
+        s.phrase.type('a')
+        s.step = Step.Result
+        s.idleWarn()
+        s.idleTimeout()
+        assertTrue(s.idleCleared)
+        assertEquals(11L, s.idleClearedMinutes) // what the start page says
+    }
+
     @Test
     fun pausedVeilsOnlyWithSecrets() {
         val s = AppState()

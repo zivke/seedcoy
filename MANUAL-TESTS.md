@@ -135,6 +135,8 @@ differently there), a small one (360 dp wide or less), a tablet or a foldable, a
       Seedcoy is in front; on 8–11 taps through it are ignored and the banner says so.
 - [ ] No touch for 3 minutes with words typed: *Still there?* with a 1:00 countdown; **Keep going** continues;
       letting it run out clears everything and the start page says so.
+- [ ] On the masked result (*changed*), *Still there?* comes after 10 minutes, not 3, and the screen stays on until then;
+      on the unmasked result still after 3.
 - [ ] With words typed, anything that pauses Seedcoy while it stays visible (another app's see-through window or
       pop-up over it): its screen is veiled until you come back. Also try split screen and note what happens:
       Android 10+ keeps both apps running there, so Seedcoy isn't paused and isn't veiled.

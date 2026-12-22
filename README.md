@@ -134,8 +134,8 @@ offline, as fast as Argon2id allows.
   right) both clear everything and end the app's process, so the copies above go with it; the next start is a cold
   one, at the start page. On iOS, leaving clears everything, but iOS keeps the process in memory for a while (apps
   can't end themselves), and the copies above stay in it until they're overwritten; only root access, a debugger or
-  a forensic memory dump can read them. After 3 minutes without a touch *Still there?* covers the screen (with a
-  buzz) and counts down a minute to clearing it; *Clear now* doesn't wait. What no app can clear is outside its process, such as the screen's graphics
+  a forensic memory dump can read them. After 3 minutes without a touch (10 on the masked result, to copy it by hand)
+  *Still there?* covers the screen (with a buzz) and counts down a minute to clearing it; *Clear now* doesn't wait. What no app can clear is outside its process, such as the screen's graphics
   memory: restart the phone when you're done (the offline advice below asks for that anyway).
 
 ## Using it safely

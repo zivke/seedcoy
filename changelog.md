@@ -120,7 +120,8 @@ First version.
 
 - Safety features from SeedTag:
   - Idle timeout: while words or a password are in memory the screen stays on; after 3 minutes without a touch
-    *Still there?* hides the screen, and a minute later everything is cleared.
+    *Still there?* hides the screen, and a minute later everything is cleared. On the masked result, which is copied by
+    hand, it's 10 minutes; every screen with the real phrase or the password keeps 3.
   - Seed words, and the letters of the word being typed, are hidden by default (**Show words** shows them); a screen
     reader hears only positions and lengths.
   - Android: a banner when a tap came through another app's overlay (ignored, on Android 10–11 also while one covers

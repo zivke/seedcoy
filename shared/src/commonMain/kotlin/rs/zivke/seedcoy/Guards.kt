@@ -68,16 +68,17 @@ internal fun Modifier.countTouches(state: AppState): Modifier = pointerInput(sta
 
 /**
  * While secrets are in memory: the screen stays on, and the app's own idle timeout runs instead, paused while Argon2id
- * works: *Still there?* after [AppState.IDLE_WARN_MS] without a touch, everything cleared [AppState.IDLE_GRACE_MS] later.
+ * works: *Still there?* after [AppState.idleWarnMs] without a touch, everything cleared [AppState.IDLE_GRACE_MS] later.
  */
 @Composable
 internal fun IdleWatch(state: AppState) {
     val holding by remember(state) { derivedStateOf { state.holdsSecrets } }
     KeepScreenOn(holding)
     val working = state.step == Step.Working
-    LaunchedEffect(holding, state.touches, working) {
+    val warnAfter = state.idleWarnMs
+    LaunchedEffect(holding, state.touches, working, warnAfter) {
         if (!holding || working) return@LaunchedEffect
-        delay(AppState.IDLE_WARN_MS)
+        delay(warnAfter)
         state.idleWarn()
         delay(AppState.IDLE_GRACE_MS)
         state.idleTimeout()

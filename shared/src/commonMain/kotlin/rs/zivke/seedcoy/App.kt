@@ -189,7 +189,7 @@ private fun ColumnScope.HomeScreen(state: AppState) {
         content = {
             if (state.idleCleared) {
                 Notice(
-                    T.idleCleared(IDLE_MINUTES),
+                    T.idleCleared(state.idleClearedMinutes),
                 )
             }
             Hero()
@@ -410,8 +410,6 @@ internal fun stepNumber(step: Step): Int = when (step) {
 
 internal const val FLOW_STEPS = 4
 
-/** Without a touch for this long, everything is cleared (*Still there?* included). */
-private const val IDLE_MINUTES = (AppState.IDLE_WARN_MS + AppState.IDLE_GRACE_MS) / 60_000
 
 internal fun stepTitle(step: Step, masking: Boolean): String = when (step) {
     Step.Phrase -> if (masking) T.stepTypeSeed else T.stepTypeMasked
@@ -746,7 +744,7 @@ private fun ColumnScope.ResultStep(state: AppState) {
                     NoticeKind.Success,
                     title = T.writeTheseWordsDown,
                 )
-                Notice(T.staysText(true, IDLE_MINUTES), title = T.staysTitle)
+                Notice(T.staysText(true, state.idleMinutes), title = T.staysTitle)
                 val steps = nextSteps(state.adviceLevel, state.closeAvailable)
                 if (steps.isEmpty()) {
                     Notice(
@@ -769,7 +767,7 @@ private fun ColumnScope.ResultStep(state: AppState) {
                         title = T.checkInWallet,
                     )
                 }
-                Notice(T.staysText(false, IDLE_MINUTES), title = T.staysTitle)
+                Notice(T.staysText(false, state.idleMinutes), title = T.staysTitle)
                 // Even the right phrase opens an empty wallet without its passphrase or account.
                 SectionLabel(T.walletLooksEmpty)
                 AdviceItem(
