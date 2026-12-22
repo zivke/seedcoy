@@ -68,6 +68,10 @@ Sister project of SeedTag (same owner), whose tooling, keyboards and APK checks 
 - Dependencies are verified strictly (`gradle/verification-metadata.xml`). Never hand-edit checksums: `make
   deps-metadata`, then review the XML diff. `tools/check-deps.py --config` refuses changed verification settings.
 - Actions in workflows are pinned by commit SHA (`make check-workflows`).
+- **Name things instead of using pronouns** in explanations and docs (the app's texts in `Texts.kt`, the `.md` files,
+  answers to the maintainer): repeat the name of the level, option, screen or file rather than "it", "it's", "this",
+  "that" or "they". For example, when describing the advice levels: "Paranoid adds…", not "It adds…" or "It's for…".
+  A pronoun is fine only where the name in the same sentence leaves no doubt and repeating the name would read badly.
 - `changelog.md`: new entries under `## [Unreleased]`; the release commit renames it `## [X.Y.Z] - YYYY-MM-DD`.
 
 ## Build
