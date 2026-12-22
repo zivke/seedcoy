@@ -40,9 +40,13 @@ F(i, X)    = first h bytes of HMAC-SHA256(key = K,
              for round i = 0, 1, 2, 3 and X of h bytes
 ```
 
+**The salt is 15 bytes, not 16.** Argon2 allows any length from 8 bytes up, but a library that takes only 16-byte salts
+(libsodium's `crypto_pwhash`, for example) can't compute K. Don't pad the salt to fit: that gives another key, and other
+words. Use a library that takes a salt of any length (the reference implementation, OpenSSL 3.2 or later, argon2-cffi).
+
 `byte(v)` is one byte with the value v. The message is 16 + 1 + 1 + h bytes.
 
-NFKD is Unicode's, and has been stable since Unicode 3.1 for every assigned character (the normalization
+NFKD is Unicode's, and has been stable since Unicode 4.0 for every assigned character (the normalization
 stability policy), so any version since gives the same N for the characters a keyboard types; `vectors/` pins the
 ones Seedcoy's keyboard has. NFKD doesn't touch typographic punctuation: a "smart" quote (U+2019, U+201C) or a dash
 (U+2013, U+2014) that a phone or a word processor put in place of `'`, `"` or `-` is a different character, and a
