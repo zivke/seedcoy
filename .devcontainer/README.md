@@ -17,8 +17,8 @@ make debug         # seedcoy-debug.apk
 make build         # seedcoy-unsigned.apk (release, R8), checked by tools/check-apk.sh
 ```
 
-**iOS can't be built here**: Kotlin/Native's iOS targets and Xcode need macOS. On a Mac, run `make ios-test` and
-`make ios-build` (see the main README).
+**iOS can't be built in the container**: Kotlin/Native's iOS targets and Xcode need macOS. On a Mac, run
+`make ios-test` and `make ios-build` (see the main README).
 
 ## Connecting a phone
 
@@ -29,18 +29,18 @@ make connect DEVICE_IP=192.168.1.50
 make run-debug
 ```
 
-Export `SEEDCOY_DEVICE_IP` on the host to preset it. For adb over USB instead, uncomment `runArgs` in
+Export `SEEDCOY_DEVICE_IP` on the host to preset the address. For adb over USB instead, uncomment `runArgs` in
 `devcontainer.json`, stop the host's adb server (`adb kill-server`) and rebuild the container.
 
-Use a test phone for development: a phone with adb access can have its apps replaced without notice. Never type a
-real seed on it.
+Use a test phone for development: a phone with adb access can have its apps replaced without notice. Never type a real
+seed on a test phone.
 
 ## Signing
 
-No signing key is in the container, on purpose: nothing that runs here (build scripts, dependencies, an AI agent)
-can sign a fake update. `make build` makes an unsigned APK. Releases are tagged and signed on the host, in a separate
-release clone, with `tools/release-tag.sh` and `tools/sign-release.sh` (both refuse to run in a container): see
-`RELEASING.md`. Don't create or push tags from here.
+No signing key is in the container, on purpose: nothing that runs in the container (build scripts, dependencies, an AI
+agent) can sign a fake update. `make build` makes an unsigned APK. Releases are tagged and signed on the host, in a
+separate release clone, with `tools/release-tag.sh` and `tools/sign-release.sh` (both refuse to run in a container):
+see `RELEASING.md`. Don't create or push tags from the container.
 
 ## Pinned downloads
 

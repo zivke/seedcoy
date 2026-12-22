@@ -1,8 +1,8 @@
-Seedcoy turns a BIP39 seed phrase into another valid BIP39 seed phrase of the same length, using a password. The same password turns it back.
+Seedcoy turns a BIP39 seed phrase into another valid BIP39 seed phrase of the same length, using a password. The same password turns the new phrase back into the original.
 
-You store the masked phrase instead of the real one. Whoever finds it sees an ordinary seed phrase, and its wallet can hold a small decoy amount. Without the password, nothing points to the real wallet.
+You store the masked phrase instead of the real one. Whoever finds the masked phrase sees an ordinary seed phrase, whose wallet can hold a small decoy amount. Without the password, nothing points to the real wallet.
 
-<b>Beta.</b> Seedcoy is still in development. Before relying on a masked phrase, unmask it once (with seedcoy.py on a computer, if you can) and keep another copy of your seed until you have.
+<b>Beta.</b> Seedcoy is still in development. Before relying on a masked phrase, unmask the masked phrase once (with seedcoy.py on a computer, if you can) and keep another copy of your seed until then.
 
 <b>How it works</b>
 <ul>
