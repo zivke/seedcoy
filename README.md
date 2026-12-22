@@ -235,8 +235,10 @@ your seed and password:
   there's no snapshot at all), and no keyboard app can open over it: it has no text fields.
 - **Fake Seedcoy apps.** Nothing inside Seedcoy can protect you from a different app that looks like it. Install only
   an APK you built yourself or got from this project's GitHub releases (Seedcoy isn't in any app store), and check
-  its signing certificate on a computer with `python3 -I -S seedcoy.py apk-cert seedcoy.apk` (or
-  `apksigner verify --print-certs seedcoy.apk`); it must be the one in [Signing a release](#signing-a-release).
+  it on a computer with `python3 -I -S seedcoy.py apk-cert seedcoy.apk`. The file's SHA-256 it prints is the stronger
+  check: all 64 characters must be the ones on the release page. The certificate must be the one in
+  [Signing a release](#signing-a-release); `apk-cert` only reads it, and Android checks the signature when it installs
+  the app (`apksigner verify --print-certs seedcoy.apk` checks both, if you have the Android SDK).
 
 On iOS, apps can't see other apps at all, and none can draw over Seedcoy; what's left there is the screen reader
 notice, the cover while the screen is recorded, mirrored or in the app switcher, and the warning after a screenshot.

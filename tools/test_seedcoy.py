@@ -479,7 +479,8 @@ class ApkCert(unittest.TestCase):
         with mock.patch.object(sm, "RELEASE_CERT_SHA256", good):
             code, out = self.run_cert(self.apk([(v2, [[cert]]), (v3, [[cert]]), (0x42726577, [])]))
             self.assertEqual(0, code, out)
-            self.assertIn("OK: signed with Seedcoy's release certificate", out)
+            self.assertIn("OK: it carries Seedcoy's release certificate", out)
+            self.assertIn("SHA-256 above is the stronger check", out)
             self.assertIn(f"certificate SHA-256: {good}  (v2, v3)", out)
             # Android 9+ goes by v3: a genuine v2 next to another key's v3 isn't genuine.
             code, out = self.run_cert(self.apk([(v2, [[cert]]), (v3, [[other]])]))
@@ -498,6 +499,32 @@ class ApkCert(unittest.TestCase):
             self.assertEqual(3, code)
             self.assertIn("UNKNOWN", out)
             self.assertIn(good, out)
+
+    def test_a_file_that_reads_two_ways_is_refused(self):
+        """Board B1: a second block of a scheme, or a second end record in a ZIP comment, could show the genuine
+        certificate here while Android goes by the attacker's."""
+        cert, other = b"release certificate DER", b"someone else's certificate"
+        v2, v3 = 0x7109871A, 0xF05368C0
+        with mock.patch.object(sm, "RELEASE_CERT_SHA256", hashlib.sha256(cert).hexdigest()):
+            for blocks in ([(v2, [[other]]), (v2, [[cert]])], [(v2, [[cert]]), (v2, [[other]])],
+                           [(v2, [[cert]]), (v3, [[other]]), (v3, [[cert]])], [(v2, [[cert]]), (v2, [[cert]])]):
+                code, out = self.run_cert(self.apk(blocks))
+                self.assertEqual(1, code, out)
+                self.assertIn("two v", out)
+                self.assertNotIn("OK", out)
+            # The attacker's APK, then in its ZIP comment the genuine signing block and an end record that points to
+            # it. The end record's own comment length is wrong, so Android passes over it.
+            fake, genuine = self.apk([(v2, [[other]])]), self.apk([(v2, [[cert]])])
+            eocd = genuine.rfind(b"PK\x05\x06")
+            cd = int.from_bytes(genuine[eocd + 16:eocd + 20], "little")
+            block = genuine[cd - int.from_bytes(genuine[cd - 24:cd - 16], "little") - 8:cd]
+            comment = block + b"PK\x05\x06" + bytes(12) + (len(fake) + len(block)).to_bytes(4, "little") + b"\x05\0"
+            code, out = self.run_cert(fake[:-2] + len(comment).to_bytes(2, "little") + comment)
+            self.assertEqual(1, code, out)
+            self.assertNotIn("OK", out)
+            code, out = self.run_cert(genuine[:-2] + b"\x01\0!")  # any comment at all
+            self.assertEqual(1, code, out)
+            self.assertIn("after its end", out)
 
     def test_unsigned_or_not_an_apk(self):
         import zipfile

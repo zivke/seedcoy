@@ -49,11 +49,12 @@ password) catches a wrong password or word; without it, check the result by
 its wallet (its first address). Words can be typed without their accents.
 
 apk-cert reads an app file (seedcoy.apk) before you install it: it prints the
-file's SHA-256, to compare with seedcoy.apk.sha256 from the release, and the
-certificate it's signed with, and says whether that is Seedcoy's release
-certificate (exit 0) or not (exit 1: don't install it). Standard library
-only, no password, nothing else read. Android checks the signature itself
-when it installs the app; this tells you whose signature it is.
+file's SHA-256 and the certificate it carries, and says whether that is
+Seedcoy's release certificate (exit 0) or not (exit 1: don't install it).
+Standard library only, no password, nothing else read. It doesn't check the
+signature: Android does, when it installs the app. The SHA-256 is the
+stronger check, compared with one you trust (the heir sheet, the release page):
+a seedcoy.apk.sha256 lying next to the file can be swapped with it.
 
     E   = BIP39 entropy of the phrase (16..32 bytes), h = len(E) / 2
     P   = NFKD(password), but two or more words of only A-Z, a-z and spaces in lower case, single-spaced
@@ -1988,11 +1989,17 @@ def _lp_items(buf: bytes) -> "list[bytes]":
 
 def apk_signers(data: bytes) -> "dict[str, list[str]]":
     """For each signature scheme block in an APK, the SHA-256 of each signer's certificate (hex). Reads only:
-    the signatures themselves are Android's to check, at install."""
+    the signatures themselves are Android's to check, at install. So this must read the same block Android does: a
+    file that could be read in two ways (a scheme twice, a ZIP comment that could hold another end record) is refused,
+    since it could show the genuine certificate here and install with another."""
     eocd = data.rfind(b"PK\x05\x06", max(0, len(data) - 65557))
     if eocd < 0 or eocd + 22 > len(data):
         raise ApkError("this isn't an APK (not a ZIP file)")
+    if eocd + 22 != len(data) or data[eocd + 20:] != b"\0\0":
+        raise ApkError("the APK has something after its end, which no Seedcoy release has")
     cd = int.from_bytes(data[eocd + 16:eocd + 20], "little")
+    if cd + int.from_bytes(data[eocd + 12:eocd + 16], "little") != eocd:
+        raise ApkError("the APK's ZIP directory is damaged")
     if cd < 32 or cd > eocd or data[cd - 16:cd] != b"APK Sig Block 42":
         raise ApkError("this APK has no signature of scheme v2 or later, which every Seedcoy release has")
     size = int.from_bytes(data[cd - 24:cd - 16], "little")
@@ -2007,6 +2014,8 @@ def apk_signers(data: bytes) -> "dict[str, list[str]]":
         if n < 4 or pos + 8 + n > len(pairs):
             raise ApkError("the APK's signature block is damaged")
         scheme = _APK_SCHEMES.get(int.from_bytes(pairs[pos + 8:pos + 12], "little"))
+        if scheme in found:
+            raise ApkError(f"the APK has two {scheme} signature blocks, which no Seedcoy release has")
         if scheme:
             signers, _ = _lp(pairs[pos + 12:pos + 8 + n], 0)
             digests = []
@@ -2031,7 +2040,7 @@ def _apk_cert(argv: "list[str]") -> int:
         return 2
     with open(argv[0], "rb") as fh:
         data = fh.read()
-    print(f"file SHA-256:        {hashlib.sha256(data).hexdigest()}  (compare with seedcoy.apk.sha256 from the release)")
+    print(f"file SHA-256:        {hashlib.sha256(data).hexdigest()}")
     try:
         found = apk_signers(data)
     except ApkError as e:
@@ -2050,7 +2059,9 @@ def _apk_cert(argv: "list[str]") -> int:
     if certs != [RELEASE_CERT_SHA256]:
         print("NOT GENUINE: this isn't Seedcoy's release certificate. Don't install it.")
         return 1
-    print("OK: signed with Seedcoy's release certificate (Android checks the signature itself when installing it).")
+    print("OK: it carries Seedcoy's release certificate. This doesn't check the signature: Android does, when it installs "
+          "the app. The file's SHA-256 above is the stronger check, if you have it on paper or from the release page: "
+          "all 64 characters must be the same.")
     return 0
 
 

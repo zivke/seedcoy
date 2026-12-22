@@ -188,6 +188,9 @@ First version.
   as the key reads them, the word-password note, and a warning that only random words are safe from guessing.
 - `seedcoy.py` runs on Python 3.9 or newer, and an older one gets a plain message at once, not after the password
   and Argon2id. CI tests it on the oldest Python of the runner too; the heir sheet and README name 3.9.
+- `seedcoy.py apk-cert` refuses an APK that can be read in two ways (a signature scheme twice, anything after the
+  ZIP's end record): it could show Seedcoy's certificate there and install with someone else's. It says that it
+  doesn't check the signature itself, and that the file's SHA-256 is the stronger check.
 - Heir sheet: `seedcoy.py`'s SHA-256 is checked by a command that compares all 64 characters and prints OK,
   so nobody has to compare it by eye.
 - Heir sheet §1: Seedcoy isn't in any app store, and iPhone users go to a computer (iOS isn't released).
