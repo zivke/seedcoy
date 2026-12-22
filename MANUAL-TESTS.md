@@ -52,8 +52,8 @@ differently there), a small one (360 dp wide or less), a tablet or a foldable, a
       self-test (64 MiB). Note it on the slowest phone you have; the
       spinner and the bar keep moving.
 - [ ] **An old or low-memory phone** (2–3 GB, Android 8 if you have one): masking and unmasking finish, more than
-      once in a row, with other apps open. If it fails, the message says to close other apps. This is the part most
-      likely to fail: tell the maintainer the phone and the Android version.
+      once in a row, with other apps open. If it fails, *Couldn't finish* says to open Seedcoy again and retry, then
+      to use another phone or `seedcoy.py`. This is the part most likely to fail: tell the maintainer the phone and the Android version.
 - [ ] **A phone that lets an app use less than 320 MB** (*changed*; `adb shell getprop dalvik.vm.heapsize` says 256m
       or less, often an Android Go phone): the start page says *This phone isn't supported*, with the number, and
       offers no Mask or Unmask. On a phone that says 384m or more, both are there.
@@ -78,7 +78,8 @@ differently there), a small one (360 dp wide or less), a tablet or a foldable, a
 - [ ] Every word count (12, 15, 18, 21, 24) at least once.
 - [ ] A wrong password when unmasking, without the check code: a different, valid phrase, with no error (that's by
       design).
-- [ ] A typo in a word: the checksum message names the position, never the word.
+- [ ] A wrong word that's on the list: the message right above the keys says the checksum doesn't fit, and names no
+      word. It can't say which word is wrong.
 - [ ] **Check what I wrote** with one word wrong (names its position, a reject buzz) and then all right (a confirm
       buzz).
 

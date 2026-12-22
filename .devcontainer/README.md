@@ -44,6 +44,5 @@ release clone, with `tools/release-tag.sh` and `tools/sign-release.sh` (both ref
 
 ## Pinned downloads
 
-The base image is pinned by digest; the Android command-line tools, `core-lambda-stubs.jar`, `aapt2` and
-`apksigner` by SHA-256 (the same as SeedTag's). `android.jar` of android-37.1 isn't pinned yet: the image build
-prints its SHA-256; check it and put it in the Dockerfile's `ANDROID_JAR_SHA256`.
+The base image is pinned by digest; the Android command-line tools, `android.jar`, `core-lambda-stubs.jar`, `aapt2` and
+`apksigner` by SHA-256.

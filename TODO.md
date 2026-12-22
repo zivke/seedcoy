@@ -27,11 +27,17 @@ the record). Things to try on a phone are in [MANUAL-TESTS.md](MANUAL-TESTS.md).
 
 - [ ] `make deps-metadata-ios`: until it's run, iOS builds verify leniently. The iOS libraries are recorded; the Mac's
       Kotlin/Native compiler (`kotlin-native-prebuilt-…-macos-aarch64`) isn't.
-- [ ] `tools/check-ios.sh` on the **Release** build too (an archive for a device), not only the simulator's Debug
-      build `make ios-build` checks; add a Makefile target for it. A Release build strips symbols, so the string
-      check (no networking name a lookup by name could use) may see less there, and the imports check the same.
+- [ ] Run `ios.yml` by hand: its new step (`make ios-build-release`, an iPhone's Release build, unsigned) has never
+      run, nor have `check-ios.sh`'s new checks. It lists the URL-reading methods and UTF-16 names it finds ("look at
+      these once"): once they're known to be harmless, allow exactly those in the script and fail on any other.
+- [ ] `ITSAppUsesNonExemptEncryption` in `project.yml` says *false*: an answer to Apple about export rules that nobody
+      has looked into (board B36). Decide before the first TestFlight upload, and opt out of Macs with Apple silicon in
+      App Store Connect before the first release.
+- [ ] VoiceOver while the cover is up (board B38): `.accessibilityHidden` is SwiftUI's, and may not reach Compose's own
+      view. Try it on a device (MANUAL-TESTS.md); if words are read, set `accessibilityElementsHidden` on Compose's
+      UIView. And a test in `ios.yml` that finds the shield's layer ("CanvasView"), so that an iOS that drops it shows.
 - [ ] Debug builds make Argon2id much slower: time a Release build on the oldest iPhone, and the memory check iOS
-      lacks (Android refuses below `MIN_MEMORY_MB`; an iPhone with 2 GB has about a 2x margin): decide on one, e.g.
+      lacks (Android refuses below `MIN_MEMORY_MB`; an iPhone with 2 GB has about a 2x margin): decide on one, with
       `os_proc_available_memory()` before the first run.
 - [ ] Accessibility tools other than VoiceOver (Switch Control, Voice Control, Full Keyboard Access) aren't
       detected: only VoiceOver turns the notice on.
@@ -46,8 +52,8 @@ the record). Things to try on a phone are in [MANUAL-TESTS.md](MANUAL-TESTS.md).
 - [ ] The release key and certificate; `tools/release-cert.sha256` and `RELEASE_CERT_SHA256` in `seedcoy.py`,
       together (a test checks).
 - [ ] The release commit, the signed tag (`tools/release-tag.sh --first`), `tools/sign-release.sh`.
-- [ ] The tag's `build.yml` run: its new `rebuild` and `reproducible` jobs build the APK on two runner images and
-      fail unless both are byte-identical. They've never run (tags only).
+- [ ] The tag's `build.yml` run: its `rebuild` and `reproducible` jobs build the APK on two runner images and
+      fail unless both are byte-identical. They've never run (first by hand: *Now*, above).
 - [ ] The README's *Signing a release* SHA-256.
 - [ ] New store screenshots (`fastlane/.../phoneScreenshots`): the current ones predate v2 (no check code, no word
       list line). From a phone, with a made-up phrase.
@@ -72,8 +78,9 @@ the record). Things to try on a phone are in [MANUAL-TESTS.md](MANUAL-TESTS.md).
       Android phone available and on an iPhone. If a phone that should work can't, the choice is between asking for
       less memory there (no: it would be another version) and saying which phones Seedcoy needs.
 - [ ] iOS has no memory check like Android's (`DeviceState.memoryLimitMb` stays null): iOS ends an app that takes
-      too much, with no limit an app can read before it starts. Every iPhone iOS 16 runs on has 2 GB or more, which
-      should be enough; MANUAL-TESTS.md's iPhone section checks it.
+      too much, which looks like a crash. `os_proc_available_memory()` says how much is left. Every iPhone iOS 16 runs
+      on has 2 GB or more, which should be enough. A run started right after another one was cancelled may need both
+      runs' memory until Kotlin/Native collects the first (board B37): MANUAL-TESTS.md's iPhone section checks it.
 - [ ] `SEEDCOY_SLOW=1 make test-py` once: the built-in Python Argon2id at v2's 256 MiB against the vectors (minutes,
       and about 300 MB of memory).
 

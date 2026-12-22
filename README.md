@@ -200,7 +200,8 @@ level changes only what Seedcoy advises, and how it rates a password of BIP39 wo
   password of 8 distinct BIP39 words as made that way, about 11 bits a word, since Seedcoy can't tell how the words
   were chosen. At Basic and Careful such words count as picked by hand, which is far weaker.
 - **Next steps**, after masking, lists that level's steps: checking what you wrote, unmasking once and comparing, the
-  decoy, `seedcoy.py` on a computer, the [heir sheet](HEIR-SHEET.md), the yearly check and a recovery drill.
+  decoy, `seedcoy.py` on a computer and the [heir sheet](HEIR-SHEET.md). What comes later, the yearly check and the
+  recovery drill, is in SAFETY-LEVELS.md only.
 
 No advice turns all of that off. The red warnings about what's wrong right now don't depend on the level. A test
 (`SafetyLevelTest`) checks that SAFETY-LEVELS.md's table and the app's levels agree.

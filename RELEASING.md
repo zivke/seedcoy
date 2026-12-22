@@ -29,7 +29,15 @@ part of this flow.
 - optionally `gh`, the GitHub CLI, to publish from the terminal.
 
 **The Android release keystore:** the `.jks` file that signs every Seedcoy APK. It stays on the host and never enters
-the container. Keep a backup somewhere else: without it, no update can ever be installed over the app.
+the container. To make it, once (it asks for a password; 30 years, since an expired one can't sign updates):
+
+```sh
+keytool -genkeypair -keystore ~/.keys/seedcoy-release.jks -alias seedcoy \
+    -keyalg RSA -keysize 4096 -validity 10950 -dname "CN=Seedcoy"
+```
+
+Keep a backup somewhere else: without it, no update can ever be installed over the app. Try the backup before the
+first release: `keytool -list -v -keystore <the backup>` must ask for the password and show the same SHA-256.
 
 **Before the first release, pin its certificate.** Nothing is pinned yet, and until it is, `release-tag.sh` refuses to
 tag and `sign-release.sh` to sign. On the host:

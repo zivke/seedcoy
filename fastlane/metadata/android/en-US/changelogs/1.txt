@@ -1,1 +1,1 @@
-First version: format v1, mask and unmask, checks of what you typed and wrote, safety advice levels.
+First version: format v2 (256 MiB Argon2id, a check code, six BIP39 word lists), mask and unmask, checks of what you typed and wrote, safety advice in four levels.

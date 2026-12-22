@@ -104,7 +104,7 @@ First version.
 - Results, as in SeedTag: a screen reader announces the result (never the words); after unmasking, what to check
   if the wallet looks empty (a BIP39 passphrase, another account or address type, a typo) and *Try another
   password*, which keeps the masked words; *When you're done* with Close Seedcoy (Android) and the restart advice.
-  The phrase step says English BIP39 only (not Electrum, SLIP-39 or Monero).
+  The phrase step says BIP39 phrases only (not Electrum, SLIP-39 or Monero).
 - The unmasked phrase first says what to do for someone only checking their copies: compare it with the real phrase, and
   only then destroy what isn't needed, with nothing to restore in a wallet.
 - The results say beforehand that leaving Seedcoy (a call, the screen going off) or a few minutes without a touch
@@ -122,8 +122,8 @@ First version.
   - Idle timeout: while words or a password are in memory the screen stays on; after 3 minutes without a touch
     *Still there?* hides the screen, and a minute later everything is cleared. On the masked result, which is copied by
     hand, it's 10 minutes; every screen with the real phrase or the password keeps 3.
-  - Seed words, and the letters of the word being typed, are hidden by default (**Show words** shows them); a screen
-    reader hears only positions and lengths.
+  - Seed words, and the letters of the word being typed, are hidden by default (**Show words** shows them); while
+    they're hidden, a screen reader hears only positions and lengths.
   - Android: a banner when a tap came through another app's overlay (ignored, on Android 10–11 also while one covers
     part of the screen), a gesture an overlay appears in is canceled; banners naming installed apps with
     accessibility access, for the phone's own screen reader, for USB or wireless debugging (or an attached debugger),
@@ -259,7 +259,7 @@ First version.
 ### Tests
 
 - `ScreensTest` (in `make test-shared`, so in CI): every screen drawn off screen at a phone's, a 360 dp phone's,
-  a 2x font's and a tablet's size; it fails if one throws or draws nothing. `make screenshots` keeps the 144
+  a 2x font's and a tablet's size; it fails if one throws or draws nothing. `make screenshots` keeps the
   pictures, light and dark, in `build/screenshots`. A test-only desktop target in `shared` (nothing of it ships),
   with Compose Hot Reload turned off so its development server stays out of the build.
 - The core's own SHA-256, HMAC-SHA256, BLAKE2b and Argon2id are checked against reference code on random inputs:

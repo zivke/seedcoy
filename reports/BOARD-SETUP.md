@@ -10,7 +10,8 @@
 - **ID letters used:** A (2026-12-09, `reports/2026-12-09-expert-board-review.md`), B (2026-12-22,
   `reports/2026-12-22-expert-board-review.md`). Next board: C.
 - **Commands the seats may run:** `make test`, `make check`, `python3 tools/test_seedcoy.py`, the Gradle test
-  tasks (`./gradlew :core:jvmTest :shared:testAndroidHostTest :shared:jvmTest`), read-only git (log, show, diff,
+  tasks (`./gradlew :core:jvmTest :shared:testAndroidHostTest :shared:jvmTest`; one seat and one task at a time, with
+  `nice` and `--max-workers=1`: too much at once froze the owner's computer on 2026-12-22), read-only git (log, show, diff,
   grep, blame).
 - **Commands the seats must not run:** `make build`, `build-test`, `debug`, `install-debug`, `run-debug`,
   `screenshots`, `clean`, `deps-metadata`, `deps-metadata-ios`, any `ios-*` target, `python3 tools/seedcoy.py
@@ -21,13 +22,14 @@
 - **Test data:** only the documented test vectors (`vectors/*.tsv`, the self-test's phrase) or phrases a seat
   generates itself for a test, kept in its scratch folder; never anything that looks like someone's real phrase.
 - **What can't be tested here:** real phones (Android heap limits, TalkBack, overlays, FLAG_SECURE, speed of
-  Argon2id), iOS (no Mac: nothing iOS has been built or run), the CI release runs (signing, reproducible builds):
+  Argon2id), iOS (no Mac: only what `ios.yml` builds and tests in CI), the CI release runs (signing, reproducible builds):
   claims about them are marked R.
 - **Manual / device test plan:** `MANUAL-TESTS.md`. Its uncommitted edits are the owner's results: read-only.
 - **Owner's standing decisions:**
   - **O1** Format v2 is the only format (v1, the beta's, is withdrawn and its labels never reused); frozen once
     released, any change is v3.
-  - **O2** The salt is fixed (`seedcoy-v2-salt`), documented in FORMAT.md section 8.
+  - **O2** The salt is fixed (`seedcoy-v2-salt`), documented in FORMAT.md section 8. It stays 15 bytes, with a
+    warning in FORMAT.md that a library taking only 16 can't be used (2026-12-22).
   - **O3** The check code: 4 Crockford base32 characters (20 bits), optional, kept with the password and on the heir
     sheet, never with the masked words.
   - **O4** Word passwords: two or more words of only a–z/A–Z are read in lower case with single spaces; anything
@@ -45,6 +47,10 @@
   - **O10** TODO.md's *For later consideration* items (duress helper, self-checking 9th word, recovering a nearly
     right password with the check code) are not findings.
   - **O11** Leaving the app ends the process on Android, as ✕ does (2026-12-09, A27).
+  - **O12** The masked result stays 10 minutes without a touch, then *Still there?* for one; every screen with the real
+    phrase or the password keeps 3 and 1 (2026-12-22, B5).
+  - **O13** A password of one's own takes two screens, as a suggested one: written down, then typed again from the
+    paper with the first out of view (2026-12-22, B4).
 
 ## Seats
 
