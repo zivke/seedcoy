@@ -445,6 +445,21 @@ class Cli(unittest.TestCase):
         self.assertEqual((code, out), (2, ""))
         self.assertIn("Self-test failed", err)
 
+    def test_an_encoding_error_shows_nothing_typed(self):
+        """Board B25: UnicodeError's own message holds a byte of the password and its position."""
+        r = next(r for r in rows("seedcoy-v2-vectors.tsv") if r[0] == "words")
+
+        def undecodable():
+            yield r[6]
+            yield ""
+            yield b"secret\xe9".decode("utf-8")
+        for command, inputs in (("unmask", undecodable()), ("unmask", [r[6], "", "secret\udce9"]),
+                                ("mask", [r[4], "secret\udce9", "secret\udce9"])):
+            code, out, err = self.run_cli([command], inputs)
+            self.assertEqual((code, out), (1, ""))
+            for leak in ("e9", "position", "codec", "secret"):
+                self.assertNotIn(leak, err)
+
     def test_mask_refuses_differing_passwords(self):
         r = rows("seedcoy-v2-vectors.tsv")[0]
         code, out, err = self.run_cli(["mask"], [r[4], "one", "two"])

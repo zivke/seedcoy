@@ -2225,6 +2225,10 @@ def main(argv: "list[str]") -> int:
             write_vectors(os.getcwd())
             print("wrote vectors/*.tsv and " + KOTLIN_VECTORS)
             return 0
+    except UnicodeError:  # before ValueError, which it is: its message shows a byte or character of the input
+        print("error: this terminal's text encoding doesn't fit what was typed or printed. Use a UTF-8 terminal, or "
+              "run it as: python3 -I -X utf8 seedcoy.py " + cmd, file=sys.stderr)
+        return 1
     except (ValueError, NoArgon2) as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
