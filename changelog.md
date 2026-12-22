@@ -141,7 +141,7 @@ First version.
   if one still recreates it, the old one's secrets are zeroed first.
 - Android 14+: every node that shows or speaks a word, a letter or the password is marked sensitive, so
   accessibility services that aren't tools get neither the node nor its events (Compose flags events by the
-  node, not the window). A test walks the drawn screens' semantics.
+  node, not the window). The check code too. A test walks the drawn screens' semantics.
 - README and the screen-reader notice say that hidden words aren't hidden from a screen reader: keys and
   suggestions are spoken as they're tapped.
 - An all-ASCII password (the suggested one, and most typed ones) goes to Argon2id straight from its char array:

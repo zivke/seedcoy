@@ -12,6 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.semantics.isSensitiveData
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.runtime.LaunchedEffect
@@ -1101,6 +1102,7 @@ private fun CheckCodeCard(code: String, format: String, hidden: Boolean) {
                 letterSpacing = 3.sp,
                 modifier = Modifier.clearAndSetSemantics {
                     contentDescription = if (hidden) T.checkCodeHidden else T.checkCodeSpoken(code)
+                    isSensitiveData = true // see WordGrid
                 },
             )
         }

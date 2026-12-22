@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.Density
 import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 /**
@@ -92,5 +93,26 @@ class SensitiveTest {
         assertEquals(Step.Result, s.step)
         s.resultHidden = false
         assertEquals(emptyList(), leaks(c, s.result.toSet()))
+        // The check code, spoken a character at a time ("check code, 7 K 3 Q").
+        val spoken = T.checkCodeSpoken(assertNotNull(s.resultCode))
+        assertEquals(emptyList(), leaks(c, setOf(spoken)))
+    }
+
+    /** The password step: what's typed, shown or suggested, and every key of the password keyboard. */
+    @Test
+    fun thePasswordStepIsSensitive() {
+        val c = AppController()
+        c.close = {}
+        val s = c.state
+        s.open(Screen.Unmask)
+        s.step = Step.Password
+        "zoo wron".forEach { s.password.type(it) }
+        assertEquals(emptyList(), leaks(c, setOf("wrong", T.charactersHidden(8)) + ('a'..'z').map { "$it" } + T.keySpace))
+        // A suggested password on screen, word by word.
+        s.open(Screen.Mask)
+        s.step = Step.Password
+        s.password.confirming = true
+        s.password.generate(emptySet())
+        assertEquals(emptyList(), leaks(c, s.password.suggestedWords().toSet()))
     }
 }
