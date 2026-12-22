@@ -42,7 +42,7 @@
 #     didn't go up, it contains a submodule, or a .gitattributes in it
 #     sets a filter or a bare diff attribute.
 #  3. Review, each part on request in your pager: the commits, the changelog section, everything except the
-#     app's source code and docs, the whole diff. Refuses undiffable (binary) changes except art/*.png, the iOS icon and
+#     app's source code and docs, the whole diff. Refuses undiffable (binary) changes except art/*.png, the store's images, the iOS icon and
 #     the Gradle wrapper jar, whose checksum you paste from gradle.org, and a diff with NUL bytes (a binary
 #     shown as text). A changed gradle-wrapper.properties must name a release on services.gradle.org, and you
 #     paste its checksum too; warns about bidirectional-text, invisible and other control characters, and shows
@@ -385,6 +385,13 @@ section="$(git show "$sha:changelog.md" | awk -v v="$ver" '
     f && /^## \[/ { exit }
     f')"
 [ -n "$section" ] || die "changelog.md at $(short "$sha") has no '## [$ver] - YYYY-MM-DD' section."
+# The release certificate, pinned in both places: sign-release.sh refuses without it, and by then the tag is pushed,
+# never to be moved, so the version would be lost.
+cert="$(git show "$sha:tools/release-cert.sha256" 2>/dev/null | tr -d '[:space:]')" || cert=""
+pycert="$(git show "$sha:tools/seedcoy.py" 2>/dev/null | sed -n 's/^RELEASE_CERT_SHA256 = "\(.*\)"$/\1/p')" || pycert=""
+printf '%s\n' "$cert" | grep -qxE '[0-9a-f]{64}' || die "No release certificate is pinned at $(short "$sha"): tools/release-cert.sha256 must hold its
+  SHA-256 (RELEASING.md, \"Before the first release, pin its certificate\")."
+[ "$cert" = "$pycert" ] || die "RELEASE_CERT_SHA256 in tools/seedcoy.py at $(short "$sha") isn't what tools/release-cert.sha256 holds."
 # A filter in .gitattributes would run a program on checkout (step 6, sign-release.sh's clone).
 git ls-tree -r "$sha" > "$TMP/tree" || die "Can't list the files of $(short "$sha")."
 subs="$(awk -F'\t' '$1 ~ /^160000 / { print $2 }' "$TMP/tree" | clean)"
@@ -421,7 +428,7 @@ DIFF="--no-color --no-ext-diff --no-textconv"
 # shellcheck disable=SC2086
 git diff $DIFF --no-renames --numstat "$prev_sha" "$sha" > "$TMP/numstat"
 bin="$(awk -F'\t' '$1 == "-" { print $3 }' "$TMP/numstat")"
-badbin="$(printf '%s\n' "$bin" | grep -vxE '(art/[^/]+\.png|iosApp/iosApp/Assets\.xcassets/[^/]+/[^/]+\.png|gradle/wrapper/gradle-wrapper\.jar)?' | clean || true)"
+badbin="$(printf '%s\n' "$bin" | grep -vxE '(art/[^/]+\.png|fastlane/metadata/android/[^/]+/images/(icon|phoneScreenshots/[^/]+)\.png|iosApp/iosApp/Assets\.xcassets/[^/]+/[^/]+\.png|gradle/wrapper/gradle-wrapper\.jar)?' | clean || true)"
 [ -z "$badbin" ] || die "No diff can show what changed in these files: they're binary, or marked so in
   .gitattributes (-diff, binary). Find out why first (git diff --text $prev $(short "$sha") -- <file>):
 $(printf '%s\n' "$badbin" | sed 's/^/  /')"
