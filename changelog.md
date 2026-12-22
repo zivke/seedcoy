@@ -211,7 +211,7 @@ First version.
   only it could unmask.
 - `seedcoy.py` on a terminal with another text encoding: a plain message, without the byte Python's own shows.
 - `seedcoy.py` runs on Python 3.9 or newer, and an older one gets a plain message at once, not after the password
-  and Argon2id. CI tests it on the oldest Python of the runner too; the heir sheet and README name 3.9.
+  and Argon2id. CI tests it on 3.9 itself; the heir sheet and README name 3.9.
 - `seedcoy.py apk-cert` refuses an APK that can be read in two ways (a signature scheme twice, anything after the
   ZIP's end record): it could show Seedcoy's certificate there and install with someone else's. It says that it
   doesn't check the signature itself, and that the file's SHA-256 is the stronger check.
