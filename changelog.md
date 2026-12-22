@@ -87,8 +87,8 @@ First version.
 - *Check what I wrote*: a code typed with a dash or a space (`4G-J8`) isn't judged before its 4th code character;
   *Next steps* ask to add the code to the password's copies before checking them; the texts on a difference say
   to fix what was typed, or the paper if it's wrong there.
-- Basic's next steps also say *Unmask it once*, and to destroy the real phrase only after that: at Basic nothing
-  else checks the written copy of your own password.
+- Every level, *Off* included, says to unmask once from the written copies, and to destroy the real phrase only after
+  that: at Basic nothing else checks the written copy of your own password.
 - The decoy advice keeps the masked phrase out of online wallet apps: read its first address on a hardware wallet
   or an offline device, and send the decoy amount there.
 - Results, as in SeedTag: a screen reader announces the result (never the words); after unmasking, what to check

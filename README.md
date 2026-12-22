@@ -58,8 +58,8 @@ tool to do the same on any computer.
    or the decoy fools nobody. The version (v2) and the **check code** the result shows go on the password's copies
    and the [heir sheet](HEIR-SHEET.md), never with the masked words. **Check what I wrote** compares your copy word
    by word, then the check code as you wrote it on the password's copy.
-4. Keep the password somewhere else, never with the masked phrase. Destroy copies of the real phrase you don't
-   need.
+4. Keep the password somewhere else, never with the masked phrase. **Unmask it once from your written copies** (step 6)
+   and compare every word with your real phrase. Only then destroy the copies of the real phrase you don't need.
 5. Optional: the decoy (below).
 6. To get the real phrase back: **Unmask a phrase**, the masked words, then the password and the check code from
    the password's copy. With the check code, a mistyped password or word is caught before anything is shown. The result says what to check if the wallet looks

@@ -110,8 +110,9 @@ internal open class Texts {
     open val unmask = "Unmask"
     open val checkWithoutApp = "Check it without this app"
     open val writeTheseWordsDown = "Write these words down"
-    open val resultMaskedThen = "Then destroy any copy of the real phrase you no longer need. Optional: put a small amount in " +
-        "this phrase's wallet as a decoy (see How it works)."
+    open val resultMaskedThen = "Then unmask it once from your written copies, and compare every word with your real " +
+        "phrase. Only then destroy the copies of the real phrase you don't need. Optional: put a small amount in this " +
+        "phrase's wallet as a decoy (see How it works)."
     open val resultUnmaskedCheck = "Every password gives a valid phrase, so a typo gives a wrong one, silently. Restore it in your " +
         "wallet and check it shows your addresses before you rely on it."
     open val checkInWallet = "Check it in the wallet"
