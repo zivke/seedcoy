@@ -40,7 +40,9 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.isSensitiveData
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
@@ -296,10 +298,17 @@ internal fun PasswordKeyboard(password: PasswordInput) {
     TextKeyboard(onChar = { password.type(it) }, onBackspace = { password.backspace() })
 }
 
-/** A notice without a title: [NoticeCard] with its kind's icon. */
+/** A notice: [NoticeCard] with its kind's icon. [announce]: a screen reader says it as it appears, as errors always are. */
 @Composable
-internal fun Notice(text: String, kind: NoticeKind = NoticeKind.Info, title: String? = null) {
-    NoticeCard(kind, title, text)
+internal fun Notice(
+    text: String,
+    kind: NoticeKind = NoticeKind.Info,
+    title: String? = null,
+    announce: Boolean = kind == NoticeKind.Error,
+) {
+    Box(if (announce) Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite } else Modifier) {
+        NoticeCard(kind, title, text)
+    }
 }
 
 /** *Show words* / *Hide words*, with an eye. */

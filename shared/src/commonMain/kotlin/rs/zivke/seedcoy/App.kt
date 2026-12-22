@@ -838,7 +838,7 @@ private fun ColumnScope.CheckStep(state: AppState) {
                 LaunchedEffect(wrong) {
                     haptic.performHapticFeedback(if (wrong.isEmpty()) HapticFeedbackType.Confirm else HapticFeedbackType.Reject)
                 }
-                if (wrong.isEmpty()) Notice(T.copyMatches, NoticeKind.Success)
+                if (wrong.isEmpty()) Notice(T.copyMatches, NoticeKind.Success, announce = true)
                 else Notice(T.copyDiffers(wrong), NoticeKind.Error)
             }
             // Then the check code, as written on the password's copy: a miscopied code would read as a wrong password.
@@ -848,7 +848,7 @@ private fun ColumnScope.CheckStep(state: AppState) {
                     LaunchedEffect(ok) {
                         haptic.performHapticFeedback(if (ok) HapticFeedbackType.Confirm else HapticFeedbackType.Reject)
                     }
-                    if (ok) Notice(T.codeCopyMatches, NoticeKind.Success) else Notice(T.codeCopyDiffers, NoticeKind.Error)
+                    if (ok) Notice(T.codeCopyMatches, NoticeKind.Success, announce = true) else Notice(T.codeCopyDiffers, NoticeKind.Error)
                 }
             }
         },
