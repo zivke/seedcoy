@@ -429,7 +429,7 @@ private fun FlowHeader(state: AppState) {
 /**
  * The whole phrase, to compare with the written one, word by word, before the password (from SeedTag): the checksum
  * lets a wrong word that's another BIP39 word through about once in 2^(words / 3) times, and nothing later notices.
- * *They match* needs the words shown. A word tapped goes back to fix it.
+ * *The words match* needs the words shown. A word tapped goes back to fix it.
  */
 @Composable
 private fun ColumnScope.ReviewStep(state: AppState) {
@@ -756,7 +756,7 @@ private fun ColumnScope.ResultStep(state: AppState) {
                     steps.forEachIndexed { i, step -> AdviceItem(step, i + 1) }
                 }
             } else {
-                // Done cleared the next steps after masking, so what *Unmask it once* was for is said here.
+                // Done cleared the next steps after masking, so what *Unmask the masked phrase once* was for is said here.
                 Notice(T.checkingCopiesText, NoticeKind.Advice, title = T.checkingCopiesTitle)
                 if (state.resultCode != null) {
                     // The check code matched: this password and these words are the ones it was made with.

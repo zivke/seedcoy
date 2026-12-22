@@ -87,7 +87,7 @@ class AppStateTest {
         assertTrue(p.complete)
         p.tap(2)
         p.type('z')
-        p.tap(2) // the same word again: kept, as with Keep it
+        p.tap(2) // the same word again: kept, as with Keep the word
         assertTrue(p.complete)
         assertEquals("abandon", p.words[2])
         // The last word suggests every word its letters start, valid or not: the checksum is checked after.
@@ -469,7 +469,7 @@ class AppStateTest {
         s.askCount(12)
         assertEquals(Confirm.ChangeCount(12), s.confirm)
         assertEquals(13, s.phrase.words.size)
-        assertEquals("Words 1 to 12 stay. The word after them is cleared.", question(s.confirm!!, s).text)
+        assertEquals("Words 1 to 12 stay. The word after word 12 is cleared.", question(s.confirm!!, s).text)
         s.confirmCount()
         assertNull(s.confirm)
         assertEquals(12, s.phrase.words.size)
@@ -979,7 +979,7 @@ class ConfirmTest {
     }
 
     /**
-     * The scope the work ran in ending (the question it was started from closing, as with *Mask with it*) mustn't
+     * The scope the work ran in ending (the question it was started from closing, as with *Mask with my password*) mustn't
      * leave the screen on Working for good: back to the password, with the password still there, and it says why.
      */
     @Test

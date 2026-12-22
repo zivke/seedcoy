@@ -148,7 +148,7 @@ private struct ScreenshotWarning: View {
             Color.black.opacity(0.85).ignoresSafeArea()
             VStack(spacing: 16) {
                 Text("Screenshot taken").font(.headline).foregroundColor(.white)
-                Text("If it shows a phrase or a password, delete it from Photos now, and from Recently Deleted. "
+                Text("If the screenshot shows a phrase or a password, delete the screenshot from Photos now, and from Recently Deleted. "
                      + "Photos may sync to iCloud.")
                     .font(.body).foregroundColor(.white).multilineTextAlignment(.center)
                 Button("OK", action: dismiss).buttonStyle(.borderedProminent)

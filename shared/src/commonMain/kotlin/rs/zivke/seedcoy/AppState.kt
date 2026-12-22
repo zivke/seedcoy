@@ -375,7 +375,7 @@ internal class AppState {
         step = Step.Phrase
     }
 
-    /** *They match*: on to the password. Only once the words were shown: hidden dots can't be compared. */
+    /** *The words match*: on to the password. Only once the words were shown: hidden dots can't be compared. */
     fun toPassword() {
         if (step == Step.Review && phrase.hidden) return
         if (phrase.error() == null && phrase.complete) {
@@ -405,7 +405,7 @@ internal class AppState {
     }
 
     /**
-     * *I've written it down*: the password, suggested or the user's own, is hidden, and typed again from the paper. The
+     * *I've written the password down*: the password, suggested or the user's own, is hidden, and typed again from the paper. The
      * copy that will be the only one once the real phrase is gone is the one that's checked.
      */
     fun passwordWritten() {
@@ -815,7 +815,7 @@ internal class PhraseInput {
         if (retyping && position == cursor) keep() else select(position)
     }
 
-    /** *Keep it*: the word being typed again stays as it was. */
+    /** *Keep the word*: the word being typed again stays as it was. */
     fun keep() {
         if (!retyping) return
         cursor = words.size

@@ -39,7 +39,7 @@ import kotlinx.coroutines.CoroutineScope
 // and a card on it. Tapping the scrim, or Back, is *Stay*. While one is open, the screen under it is out of a screen
 // reader's reach (App), so only the question is read.
 
-/** The open question ([AppState.confirm]), over the screen. [scope]: the app's, for *Mask with it* (not this one's). */
+/** The open question ([AppState.confirm]), over the screen. [scope]: the app's, for *Mask with my password* (not this one's). */
 @Composable
 internal fun Confirmation(state: AppState, scope: CoroutineScope) {
     val c = state.confirm ?: return
