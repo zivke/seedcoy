@@ -600,7 +600,8 @@ internal open class Texts {
             ". The page needs the internet: on a phone you keep offline, open $address on another device instead."
     open fun qWeakText(detail: String?) =
         "This password has ${detail ?: "no strength at all."} The masked phrase is only as safe as the password. A " +
-            "suggested one has 88 bits. Mask with it anyway?"
+            "suggested one has 88 bits: for that, tap Stay, then Suggest a strong password instead under the meter. " +
+            "Mask with this one anyway?"
     open fun qClearWordsText(n: Int, masking: Boolean): String {
         val what = when (n) {
             0 -> "the letters you typed"

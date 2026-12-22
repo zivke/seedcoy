@@ -63,6 +63,7 @@ First version.
 - The meter never rates a typed password *Strong*: only random words (the suggestion, or coins and dice from
   Paranoid on) are. A password of words gets at most 7 bits a word, so a famous sentence rates weak or fair, and
   the text says quotes, lyrics and sayings are tried first, at every *Fair*.
+- *Suggest a strong password instead* is right under the meter, and the *Weak password* question names it.
 - The unmask step, *A typo in the password* and the heir sheet state the capitals rule exactly: only a password
   of two or more separate words of a–z ignores capitals and extra spaces.
 - The app's self-test before the first mask: Argon2id at 64 MiB (the same code, a quarter of the wait), then v2's

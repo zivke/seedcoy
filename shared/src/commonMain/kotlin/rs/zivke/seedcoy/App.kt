@@ -586,6 +586,7 @@ private fun ColumnScope.OwnPassword(state: AppState, onSubmit: () -> Unit) {
             passwordAdvice(state.adviceLevel)?.let { AdviceItem(it) }
             SecretField(T.password, pw, PwField.Main, revealDefault = false)
             state.passwordStrength()?.let { StrengthMeter(it) }
+            TextButton(onClick = { state.askNewPassword() }) { Text(T.suggestStrongInstead) }
             if (state.technical) {
                 TechNote(
                     T.techHowRated,
@@ -621,7 +622,6 @@ private fun ColumnScope.OwnPassword(state: AppState, onSubmit: () -> Unit) {
                 )
             }
             state.error?.let { Notice(it, NoticeKind.Error) }
-            TextButton(onClick = { state.askNewPassword() }) { Text(T.suggestStrongInstead) }
         },
         bottom = {
             MaskButton(state, onSubmit)
