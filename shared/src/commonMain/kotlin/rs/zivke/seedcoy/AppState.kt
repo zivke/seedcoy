@@ -11,9 +11,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import rs.zivke.seedcoy.core.Bip39
@@ -161,13 +163,14 @@ internal class AppState {
 
     /** The running mask or unmask, if any. */
     var job: Job? = null
+        private set
 
     /**
-     * The last job [run] started, even after Back or a wipe dropped [job]: a cancelled Argon2id still holds its 256 MiB
-     * until it reaches its next progress report, so the next run waits for it instead of needing twice the memory.
+     * Every job [run] started that isn't finished, even after Back or a wipe dropped [job]: a cancelled Argon2id still
+     * holds its 256 MiB until it reaches its next progress report, so the next run waits for all of them instead of
+     * needing twice the memory.
      */
-    private var lastRun: Job? = null
-        private set
+    private var unfinished: List<Job> = emptyList()
     private var selfTested = false
 
     val masking: Boolean get() = screen == Screen.Mask
@@ -442,6 +445,7 @@ internal class AppState {
 
     /** The Mask or Unmask button. Masking checks the confirmation and the strength first. */
     fun submit(scope: CoroutineScope, ownConfirmed: Boolean = false) {
+        if (step != Step.Password) return // a second quick tap: the work is already running
         error = passwordProblem()
         if (error != null) return
         // A password the user typed is always asked about: weak or not, Seedcoy can't tell how it was made.
@@ -462,60 +466,73 @@ internal class AppState {
         val testFirst = !selfTested
         step = Step.Working
         progress = 0f
-        val previous = lastRun
-        job = scope.launch {
+        val earlier = unfinished.filterNot { it.isCompleted }
+        // Started only once [job] is set: from then on, this run may change the screen only while it's the current one
+        // and the screen still waits for it, so a run left with Back can't bring its result or its error back later.
+        val started = scope.launch(start = CoroutineStart.LAZY) {
             val self = coroutineContext[Job]
+            fun current() = job === self && step == Step.Working
+            fun fail(message: String?) {
+                if (!current()) return
+                error = message
+                step = Step.Password
+            }
             try {
-                previous?.join()
+                earlier.joinAll()
                 val out = withContext(Dispatchers.Default) {
                     val work = coroutineContext
                     Engine.run(words, pw, masking, testFirst, list, code) { p, label ->
-                        // Back, a wipe or leaving the app cancels the job: Argon2id stops at its next segment (a
-                        // twelfth of the work) instead of running on with 256 MiB, and zeroes its memory on the way out.
+                        // Back, a wipe or leaving the app cancels the job: Argon2id stops at its next progress report
+                        // (about 1/700 of the work) instead of running on with 256 MiB, and zeroes its memory on the
+                        // way out.
                         work.ensureActive()
                         progress = p
                         progressLabel = label
                     }
                 }
                 selfTested = true
+                if (!current()) return@launch
                 password.clear()
                 result = out.words
                 resultCode = out.code
                 resultHidden = false
                 step = Step.Result
             } catch (e: CancellationException) {
-                // Back and wipe() cancel it and move on themselves. Anything else that stops it (the scope it ran in
-                // ended) mustn't leave "Masking…" up for good: back to the password, which is still there.
-                if (job === self && step == Step.Working) {
-                    job = null
-                    error = T.errorInterrupted
-                    step = Step.Password
-                }
-                throw e
+                throw e // see invokeOnCompletion below
             } catch (e: SelfTestFailed) {
-                error = e.message
-                step = Step.Password
+                fail(e.message)
             } catch (e: CheckCodeMismatch) {
                 // Nothing is shown: the password and the code stay, to be compared with the copy and corrected.
-                error = e.message
-                step = Step.Password
+                fail(e.message)
             } catch (e: SeedcoyException) {
-                error = e.message
-                step = Step.Password
+                fail(e.message)
             } catch (e: IllegalStateException) {
                 // Engine's round-trip check: never expected, and nothing is shown if it happens.
-                error = T.errorRoundTrip
-                step = Step.Password
+                fail(T.errorRoundTrip)
             } catch (e: Throwable) {
                 // Most likely out of memory: Argon2id needs 256 MiB at once.
-                error = T.errorCouldntFinish(e::class.simpleName.orEmpty())
-                step = Step.Password
-            } finally {
-                pw.fill('\u0000')
+                fail(T.errorCouldntFinish(e::class.simpleName.orEmpty()))
             }
         }
-        lastRun = job
+        // Not in the job's own finally: a job cancelled before it starts never gets there.
+        started.invokeOnCompletion { cause ->
+            pw.fill('\u0000')
+            // Back and wipe() cancel it and move on themselves. Anything else that stops it (the scope it ran in ended)
+            // mustn't leave "Masking…" up for good: back to the password, which is still there.
+            if (cause is CancellationException && job === started && step == Step.Working) {
+                job = null
+                error = T.errorInterrupted
+                step = Step.Password
+            }
+        }
+        onPasswordCopy?.invoke(pw)
+        job = started
+        unfinished = earlier + started
+        started.start()
     }
+
+    /** Tests only: the copy of the password a run works on, to see that it's zeroed. */
+    internal var onPasswordCopy: ((CharArray) -> Unit)? = null
 
     /** *Back to the result* once the copy is checked: nothing is asked, the check has done its job. */
     fun finishCheck() {

@@ -75,6 +75,9 @@ First version.
 - Back while masking, then Mask again at once, never runs two 256 MiB Argon2id at the same time (which could run
   out of memory on a small phone): the new run waits for the old one. The out-of-memory message says to reopen
   Seedcoy, then try another phone or `seedcoy.py`.
+- Two quick taps on **Mask** or **Unmask** start one run, a run left with Back never brings its result or its error
+  back later, and a new run waits for every earlier one. The copy of the password a run works on is zeroed even if the
+  run is stopped before it starts.
 - Back, a wipe or leaving the app during *Working* stops Argon2id within about 1/700 of its work and zeroes its
   memory, rather than letting it run to the end in the background.
 - If masking or unmasking is ever stopped by anything but Back or a wipe, the screen goes back to the password and

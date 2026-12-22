@@ -734,6 +734,65 @@ class ConfirmTest {
         assertTrue(s.result.isEmpty())
     }
 
+    /** An unmask ready to be submitted, with [pw] typed. */
+    private fun readyToUnmask(pw: String = "x") = AppState().apply {
+        open(Screen.Unmask)
+        phrase.chooseCount(12)
+        repeat(11) { phrase.typeWord("aban") }
+        phrase.typeWord("abou")
+        toReview()
+        phrase.hidden = false
+        toPassword()
+        pw.forEach { password.type(it) }
+    }
+
+    /** Board B12: the copy a run works on is zeroed however the run ends, also when Back comes before it starts. */
+    @Test
+    fun thePasswordCopyIsZeroedHoweverTheRunEnds() = kotlinx.coroutines.runBlocking {
+        for (cancelFirst in listOf(true, false)) {
+            val s = readyToUnmask("zoo wrong 7")
+            var copy = CharArray(0)
+            s.onPasswordCopy = { copy = it; assertEquals("zoo wrong 7", it.concatToString()) }
+            s.submit(this)
+            val job = assertNotNull(s.job)
+            if (cancelFirst) s.back() // runBlocking hasn't run the job yet
+            job.join()
+            assertEquals(11, copy.size)
+            assertTrue(copy.all { it == '\u0000' }, "cancelFirst $cancelFirst")
+            assertEquals(if (cancelFirst) Step.Password else Step.Result, s.step)
+        }
+    }
+
+    /** Board B20: a second tap starts no second run, and a run left with Back changes nothing afterwards. */
+    @Test
+    fun onlyTheCurrentRunChangesTheScreen() = kotlinx.coroutines.runBlocking {
+        val s = readyToUnmask()
+        var copies = 0
+        s.onPasswordCopy = { copies++ }
+        s.submit(this)
+        val first = assertNotNull(s.job)
+        s.submit(this) // a second quick tap
+        assertEquals(1, copies)
+        assertTrue(s.job === first)
+        while (s.progress == 0f) kotlinx.coroutines.delay(1)
+        s.back()
+        s.submit(this)
+        val second = assertNotNull(s.job)
+        s.back() // before it starts
+        s.submit(this)
+        val third = assertNotNull(s.job)
+        assertFalse(first.isCompleted) // Argon2id still has its memory...
+        while (!first.isCompleted) {
+            assertEquals(0f, s.progress) // ...so the third waits for it, though the second is already gone
+            kotlinx.coroutines.delay(1)
+        }
+        third.join()
+        assertTrue(second.isCancelled && first.isCancelled)
+        assertEquals(Step.Result, s.step)
+        assertNull(s.error)
+        assertEquals(12, s.result.size)
+    }
+
     /**
      * The scope the work ran in ending (the question it was started from closing, as with *Mask with it*) mustn't
      * leave the screen on Working for good: back to the password, with the password still there, and it says why.
