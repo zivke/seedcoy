@@ -38,18 +38,29 @@ class ScreensTest {
     @Test
     fun everyScreenDrawsAtEverySize() {
         val failures = ArrayList<String>()
-        for ((name, setup) in SCENES) for (size in sizes) for (dark in listOf(false, true)) {
-            // Both themes only where the pictures are kept: the layout is the same.
-            if (dark && out == null) continue
+        for ((name, setup) in SCENES) {
+            // One set-up for every size: some scenes run the real Argon2id, 256 MiB each time.
+            val controller = AppController()
             try {
-                val img = render(size, dark, setup)
-                if (distinctColors(img) < 8) failures += "$name/${size.name}: drew nothing"
-                out?.let {
-                    val file = File(it, "$name-${size.name}-${if (dark) "dark" else "light"}.png")
-                    file.writeBytes(img.encodeToData(EncodedImageFormat.PNG)!!.bytes)
+                setup(controller)
+                for (size in sizes) for (dark in listOf(false, true)) {
+                    // Both themes only where the pictures are kept: the layout is the same.
+                    if (dark && out == null) continue
+                    try {
+                        val img = render(size, dark, controller)
+                        if (distinctColors(img) < 8) failures += "$name/${size.name}: drew nothing"
+                        out?.let {
+                            val file = File(it, "$name-${size.name}-${if (dark) "dark" else "light"}.png")
+                            file.writeBytes(img.encodeToData(EncodedImageFormat.PNG)!!.bytes)
+                        }
+                    } catch (e: Throwable) {
+                        failures += "$name/${size.name}: ${e::class.simpleName}: ${e.message}"
+                    }
                 }
             } catch (e: Throwable) {
-                failures += "$name/${size.name}: ${e::class.simpleName}: ${e.message}"
+                failures += "$name: ${e::class.simpleName}: ${e.message}"
+            } finally {
+                controller.wipe()
             }
         }
         if (failures.isNotEmpty()) fail(failures.joinToString("\n"))
@@ -64,9 +75,7 @@ class ScreensTest {
         }
     }
 
-    private fun render(size: Size, dark: Boolean, setup: (AppController) -> Unit): Image {
-        val controller = AppController()
-        setup(controller)
+    private fun render(size: Size, dark: Boolean, controller: AppController): Image {
         val d = 2f
         val scene = ImageComposeScene(
             width = (size.width * d).toInt(), height = (size.height * d).toInt(), density = Density(d, size.fontScale),
@@ -81,7 +90,6 @@ class ScreensTest {
             return scene.render(1_000_000_000)
         } finally {
             scene.close()
-            controller.wipe()
         }
     }
 
@@ -155,6 +163,16 @@ private val SCENES: List<Pair<String, (AppController) -> Unit>> = listOf(
         s.confirmPasswordChoice()
         "abandon Fish42 lamp".forEach { s.password.type(it) }
     },
+    "32-password-own-repeat" to { c ->
+        c.close = {}
+        val s = c.state
+        s.toPassword(true, SafetyLevel.Basic)
+        "fish lamp 42".forEach { s.password.type(it) }
+        s.passwordWritten()
+        "fish".forEach { s.password.type(it) }
+        s.error = s.passwordProblem()
+    },
+    "33-password-own-empty" to { c -> c.close = {}; c.state.toPassword(true, SafetyLevel.Basic); c.state.passwordWritten() },
     "08-password-unmask" to { c -> c.close = {}; c.state.toPassword(false); "zoo wrong abandn".forEach { c.state.password.type(it) } },
     "09-question-use-password" to { c ->
         c.close = {}
@@ -163,7 +181,7 @@ private val SCENES: List<Pair<String, (AppController) -> Unit>> = listOf(
         s.askOwnPassword()
         s.confirmPasswordChoice()
         "fish lamp".forEach { s.password.type(it) }
-        s.password.select(PwField.Confirm)
+        s.passwordWritten()
         "fish lamp".forEach { s.password.type(it) }
         s.confirm = Confirm.UsePassword
     },

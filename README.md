@@ -48,8 +48,9 @@ tool to do the same on any computer.
    other is a tap away, always after a question; from Paranoid on, that question says why a suggestion isn't the
    advice. A suggestion is 8 random BIP39 words (88 bits), shown word by word. Write them down twice,
    labelled "Seedcoy v2 password" (they look like a seed phrase, and the label says which version unmasks), tap
-   **I've written it down**, and type them again from the paper: the suggestion is hidden from then on (**Show
-   again** brings it back and clears what you typed). **Different words** and **Type my own instead** ask first. A
+   **I've written it down**, and type them again from the paper: the password is hidden from then on (**Show
+   again** brings it back and clears what you typed). A password of your own goes the same way, on the same two
+   screens. **Different words** and **Type my own instead** ask first. A
    password you type yourself gets a strength meter, is refused with a space at either end or two in a row
    (invisible on paper) unless it's words only: two or more words of the letters a–z are read in lower case with
    single spaces, and the step says so. It gets a warning if it shares words with the seed, and is always asked about before masking:

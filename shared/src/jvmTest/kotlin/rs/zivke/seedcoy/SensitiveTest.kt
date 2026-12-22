@@ -84,7 +84,7 @@ class SensitiveTest {
         s.phrase.hidden = false
         s.toPassword()
         "zoo wrong 7".forEach { s.password.type(it) }
-        s.password.select(PwField.Confirm)
+        s.passwordWritten()
         "zoo wrong 7".forEach { s.password.type(it) }
         runBlocking {
             s.submit(this, ownConfirmed = true) // past *Use your own password?*

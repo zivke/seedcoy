@@ -485,9 +485,9 @@ private fun ColumnScope.PasswordStep(state: AppState, onSubmit: () -> Unit) {
     val redraw = pw.version
     when {
         !state.masking -> UnmaskPassword(state, onSubmit)
-        pw.generated && !pw.written -> SuggestedPassword(state)
-        pw.generated -> RepeatSuggested(state, onSubmit)
-        else -> OwnPassword(state, onSubmit)
+        pw.written -> RepeatPassword(state, onSubmit)
+        pw.generated -> SuggestedPassword(state)
+        else -> OwnPassword(state)
     }
 }
 
@@ -527,8 +527,9 @@ private fun ColumnScope.SuggestedPassword(state: AppState) {
     )
 }
 
+/** The password, suggested or the user's own, typed again from the paper. The first one isn't on screen any more. */
 @Composable
-private fun ColumnScope.RepeatSuggested(state: AppState, onSubmit: () -> Unit) {
+private fun ColumnScope.RepeatPassword(state: AppState, onSubmit: () -> Unit) {
     val pw = state.password
     StepLayout(
         content = {
@@ -537,12 +538,14 @@ private fun ColumnScope.RepeatSuggested(state: AppState, onSubmit: () -> Unit) {
                 T.repeatIntro,
                 style = MaterialTheme.typography.bodyLarge,
             )
-            // The suggestion itself, hidden for good: not even its length is drawn.
+            // At the top: the keypad covers the bottom.
+            state.error?.let { Notice(it, NoticeKind.Error) }
+            // The password itself, hidden: not even its length is drawn.
             val c = MaterialTheme.colorScheme
             val label: @Composable RowScope.() -> Unit = {
                 Icon(Icons.Lock, contentDescription = null, tint = c.onSurfaceVariant, modifier = Modifier.size(20.dp))
                 Text(
-                    T.suggestedHidden(pw.suggestedWords().size),
+                    if (pw.generated) T.suggestedHidden(pw.suggestedWords().size) else T.ownHidden,
                     style = MaterialTheme.typography.bodyMedium,
                     color = c.onSurfaceVariant,
                     modifier = Modifier.weight(1f),
@@ -566,7 +569,6 @@ private fun ColumnScope.RepeatSuggested(state: AppState, onSubmit: () -> Unit) {
             }
             SecretField(T.typedFromCopy, pw, PwField.Confirm, revealDefault = false)
             MatchLine(state)
-            state.error?.let { Notice(it, NoticeKind.Error) }
         },
         bottom = {
             MaskButton(state, onSubmit)
@@ -575,12 +577,15 @@ private fun ColumnScope.RepeatSuggested(state: AppState, onSubmit: () -> Unit) {
     )
 }
 
+/** A password of the user's own, typed and written down; then, as a suggested one, typed again ([RepeatPassword]). */
 @Composable
-private fun ColumnScope.OwnPassword(state: AppState, onSubmit: () -> Unit) {
+private fun ColumnScope.OwnPassword(state: AppState) {
     val pw = state.password
     StepLayout(
         content = {
             FlowHeader(state)
+            // At the top: the keypad covers the bottom.
+            state.error?.let { Notice(it, NoticeKind.Error) }
             passwordAdvice(state.adviceLevel)?.let { AdviceItem(it) }
             SecretField(T.password, pw, PwField.Main, revealDefault = false)
             state.passwordStrength()?.let { StrengthMeter(it) }
@@ -597,12 +602,6 @@ private fun ColumnScope.OwnPassword(state: AppState, onSubmit: () -> Unit) {
                     ),
                 )
             }
-            // As with a suggested password: written down first, then typed again from the paper, so the copy that
-            // will be the only one once the real phrase is gone is the one that's checked.
-            Notice(T.writePasswordText(Seedcoy.FORMAT), NoticeKind.Warning, title = T.writeItDownNow)
-            Text(T.ownRepeatIntro, style = MaterialTheme.typography.bodyMedium)
-            SecretField(T.typedFromCopy, pw, PwField.Confirm, revealDefault = false)
-            MatchLine(state)
             if (pw.straySpaces()) {
                 Notice(
                     T.straySpacesOwn,
@@ -619,10 +618,12 @@ private fun ColumnScope.OwnPassword(state: AppState, onSubmit: () -> Unit) {
                     NoticeKind.Advice,
                 )
             }
-            state.error?.let { Notice(it, NoticeKind.Error) }
+            Notice(T.writePasswordText(Seedcoy.FORMAT), NoticeKind.Warning, title = T.writeItDownNow)
         },
         bottom = {
-            MaskButton(state, onSubmit)
+            Button(onClick = { state.passwordWritten() }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+                Text(T.writtenItDown)
+            }
             PasswordKeyboard(pw)
         },
     )

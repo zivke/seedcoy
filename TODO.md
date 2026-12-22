@@ -76,9 +76,6 @@ the record). Things to try on a phone are in [MANUAL-TESTS.md](MANUAL-TESTS.md).
 - [ ] `SEEDCOY_SLOW=1 make test-py` once: the built-in Python Argon2id at v2's 256 MiB against the vectors (minutes,
       and about 300 MB of memory).
 
-- [ ] `ScreensTest` runs v2's real Argon2id (256 MiB) in three scenes at every size, about 100 s in all: give those
-      scenes a known key instead, so `make test` gets faster.
-
 ## For later consideration
 
 Weighed, not planned. FORMAT.md, *Notes for a future version*, has the details.

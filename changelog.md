@@ -63,8 +63,8 @@ First version.
   advice), the suggested 8 random words at Careful, your own coin or dice words from Paranoid on. Switching is
   always possible and always asks first; from Paranoid on, the question says why a suggestion isn't the advice.
   SAFETY-LEVELS.md has a row for each.
-- Your own password is written down before it's typed the second time, and the second field is typed from the
-  paper (*Typed from your copy*), as with a suggested password.
+- Your own password takes two screens, as a suggested one does: typed and written down on the first, typed again from
+  the paper on the second, with the first no longer in view. Errors on both show at the top, above the keys.
 - The meter never rates a typed password *Strong*: only random words (the suggestion, or coins and dice from
   Paranoid on) are. A password of words gets at most 7 bits a word, so a famous sentence rates weak or fair, and
   the text says quotes, lyrics and sayings are tried first, at every *Fair*.

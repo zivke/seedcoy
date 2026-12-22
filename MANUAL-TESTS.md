@@ -30,8 +30,9 @@ differently there), a small one (360 dp wide or less), a tablet or a foldable, a
       **Keep it**, or another tap on the word, leaves it as it was.
 - [ ] Back while masking, then **Mask** again at once, a few times (*changed*), best on a phone with little memory:
       no *Couldn't finish*; the second run's progress starts only once the first has stopped.
-- [ ] Your own password (*changed*): above the second field, *Write it down now*, and the field says *Typed from your
-      copy*; type it from the paper. *Use your own password?* no longer asks to write it down afterwards.
+- [ ] Your own password (*changed*): two screens, as for a suggestion. Type it, write it down, **I've written it
+      down**; then type it from the paper, with the first one no longer on screen. A mismatch says so at the top, in
+      view above the keys; **Show again** goes back with the password kept. *Use your own password?* comes after that.
 - [ ] Leaving the app ends it (*changed*): with words typed, press Home, then open Seedcoy again: a cold start at
       the start page, and Seedcoy isn't in Recents. The same after the screen goes off, after a banner's Settings
       link (after its question) and after About's links. Rotating a tablet or folding a phone doesn't end it.

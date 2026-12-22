@@ -39,7 +39,7 @@ class TransitionsTest {
         toPassword()
         "zoo wrong 7".forEach { password.type(it) }
         if (mask) {
-            password.select(PwField.Confirm)
+            passwordWritten()
             "zoo wrong 7".forEach { password.type(it) }
         }
         runBlocking {

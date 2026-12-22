@@ -163,6 +163,39 @@ class AppStateTest {
         assertTrue(s.phrase.words.isEmpty() && s.password.main.isEmpty())
     }
 
+    /** Board B4: a password of one's own is typed and written down on one screen, then typed again on the next. */
+    @Test
+    fun ownPasswordTakesTwoScreens() {
+        val s = AppState()
+        s.open(Screen.Mask)
+        s.step = Step.Password
+        s.password.confirming = true
+        s.passwordWritten() // nothing typed: says so, and stays
+        assertEquals(T.problemNoPassword, s.error)
+        assertFalse(s.password.written)
+        s.password.type('x')
+        s.password.select(PwField.Confirm) // not before it's written down
+        assertEquals(PwField.Main, s.password.active)
+        s.password.type('7')
+        s.submit(kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Unconfined))
+        assertEquals(T.problemNotWritten, s.error)
+        s.passwordWritten()
+        assertNull(s.error)
+        assertTrue(s.password.written)
+        s.password.select(PwField.Main) // the first one can't be changed under the second
+        assertEquals(PwField.Confirm, s.password.active)
+        s.password.type('x')
+        assertEquals(T.problemDiffers, s.passwordProblem())
+        s.showPasswordAgain() // back to the first screen: the password stays, what was typed again goes
+        assertFalse(s.password.written)
+        assertEquals(PwField.Main, s.password.active)
+        assertEquals(2, s.password.main.length)
+        assertTrue(s.password.confirm.isEmpty())
+        s.passwordWritten()
+        "x7".forEach { s.password.type(it) }
+        assertNull(s.passwordProblem())
+    }
+
     @Test
     fun engineMasksAndUnmasks() {
         // The "words" row of vectors/seedcoy-v2-vectors.tsv, through the same path as the app's Mask button.
@@ -226,7 +259,7 @@ class AppStateTest {
         " Angry  CRATER lizard sample orbit velvet donkey frame ".forEach { s.password.type(it) }
         assertTrue(s.password.wordPassword())
         assertFalse(s.password.straySpaces()) // its spaces don't count
-        s.password.select(PwField.Confirm)
+        s.passwordWritten()
         "angry crater lizard sample orbit velvet donkey frame".forEach { s.password.type(it) }
         assertTrue(s.password.matches())
         assertEquals(null, s.passwordProblem())
@@ -695,10 +728,12 @@ class ConfirmTest {
         fun typeBoth(p: String) {
             s.password.clear()
             p.forEach { s.password.type(it) }
-            s.password.select(PwField.Confirm)
-            p.forEach { s.password.type(it) }
+            s.passwordWritten()
+            if (s.password.written) p.forEach { s.password.type(it) }
         }
         typeBoth("zoo  wrong 7") // a word password's spaces don't count; with a digit, they do
+        assertFalse(s.password.written) // refused before it's written down, and the message says why
+        assertEquals(T.problemStraySpaces, s.error)
         assertTrue(s.passwordProblem()!!.contains("two spaces"))
         typeBoth("zoo  wrong")
         assertEquals(null, s.passwordProblem())
@@ -875,7 +910,7 @@ class ConfirmTest {
         s.confirm = Confirm.OwnPassword
         s.confirmPasswordChoice() // type my own
         "correct horse battery staple".forEach { s.password.type(it) }
-        s.password.select(PwField.Confirm)
+        s.passwordWritten()
         "correct horse battery staple".forEach { s.password.type(it) }
         val question = kotlinx.coroutines.CoroutineScope(coroutineContext + kotlinx.coroutines.Job(coroutineContext[kotlinx.coroutines.Job]))
         s.submit(question, ownConfirmed = true)

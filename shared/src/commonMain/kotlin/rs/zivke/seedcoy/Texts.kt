@@ -65,7 +65,7 @@ internal open class Texts {
     open val differentWords = "Different words"
     open val typeMyOwnInstead = "Type my own instead"
     open val writtenItDown = "I've written it down"
-    open val repeatIntro = "Now type the password again, from what you wrote: that's how you know your copy is right."
+    open val repeatIntro = "Now type the password again, from what you wrote, not from memory: that's how you know your copy is right."
     open val showAgain = "Show again"
     open val typedFromCopy = "Typed from your copy"
     open val password = "Password"
@@ -76,7 +76,7 @@ internal open class Texts {
         "space apart; any other password, every character as typed."
     open val techRatedWords = "BIP39 words: rated as typed text below Paranoid, since they may be chosen."
     open val techRatedChosenWords = "A password of words only: at most 7 bits a word, as chosen words are guessed whole."
-    open val ownRepeatIntro = "Then type it below from what you wrote, not from memory: that's how you know your copy is right."
+    open val ownHidden = "Your password, hidden"
     open val straySpacesOwn = "It starts or ends with a space, or has two spaces in a row. On paper they can't be seen, and the " +
         "password must be typed exactly: remove them."
     open val suggestStrongInstead = "Suggest a strong password instead"
@@ -240,9 +240,7 @@ internal open class Texts {
     open val problemStraySpaces = "The password starts or ends with a space, or has two spaces in a row. Remove them: on paper they can't be " +
         "seen, and the password must be typed exactly."
     open val problemNoRepeat = "Type the password again, from what you wrote."
-    open val problemDiffersSuggested = "What you typed differs from the suggested password. Check your written copy, or " +
-        "tap Show it again."
-    open val problemDiffer = "The two passwords differ."
+    open val problemDiffers = "What you typed differs from the password. Check your written copy against it: tap Show again."
     open val errorInterrupted = "The work was interrupted before it finished. Tap the button again."
     open val errorRoundTrip = "Self-check failed: the result didn't turn back into the phrase. Nothing is shown; " +
         "don't use Seedcoy on this device."
