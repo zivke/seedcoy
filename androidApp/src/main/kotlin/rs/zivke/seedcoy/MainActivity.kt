@@ -6,6 +6,7 @@ package rs.zivke.seedcoy
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.content.Intent
 import android.content.pm.ApplicationInfo
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Debug
@@ -19,6 +20,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.UriHandler
 
 /**
  * True if this touch came through another app's window, or while one covers part of ours (from SeedTag).
@@ -68,7 +72,12 @@ class MainActivity : ComponentActivity() {
         device.debuggingCanMirror = Build.VERSION.SDK_INT <= Build.VERSION_CODES.R
         // The heap limit this process actually has (largeHeap included): too small, and Seedcoy says it can't run here.
         device.memoryLimitMb = (Runtime.getRuntime().maxMemory() / (1024 * 1024)).toInt()
-        setContent { App(controller) }
+        // About's links, opened like the Settings screens: Compose's own handler adds no flag. Throws if there's no
+        // browser, as Compose's does (Confirmation catches it).
+        val links = object : UriHandler {
+            override fun openUri(uri: String) = leaveFor(Intent(Intent.ACTION_VIEW, Uri.parse(uri)))
+        }
+        setContent { CompositionLocalProvider(LocalUriHandler provides links) { App(controller) } }
         val root = window.decorView
         // Touches that come through another app's (partly transparent) window are ignored. dispatchTouchEvent below
         // sees them first, to say so and to cancel a gesture an overlay appeared in the middle of.
@@ -227,9 +236,15 @@ class MainActivity : ComponentActivity() {
             SettingsPage.Accessibility -> Settings.ACTION_ACCESSIBILITY_SETTINGS
             SettingsPage.Developer -> Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS
         }
-        runCatching { startActivity(Intent(action)) }
-            .recoverCatching { startActivity(Intent(Settings.ACTION_SETTINGS)) }
+        runCatching { leaveFor(Intent(action)) }
+            .recoverCatching { leaveFor(Intent(Settings.ACTION_SETTINGS)) }
     }
+
+    /**
+     * Opens another app's screen in a task of its own. Without that it would open inside Seedcoy's task, which leaving
+     * the app removes ([closeSeedcoy]), and the screen with it.
+     */
+    private fun leaveFor(intent: Intent) = startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
 
     /** Close Seedcoy was tapped: [onDestroy] ends the process. */
     private var closing = false

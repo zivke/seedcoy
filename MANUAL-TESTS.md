@@ -114,8 +114,11 @@ differently there), a small one (360 dp wide or less), a tablet or a foldable, a
 - [ ] Behind a question the screen is blurred (Android 12+) or covered, and TalkBack reads only the question.
 - [ ] About → **Source code** and **Donate**: a question first; only then the browser. Back in Seedcoy, the start
       page, everything cleared.
-- [ ] The banners' **Open settings** / **Open Developer options**: a question first (it clears what you typed);
-      the right Settings page opens.
+- [ ] The banners' **Open settings** / **Open Developer options** (*changed*): a question first (it clears what you
+      typed); the right Settings page opens **and stays open** for 10 seconds and more. The same for About's
+      **Source code** and **Donate** pages.
+- [ ] Screen pinning on (*changed*): type 3 words, screen off, unlock; type 3 words again, screen off, unlock: the start
+      page both times. **✕** clears everything too, although Android keeps the app open.
 
 ## Guards and banners
 

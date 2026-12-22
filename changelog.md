@@ -131,7 +131,9 @@ First version.
   clearing it; **✕** asks before closing Seedcoy; a Settings link asks if leaving would clear something; a web link
   always asks, and says the page needs the internet. They're drawn in the app's own window, not as dialogs. Behind
   all but *Close Seedcoy?* the screen is blurred (covered on Android 8–11, where blur doesn't work).
-- Android: leaving the app ends its process, as ✕ does, so the copies a wipe can't zero go with it.
+- Android: leaving the app ends its process, as ✕ does, so the copies a wipe can't zero go with it. The Settings
+  screens and web pages Seedcoy opens get a task of their own, so they stay open. Under screen pinning, where Android
+  won't end the app, every leave still clears everything.
 - Android: the activity handles every configuration change itself (a SIM change, a display or DeX, bold text);
   if one still recreates it, the old one's secrets are zeroed first.
 - Android 14+: every node that shows or speaks a word, a letter or the password is marked sensitive, so
