@@ -18,7 +18,7 @@
 # SkTypeface_mac_ct, SkFontMgr_mac_ct) and libskia_ganesh_ext.a (GrGLMakeNativeInterface_iOS). A Debug build's
 # executable is also Xcode's stub executor, which loads the app's code from Seedcoy.debug.dylib with them. The string
 # check below is what keeps a lookup by name from reaching the network.
-# Meant for the Release build as well as the simulator's Debug one (TODO.md).
+# For the simulator's Debug build (make ios-build) and the iPhone's Release one (make ios-build-release).
 #
 #   tools/check-ios.sh build/ios/Build/Products/Debug-iphonesimulator/Seedcoy.app
 #
@@ -61,8 +61,10 @@ for b in $BINS; do
 $syms"
     bad_syms="$(printf '%s\n' "$syms" | grep -E \
         -e '^_OBJC_CLASS_\$_(NSURLSession|NSURLConnection|NSURLDownload|NSNetService|NSURLProtocol|WKWebView|SFSafariViewController|ASWebAuthenticationSession|NWPathMonitor)' \
-        -e '^_(socket|connect|getaddrinfo|gethostbyname|gethostbyname2|getnameinfo|sendto|recvfrom|sendmsg|recvmsg|res_query|res_9_query)$' \
+        -e '^_(socket|connect|connectx|syscall|DNSService[A-Za-z]*|getaddrinfo|gethostbyname|gethostbyname2|getnameinfo|sendto|recvfrom|sendmsg|recvmsg|res_query|res_9_query)$' \
         -e '^_(nw_|CFSocket|CFHost|CFHTTP|CFNetService|CFStreamCreatePairWithSocket|SCNetworkReachability)' \
+        -e '^_(CFReadStreamCreateForHTTPRequest|CFStreamCreatePairWithPeerSocketSignature|CFURLCreateDataAndPropertiesFromResource)$' \
+        -e '^_OBJC_CLASS_\$_(AVPlayer|AVPlayerItem|AVURLAsset|AVQueuePlayer)$' \
         -e '^_(NSAddImage|NSCreateObjectFileImageFromFile|CFBundleLoadExecutable)$' \
         || true)"
     if [ -n "$bad_syms" ]; then
@@ -85,6 +87,23 @@ $syms"
         echo "!! $name holds the names of networking APIs (a lookup by name could reach them):" >&2
         printf '%s\n' "$bad_names" >&2
         fail=1
+    fi
+    # Foundation methods that fetch a URL given to them, http included, without any networking class in sight, and names
+    # in UTF-16, as Kotlin/Native keeps its strings (the search above reads only one byte a character). Only said for
+    # now: no build has been looked at with this yet, and Compose or Kotlin's interop may hold some of these without
+    # calling them. Once a build's list is known to be harmless, allow exactly that and fail on the rest (TODO.md).
+    maybe="$({
+        strings -a -n 4 "$b" | grep -x -E '((init|data|string|array|dictionary)With)?[cC]ontentsOfURL:([a-zA-Z]+:)*|getStreamsToHost(WithName|Named)?:([a-zA-Z]+:)*' || true
+        python3 -I -S -c '
+import re, sys
+bad = re.compile(rb"NSURLSession|NSURLConnection|NSURLProtocol|NWPathMonitor|WKWebView|CFSocket|CFHTTP|getaddrinfo|https?://")
+for m in re.finditer(rb"(?:[\x20-\x7e]\0){4,}", open(sys.argv[1], "rb").read()):
+    s = m.group().replace(b"\0", b"")
+    if bad.search(s): print("UTF-16:", s.decode()[:120])' "$b"
+    } | sort -u)"
+    if [ -n "$maybe" ]; then
+        echo ">> $name: look at these once (they could reach a network, or be unused):"
+        printf '%s\n' "$maybe" | sed 's/^/>>   /'
     fi
 done
 IFS="$old_ifs"

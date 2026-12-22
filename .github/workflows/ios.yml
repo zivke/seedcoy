@@ -23,7 +23,7 @@ concurrency:
 jobs:
   ios:
     runs-on: macos-15
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -40,3 +40,9 @@ jobs:
           export JAVA_HOME="$JAVA_HOME_21_arm64"
           brew install xcodegen
           make ios-build
+
+      # An iPhone's code, optimised and stripped: what a release would ship. Needs no signing.
+      - name: iOS app (iPhone, Release, unsigned), then check-ios.sh on it
+        run: |
+          export JAVA_HOME="$JAVA_HOME_21_arm64"
+          make ios-build-release

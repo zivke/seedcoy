@@ -29,7 +29,7 @@ OUT        := androidApp/build/outputs/apk
 
 .DEFAULT_GOAL := help
 .PHONY: help test test-core test-shared test-py test-slow build build-test debug install-debug run-debug connect \
-        screenshots ios-test ios-project ios-build ios-check ios-pinned deps-metadata deps-metadata-ios check-deps wrapper-check check \
+        screenshots ios-test ios-project ios-build ios-build-release ios-check ios-pinned deps-metadata deps-metadata-ios check-deps wrapper-check check \
         check-shell check-workflows clean
 
 ## help: list the targets
@@ -134,6 +134,13 @@ ios-build: ios-project ios-pinned
 		-destination 'generic/platform=iOS Simulator' -derivedDataPath build/ios CODE_SIGNING_ALLOWED=NO \
 		GRADLE_VERIFICATION=$(if $(IOS_PINNED),strict,lenient) build
 	tools/check-ios.sh build/ios/Build/Products/Debug-iphonesimulator/Seedcoy.app
+
+## ios-build-release: (Mac) build the iOS app for an iPhone as a release would, unsigned, and check it
+ios-build-release: ios-project ios-pinned
+	xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -configuration Release \
+		-destination 'generic/platform=iOS' -derivedDataPath build/ios CODE_SIGNING_ALLOWED=NO \
+		GRADLE_VERIFICATION=$(if $(IOS_PINNED),strict,lenient) build
+	tools/check-ios.sh build/ios/Build/Products/Release-iphoneos/Seedcoy.app
 
 ## ios-check: (Mac) the built app links and calls nothing for the network, and its Info.plist asks for nothing
 ios-check:
