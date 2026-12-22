@@ -255,7 +255,8 @@ class MainActivity : ComponentActivity() {
      * as text, text already drawn, the Argon2id memory) go with the process. Nothing is saved for a restart.
      */
     private fun closeSeedcoy() {
-        if (closing) return
+        // Every time, also when it's already closing: under screen pinning Android refuses to finish the activity, and
+        // more may have been typed since.
         closing = true
         controller.wipe()
         finishAndRemoveTask()
