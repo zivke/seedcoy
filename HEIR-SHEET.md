@@ -98,10 +98,13 @@ this into a website or a chat.
 
 - No support person, exchange, lawyer or "recovery service" ever needs the words or the password. Anyone who asks
   for them wants the funds.
-- If the wallet is empty or shows another address, the password was probably typed with a mistake: check every
-  character against the written copy, capitals included, and try the other copy. Only a password of two or more
-  separate words, letters a–z with spaces between them, ignores capitals and extra spaces. Nothing can unmask the
-  words without the password.
+- If the wallet is empty or shows another address, what to do depends on the check code:
+  - **You typed the check code and it matched:** the words and the password are right, so don't type them again. Look
+    at section 4: the wallet passphrase, if there is one, or another account or address type.
+  - **You had no check code:** the password was probably typed with a mistake. Check every character against the
+    written copy, capitals included, and try the other copy; then look at section 4. Only a password of two or more
+    separate words, letters a–z with spaces between them, ignores capitals and extra spaces.
+- Nothing can unmask the words without the password.
 - If the check code doesn't match although the password, the words and the code all match their copies, the code
   itself may have been written down wrong: unmask without it, and check the result in the wallet.
 - Restoring the **masked** words in a wallet shows only the decoy. That's expected: unmask them first.

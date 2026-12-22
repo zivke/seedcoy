@@ -198,6 +198,8 @@ First version.
   doesn't check the signature itself, and that the file's SHA-256 is the stronger check.
 - Heir sheet: `seedcoy.py`'s SHA-256 is checked by a command that compares all 64 characters and prints OK,
   so nobody has to compare it by eye.
+- Heir sheet: an empty wallet after a matching check code points to the wallet passphrase and the account, not to
+  the password, which the code has shown to be right.
 - Heir sheet §1: Seedcoy isn't in any app store, and iPhone users go to a computer (iOS isn't released).
 - Heir sheet: a row for the version of the `seedcoy.py` kept with it, and where to download that version if the
   copies are lost. RELEASING.md: immutable releases, and the tag key's fingerprint in README and the notes.
