@@ -169,9 +169,11 @@ check-workflows:
 
 ## check-shell: shell scripts parse as POSIX sh
 check-shell:
-	@for f in $$(git ls-files | xargs grep -l '^#!/bin/sh' 2>/dev/null); do \
-		dash -n "$$f" && bash --posix -n "$$f" || { echo "!! $$f isn't POSIX sh"; exit 1; }; \
-	done; echo ">> shell scripts parse as POSIX sh"
+	@files="$$(git ls-files)" || { echo "!! git can't list the files (another owner? see safe.directory)"; exit 1; }; \
+	n=0; for f in $$(printf '%s\n' "$$files" | xargs grep -l '^#!/bin/sh' 2>/dev/null); do \
+		dash -n "$$f" && bash --posix -n "$$f" || { echo "!! $$f isn't POSIX sh"; exit 1; }; n=$$((n + 1)); \
+	done; [ "$$n" -gt 0 ] || { echo "!! no shell script found to check"; exit 1; }; \
+	echo ">> $$n shell scripts parse as POSIX sh"
 
 ## clean: remove build output
 clean:

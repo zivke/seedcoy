@@ -70,7 +70,9 @@ jobs:
         run: |
           # The image's user (vscode, uid 1000) runs it; the checkout belongs to the runner's user.
           chmod -R a+rwX .
-          docker run --rm -v "$PWD:/src" -w /src seedcoy-dev make check debug
+          # git refuses a checkout of another owner unless told it's safe; check-shell lists the scripts with git.
+          docker run --rm -v "$PWD:/src" -w /src -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory \
+            -e GIT_CONFIG_VALUE_0=/src seedcoy-dev make check debug
 
       # The build changed nothing Gradle verifies against (no metadata rewritten, no property added).
       - name: Verification settings unchanged

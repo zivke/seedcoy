@@ -49,7 +49,10 @@ jobs:
           docker run --rm -v "$PWD:/src" -w /src seedcoy-dev make test
 
       - name: The unsigned release APK
-        run: docker run --rm -v "$PWD:/src" -w /src seedcoy-dev make build
+        # safe.directory: so that make build's "Uncommitted changes" warning can ask git (the checkout is another user's).
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory \
+            -e GIT_CONFIG_VALUE_0=/src seedcoy-dev make build
 
       - name: Verification settings unchanged
         run: git diff --exit-code -- gradle/ gradle.properties
@@ -95,6 +98,7 @@ jobs:
         run: |
           chmod -R a+rwX .
           docker run --rm -v "$PWD:/home/vscode/elsewhere/seedcoy" -w /home/vscode/elsewhere/seedcoy \
+            -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/home/vscode/elsewhere/seedcoy \
             -e TZ=Asia/Kathmandu --cpus 2 seedcoy-dev sh -c 'umask 002 && make build'
 
       - name: SHA-256
