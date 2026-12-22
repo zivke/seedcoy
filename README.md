@@ -391,7 +391,8 @@ Everything the build downloads is checked against a pinned checksum, so a tamper
 - **Comparing with a release:** build the release's tag in the dev container (`make build`), then
   `python3 -I -S tools/compare-apk.py seedcoy.apk seedcoy-unsigned.apk`. Signing adds the signature block and pads
   stored entries for alignment; the script compares what the app is made of, entry by entry (names, order,
-  compression and the stored bytes), and says IDENTICAL or DIFFERENT. Standard library only.
+  compression and the stored bytes), refuses a file laid out in any other way, and has `apksigner` check the
+  signature. It says IDENTICAL only if all of that holds. Whose signature it is, `seedcoy.py apk-cert` says.
 
 Not pinned: Claude Code's installer in `post-create.sh` and Ubuntu's packages (signed by Ubuntu's apt keys). Neither
 is part of the app, and the release key isn't in the container.

@@ -475,6 +475,108 @@ class Cli(unittest.TestCase):
         self.assertEqual(code, 64)
 
 
+class CompareApk(unittest.TestCase):
+    """tools/compare-apk.py: only a file laid out as a build or apksigner writes it is compared at all."""
+
+    @classmethod
+    def setUpClass(cls):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("compare_apk", os.path.join(HERE, "compare-apk.py"))
+        cls.tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.tool)
+
+    FILES = (("AndroidManifest.xml", b"manifest"), ("classes.dex", b"code" * 50))
+
+    @staticmethod
+    def zip(files, comment=b""):
+        import zipfile
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as z:
+            for name, content in files:
+                z.writestr(zipfile.ZipInfo(name), content)
+            z.comment = comment
+        return buf.getvalue()
+
+    @staticmethod
+    def insert(data, what):
+        """[what] between the entries and the central directory, whose offset moves with it."""
+        cd = int.from_bytes(data[-6:-2], "little")
+        return data[:cd] + what + data[cd:-6] + (cd + len(what)).to_bytes(4, "little") + data[-2:]
+
+    @staticmethod
+    def block(content=b"\0" * 40):
+        size = (len(content) + 24).to_bytes(8, "little")
+        return size + content + size + b"APK Sig Block 42"
+
+    def compare(self, release, mine, signature=None, apksigner="apksigner"):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            paths = [os.path.join(d, n) for n in ("seedcoy.apk", "seedcoy-unsigned.apk")]
+            for p, data in zip(paths, (release, mine)):
+                with open(p, "wb") as fh:
+                    fh.write(data)
+            out, err = io.StringIO(), io.StringIO()
+            with redirect_stdout(out), redirect_stderr(err), \
+                    mock.patch.object(self.tool, "find_apksigner", lambda: apksigner), \
+                    mock.patch.object(self.tool, "signature_problem", lambda tool, path: signature):
+                code = self.tool.main(paths)
+            return code, out.getvalue() + err.getvalue()
+
+    def test_same_build_signed(self):
+        mine = self.zip(self.FILES)
+        release = self.insert(mine, self.block())
+        code, text = self.compare(release, mine)
+        self.assertEqual(code, 0, text)
+        self.assertIn("IDENTICAL", text)
+        self.assertEqual(self.compare(self.insert(mine, b"\0" * 100 + self.block()), mine)[0], 0)  # aligned block
+
+    def test_never_identical_without_a_checked_signature(self):
+        mine = self.zip(self.FILES)
+        release = self.insert(mine, self.block())
+        code, text = self.compare(release, mine, apksigner=None)
+        self.assertEqual(code, 3)
+        self.assertNotIn("IDENTICAL", text)
+        code, text = self.compare(release, mine, signature="it's broken")
+        self.assertEqual(code, 1)
+        self.assertNotIn("IDENTICAL", text)
+
+    def test_other_content_is_different(self):
+        mine = self.zip(self.FILES)
+        for files in ((self.FILES[0], ("classes.dex", b"evil" * 50)), self.FILES + (("extra", b"x"),),
+                      self.FILES[::-1], self.FILES[:1]):
+            code, text = self.compare(self.insert(self.zip(files), self.block()), mine)
+            self.assertEqual(code, 1, files)
+            self.assertIn("DIFFERENT", text)
+
+    def test_wrong_way_round(self):
+        mine = self.zip(self.FILES)
+        self.assertEqual(self.compare(mine, mine)[0], 64)
+        self.assertEqual(self.compare(self.insert(mine, self.block()), self.insert(mine, self.block()))[0], 64)
+
+    def test_any_other_layout_is_refused(self):
+        mine = self.zip(self.FILES)
+        signed = self.insert(mine, self.block())
+        import warnings
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")  # zipfile's, about the repeated name
+            twice = self.zip(self.FILES + (("classes.dex", b"other"),))
+        for what, data in {
+            "after the end": signed + b"x",
+            "a comment": self.zip(self.FILES, b"hello"),
+            "before the first entry": b"x" + signed,
+            "not a signing block": self.insert(mine, b"x" * 64),
+            "junk before the block": self.insert(mine, b"x" * 8 + self.block()),
+            "sizes that disagree": self.insert(mine, b"\1" + self.block()[1:]),
+            "a name twice": self.insert(twice, self.block()),
+            "a local name of its own": signed.replace(b"classes.dex", b"Classes.dex", 1),
+            "cut short": signed[:-30],
+            "empty": b"",
+        }.items():
+            code, text = self.compare(data, mine)
+            self.assertEqual(code, 1, what)
+            self.assertIn("error:", text, what)
+
+
 class ApkCert(unittest.TestCase):
     """seedcoy.py apk-cert (from SeedTag) reads an APK's signature scheme blocks with the standard library alone."""
 
