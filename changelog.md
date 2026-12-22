@@ -90,7 +90,8 @@ First version.
 - Every level, *Off* included, says to unmask once from the written copies, and to destroy the real phrase only after
   that: at Basic nothing else checks the written copy of your own password.
 - The decoy advice keeps the masked phrase out of online wallet apps: read its first address on a hardware wallet
-  or an offline device, and send the decoy amount there.
+  or an offline device, and send the decoy amount there. The device is a spare one (restoring a phrase erases the one
+  in it), and the amount never comes from the main wallet, which the payment would point to.
 - Results, as in SeedTag: a screen reader announces the result (never the words); after unmasking, what to check
   if the wallet looks empty (a BIP39 passphrase, another account or address type, a typo) and *Try another
   password*, which keeps the masked words; *When you're done* with Close Seedcoy (Android) and the restart advice.
