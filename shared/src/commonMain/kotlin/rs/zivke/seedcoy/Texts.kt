@@ -514,7 +514,8 @@ internal open class Texts {
     open fun bitsDice(bits: Int) = "about $bits bits, if you made the words with coins or dice"
     open fun bitsAtMost(bits: Int) = "about $bits bits at most, and less if it's a quote, a lyric, a saying or a name: " +
         "those are tried first. Only random words (coins, dice or the suggestion) are rated strong."
-    open fun bitsFair(bits: Int) = "about $bits bits at most; 8 words made with coins or dice give 88"
+    open fun bitsFair(bits: Int) = "about $bits bits at most, and less if it's a quote, a lyric, a saying or a name: " +
+        "those are tried first. 8 words made with coins or dice give 88."
     open fun bitsWeak(bits: Int) =
         "about $bits bits at most. Someone who finds the masked phrase can try passwords like this by the billion."
     open fun errorCouldntFinish(error: String) = "Couldn't finish ($error), most likely for lack of memory. Close Seedcoy, " +
